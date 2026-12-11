@@ -64,7 +64,7 @@ private fun loadLogs(): List<WorkoutLog> = runCatching {
 private fun saveLogs(logs: List<WorkoutLog>) { workoutFile.writeText(gson.toJson(logs)) }
 
 private fun loadProfile(): FitnessProfile = runCatching {
-    if (!profileFile.exists()) FitnessProfile(name = "My profile")
+    if (!profileFile.exists()) FitnessProfile(name = "My profile", age = 0, heightCm = 0.0, weightKg = 0.0)
     else {
         val loaded = gson.fromJson<FitnessProfile>(profileFile.readText(), FitnessProfile::class.java)
             ?: FitnessProfile(name = "My profile", age = 0, heightCm = 0.0, weightKg = 0.0)
