@@ -257,7 +257,7 @@ private fun ProfileScreen(profile: FitnessProfile, onSave: (FitnessProfile) -> U
     var sex by remember(profile.id) { mutableStateOf(profile.sex) }
     var height by remember(profile.id) { mutableStateOf(profile.heightCm.toString()) }
     var weight by remember(profile.id) { mutableStateOf(profile.weightKg.toString()) }
-    var activeCalories by remember(profile.id) { mutableStateOf(profile.averageDailyActiveCalories.takeIf { it > 0 }?.toString().orEmpty()) }
+    var activeCalories by remember(profile.id) { mutableStateOf(profile.averageDailyActiveCalories?.toString().orEmpty()) }
     var avatarId by remember(profile.id) { mutableStateOf(profile.avatarId) }
     var photoPath by remember(profile.id) { mutableStateOf(profile.photos.firstOrNull().orEmpty()) }
     var message by remember { mutableStateOf("Profile information is stored on this PC.") }
@@ -784,12 +784,12 @@ private fun StrengthProgressChart(series: List<WorkoutLog>, modifier: Modifier =
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                Text("${formatNumber(minLoad)} kg", color = muted, fontSize = 10.sp)
                 Text("${formatNumber(maxLoad)} kg", color = muted, fontSize = 10.sp)
+                Text("${formatNumber(minLoad)} kg", color = muted, fontSize = 10.sp)
             }
             Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                Text("${formatNumber(minReps)} reps", color = muted, fontSize = 10.sp)
                 Text("${formatNumber(maxReps)} reps", color = muted, fontSize = 10.sp)
+                Text("${formatNumber(minReps)} reps", color = muted, fontSize = 10.sp)
             }
         }
     }
