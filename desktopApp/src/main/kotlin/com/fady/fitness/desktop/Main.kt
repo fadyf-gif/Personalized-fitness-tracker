@@ -593,7 +593,7 @@ private fun TrainingScreen(
                                 speedValue to speed, inclineValue to incline, resistanceValue to resistance,
                                 cadenceValue to cadence, distanceParsed to distance
                             ).any { (value, raw) -> raw.isNotBlank() && (value == null || value < 0.0) } ||
-                                (avgHeartRate.isNotBlank() && (heartRateValue == null || heartRateValue !in 30..240)
+                                (avgHeartRate.isNotBlank() && (heartRateValue == null || heartRateValue !in 30..240))
                             if (mins == null || mins <= 0 || invalidOptional) {
                                 status = "Enter a valid duration. Optional metrics must be non-negative numbers."
                             } else {
