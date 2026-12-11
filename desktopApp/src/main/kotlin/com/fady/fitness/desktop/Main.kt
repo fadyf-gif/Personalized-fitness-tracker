@@ -25,6 +25,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.PopupProperties
 import com.fady.fitness.shared.*
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
@@ -447,12 +448,18 @@ private fun TrainingScreen(
     var setsText by remember { mutableStateOf("3") }
     var repsPerSet by remember { mutableStateOf(listOf("10", "10", "10")) }
     var duration by remember { mutableStateOf("30") }
+    var distance by remember { mutableStateOf("") }
+    var speed by remember { mutableStateOf("") }
+    var incline by remember { mutableStateOf("") }
+    var resistance by remember { mutableStateOf("") }
+    var cadence by remember { mutableStateOf("") }
     var status by remember { mutableStateOf("Choose an exercise and record the session.") }
     var customName by remember { mutableStateOf("") }
     var customKind by remember { mutableStateOf("strength") }
 
     val selected = catalogue.firstOrNull { it.name == selectedName } ?: catalogue.first()
-    val visibleLogs = logs.sortedWith(compareByDescending<WorkoutLog> { it.date }.thenByDescending { it.id })
+    val visibleLogs = logs.filter { it.activity == selectedName }
+        .sortedWith(compareByDescending<WorkoutLog> { it.date }.thenByDescending { it.id })
     val setCount = setsText.toIntOrNull()?.coerceIn(1, 15) ?: 0
     val totalReps = repsPerSet.sumOf { it.toIntOrNull() ?: 0 }
 
@@ -482,7 +489,8 @@ private fun TrainingScreen(
                     DropdownMenu(
                         expanded = dropdown,
                         onDismissRequest = { dropdown = false },
-                        modifier = Modifier.heightIn(max = 320.dp).background(panel)
+                        modifier = Modifier.heightIn(max = 320.dp).background(panel),
+                        properties = PopupProperties(focusable = false)
                     ) {
                         catalogue.filter { it.name.contains(search, ignoreCase = true) }
                             .take(100)
@@ -526,6 +534,18 @@ private fun TrainingScreen(
                     }
                 } else {
                     OutlinedTextField(duration, { duration = it.filter(Char::isDigit) }, label = { Text("Duration (minutes)") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+                    val exercise = selected.name.lowercase()
+                    val needsSpeed = listOf("treadmill", "walking", "running", "cycling").any { exercise.contains(it) }
+                    val needsIncline = exercise.contains("incline treadmill") || exercise.contains("treadmill")
+                    val needsResistance = listOf("cycling", "elliptical", "stair climber", "stationary bike").any { exercise.contains(it) }
+                    val needsCadence = listOf("rowing", "jump rope", "battle ropes").any { exercise.contains(it) }
+                    val needsDistance = listOf("walking", "running", "cycling", "rowing", "swimming", "hiking", "rucking", "skating", "skiing").any { exercise.contains(it) }
+                    if (needsSpeed) OutlinedTextField(speed, { speed = it.filter { c -> c.isDigit() || c == '.' } }, label = { Text("Average speed (km/h)") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+                    if (needsIncline) OutlinedTextField(incline, { incline = it.filter { c -> c.isDigit() || c == '.' } }, label = { Text("Incline (%)") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+                    if (needsResistance) OutlinedTextField(resistance, { resistance = it.filter { c -> c.isDigit() || c == '.' } }, label = { Text("Resistance level") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+                    if (needsCadence) OutlinedTextField(cadence, { cadence = it.filter { c -> c.isDigit() || c == '.' } }, label = { Text(if (exercise.contains("rowing")) "Stroke rate (strokes/min)" else if (exercise.contains("jump rope")) "Jump rate (skips/min)" else "Work rate (cycles/min)") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+                    if (needsDistance) OutlinedTextField(distance, { distance = it.filter { c -> c.isDigit() || c == '.' } }, label = { Text("Distance (km)") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+                    Text("Only metrics relevant to this exercise are shown. Leave optional fields blank if you did not track them.", color = muted, fontSize = 10.sp)
                 }
 
                 Button(
@@ -551,14 +571,28 @@ private fun TrainingScreen(
                             }
                         } else {
                             val mins = duration.toIntOrNull()
-                            if (mins == null || mins <= 0) {
-                                status = "Enter a valid duration in minutes."
+                            val speedValue = speed.toDoubleOrNull()
+                            val inclineValue = incline.toDoubleOrNull()
+                            val resistanceValue = resistance.toDoubleOrNull()
+                            val cadenceValue = cadence.toDoubleOrNull()
+                            val distanceValue = distance.toDoubleOrNull() ?: 0.0
+                            val invalidOptional = listOf(
+                                speedValue to speed, inclineValue to incline, resistanceValue to resistance,
+                                cadenceValue to cadence, distanceValue to distance
+                            ).any { (value, raw) -> raw.isNotBlank() && (value == null || value < 0.0) }
+                            if (mins == null || mins <= 0 || invalidOptional) {
+                                status = "Enter a valid duration. Optional metrics must be non-negative numbers."
                             } else {
                                 val timestamp = parsedDate.atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
                                 onSave(
                                     WorkoutLog(
                                         profileId = profileId, activity = selected.name, category = selected.category,
-                                        date = timestamp, minutes = mins, calories = 0
+                                        date = timestamp, minutes = mins, calories = 0,
+                                        distanceKm = distanceValue,
+                                        speedKph = speedValue,
+                                        inclinePercent = inclineValue,
+                                        resistanceLevel = resistanceValue,
+                                        cadencePerMin = cadenceValue
                                     )
                                 )
                                 status = "Saved: ${selected.name} · $mins minutes."
@@ -594,10 +628,10 @@ private fun TrainingScreen(
         Panel(Modifier.weight(1.05f).fillMaxHeight()) {
             Column(Modifier.fillMaxSize().padding(18.dp)) {
                 Text("SESSION HISTORY", color = cyan, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.4.sp)
-                Text("${visibleLogs.size} recorded entries", color = muted, fontSize = 12.sp)
+                Text("${selectedName} · ${visibleLogs.size} recorded sessions", color = muted, fontSize = 12.sp)
                 Spacer(Modifier.height(12.dp))
                 if (visibleLogs.isEmpty()) {
-                    Text("No sessions recorded yet.", color = muted)
+                    Text("No sessions recorded for $selectedName yet.", color = muted)
                 } else {
                     LazyColumn(verticalArrangement = Arrangement.spacedBy(9.dp)) {
                         items(visibleLogs, key = { it.id }) { log ->
@@ -609,7 +643,14 @@ private fun TrainingScreen(
                                         Text(date, color = muted, fontSize = 10.sp)
                                         Text(
                                             if (log.sets > 0) "${log.loadKg} kg · ${log.sets} sets · ${log.reps} reps"
-                                            else "${log.minutes} min",
+                                            else buildString {
+                                                append("${log.minutes} min")
+                                                if (log.distanceKm > 0) append(" · ${formatNumber(log.distanceKm)} km")
+                                                log.speedKph?.let { append(" · ${formatNumber(it)} km/h") }
+                                                log.inclinePercent?.let { append(" · ${formatNumber(it)}% incline") }
+                                                log.resistanceLevel?.let { append(" · resistance ${formatNumber(it)}") }
+                                                log.cadencePerMin?.let { append(" · ${formatNumber(it)}/min") }
+                                            },
                                             color = cyan, fontSize = 12.sp
                                         )
                                         if (log.repsPerSet.isNotEmpty()) Text("Set breakdown: ${log.repsPerSet.joinToString(" / ")}", color = muted, fontSize = 10.sp)
@@ -627,14 +668,12 @@ private fun TrainingScreen(
 
 @Composable
 private fun ProgressScreen(logs: List<WorkoutLog>, customExercises: List<TrainingTemplate>) {
-    val savedEntries = logs.sortedWith(compareByDescending<WorkoutLog> { it.date }.thenByDescending { it.id })
-    var selectedEntryId by remember(logs) { mutableStateOf(savedEntries.firstOrNull()?.id.orEmpty()) }
+    val exerciseNames = logs.sortedByDescending { it.date }.map { it.activity }.distinct()
+    var selectedName by remember(logs) { mutableStateOf(exerciseNames.firstOrNull().orEmpty()) }
     var entriesDropdown by remember { mutableStateOf(false) }
-    val selectedEntry = savedEntries.firstOrNull { it.id == selectedEntryId } ?: savedEntries.firstOrNull()
-    val selectedName = selectedEntry?.activity.orEmpty()
     val series = logs.filter { it.activity == selectedName }.sortedBy { it.date }
-    val isStrength = selectedEntry?.sets?.let { it > 0 } ?: false
     val latest = series.lastOrNull()
+    val isStrength = latest?.sets?.let { it > 0 } ?: false
 
     Panel(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(22.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -643,10 +682,10 @@ private fun ProgressScreen(logs: List<WorkoutLog>, customExercises: List<Trainin
                 OutlinedButton(
                     onClick = { entriesDropdown = true },
                     modifier = Modifier.fillMaxWidth(),
-                    enabled = savedEntries.isNotEmpty()
+                    enabled = exerciseNames.isNotEmpty()
                 ) {
                     Text(
-                        selectedEntry?.let { "${formatDate(it.date)}  ·  ${it.activity}" } ?: "No saved entries yet",
+                        selectedName.ifBlank { "No saved exercises yet" },
                         color = white
                     )
                 }
@@ -655,21 +694,21 @@ private fun ProgressScreen(logs: List<WorkoutLog>, customExercises: List<Trainin
                     onDismissRequest = { entriesDropdown = false },
                     modifier = Modifier.heightIn(max = 360.dp).background(panel)
                 ) {
-                    savedEntries.forEach { entry ->
-                        val detail = if (entry.sets > 0) "${formatNumber(entry.loadKg)} kg · ${entry.sets} sets · ${entry.reps} reps" else "${entry.minutes} min"
+                    exerciseNames.forEach { exerciseName ->
+                        val count = logs.count { it.activity == exerciseName }
                         DropdownMenuItem(
                             text = {
-                                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                    Text("${formatDate(entry.date)}  ·  ${entry.activity}", color = white)
-                                    Text(detail, color = muted, fontSize = 11.sp)
+                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                                    Text(exerciseName, color = white)
+                                    Text("$count sessions", color = muted, fontSize = 11.sp)
                                 }
                             },
-                            onClick = { selectedEntryId = entry.id; entriesDropdown = false }
+                            onClick = { selectedName = exerciseName; entriesDropdown = false }
                         )
                     }
                 }
             }
-            if (selectedEntry == null) {
+            if (series.isEmpty()) {
                 Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
                     Text("No saved training entries yet. Add sessions in the Training tab.", color = muted)
                 }
@@ -704,12 +743,15 @@ private fun ProgressScreen(logs: List<WorkoutLog>, customExercises: List<Trainin
                 }
                 Surface(color = panelAlt, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text("SELECTED SAVED ENTRY", color = cyan, fontSize = 10.sp, fontWeight = FontWeight.Bold)
-                        Text("${formatDate(selectedEntry.date)} · ${selectedEntry.activity}", color = white, fontWeight = FontWeight.SemiBold)
+                        Text("LATEST SESSION · $selectedName", color = cyan, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                        Text("${formatDate(latest!!.date)}", color = white, fontWeight = FontWeight.SemiBold)
                         Text(
-                            if (isStrength) "${formatNumber(selectedEntry.loadKg)} kg · ${selectedEntry.sets} sets · ${selectedEntry.reps} total reps" +
-                                (if (selectedEntry.repsPerSet.isNotEmpty()) " · Per set: ${selectedEntry.repsPerSet.joinToString(" / ")}" else "")
-                            else "${selectedEntry.minutes} minutes",
+                            if (isStrength) "${formatNumber(latest.loadKg)} kg · ${latest.sets} sets · ${latest.reps} total reps"
+                            else buildString {
+                                append("${latest.minutes} minutes")
+                                if (latest.distanceKm > 0) append(" · ${formatNumber(latest.distanceKm)} km")
+                                latest.speedKph?.let { append(" · ${formatNumber(it)} km/h") }
+                            },
                             color = muted, fontSize = 12.sp
                         )
                     }
@@ -719,7 +761,7 @@ private fun ProgressScreen(logs: List<WorkoutLog>, customExercises: List<Trainin
                     Text("Newest: ${formatDate(series.last().date)}", color = muted, fontSize = 10.sp)
                 }
             }
-            Text("Use the dropdown to jump to any saved session. Selecting an entry displays the full progression history for that exercise.", color = muted, fontSize = 11.sp)
+            Text("The dropdown contains one option per exercise, regardless of how many sessions you have recorded.", color = muted, fontSize = 11.sp)
         }
     }
 }
