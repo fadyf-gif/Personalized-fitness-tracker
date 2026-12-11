@@ -69,3 +69,9 @@ val trainingTemplates = listOf(
     TrainingTemplate("Custom activity", "Custom", 4.0, "cardio")
 )
 
+
+/** MET-based gross energy estimate; this is an estimate, not a measured calorie value. */
+fun estimateCalories(met: Double, bodyWeightKg: Double, durationMinutes: Int): Int {
+    if (met <= 0.0 || bodyWeightKg <= 0.0 || durationMinutes <= 0) return 0
+    return (met * 3.5 * bodyWeightKg / 200.0 * durationMinutes).toInt()
+}
