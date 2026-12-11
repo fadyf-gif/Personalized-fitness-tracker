@@ -29,7 +29,7 @@ The self-contained Windows app image is generated under:
 Both platforms use the same workout data models, training-template catalogue, and MET-based calorie-estimation function in:
 `shared/src/main/kotlin/com/fady/fitness/shared/FitnessModels.kt`
 
-The Windows version currently includes workout logging and history. Profiles, body-weight tracking, progress photos, and the full Android dashboard have not yet been ported.
+The Windows version now has a PS4-inspired dark interface with three sections: Profile (photo capture/import, built-in illustrated avatars, measurements, BMI and estimated maintenance-calorie range), Training (searchable named exercise catalogue, custom exercises, backdated entries, per-set rep fields and total-rep calculation), and Progress (per-exercise time-series graph). Profile and workout data are stored locally. The Windows interface is being built and verified through GitHub Actions.
 
 ## GitHub Actions
 - Android APK: built on pushes to `main` and `windows-desktop-dev`.
