@@ -258,7 +258,7 @@ fun WorkoutEntryScreen(profile: FitnessProfile, onSave: (WorkoutLog) -> Unit) {
     val template = trainingTemplates.first { it.name == activity }
     val duration = minutes.toIntOrNull() ?: 0
     val weight = profile.weightKg.coerceAtLeast(1.0)
-    val calories = (template.met * 3.5 * weight / 200.0 * duration).toInt()
+    val calories = estimateCalories(template.met, weight, duration)
     LazyColumn(Modifier.fillMaxSize().padding(horizontal = 18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
             Spacer(Modifier.height(8.dp))
