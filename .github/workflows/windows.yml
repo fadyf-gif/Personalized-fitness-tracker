@@ -1,0 +1,33 @@
+name: Build Windows desktop app
+on:
+  push:
+    branches: [ windows-desktop-dev ]
+    paths:
+      - 'desktopApp/**'
+      - 'shared/**'
+      - '*.gradle.kts'
+      - 'gradle.properties'
+      - '.github/workflows/windows.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Build Windows MSI
+        run: gradle --no-daemon :desktopApp:packageMsi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: personalized-fitness-tracker-windows-msi
+          path: desktopApp/build/compose/binaries/main/msi/*.msi
+          if-no-files-found: error
+          retention-days: 14
