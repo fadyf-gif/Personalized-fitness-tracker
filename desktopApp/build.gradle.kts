@@ -11,6 +11,7 @@ dependencies {
     implementation(compose.desktop.currentOs)
     implementation(compose.material3)
     implementation("com.google.code.gson:gson:2.11.0")
+    implementation("com.github.sarxos:webcam-capture:0.3.12")
 }
 compose.desktop {
     application {
