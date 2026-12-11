@@ -13,7 +13,8 @@ data class FitnessProfile(
     val bodyType: String = "Not specified",
     val photos: List<String> = emptyList(),
     val weightHistory: List<WeightEntry> = emptyList(),
-    val avatarId: String = "athlete"
+    val avatarId: String = "athlete",
+    val averageDailyActiveCalories: Int = 0
 )
 data class WorkoutLog(
     val id: String = UUID.randomUUID().toString(),
