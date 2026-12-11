@@ -453,6 +453,7 @@ private fun TrainingScreen(
     var incline by remember { mutableStateOf("") }
     var resistance by remember { mutableStateOf("") }
     var cadence by remember { mutableStateOf("") }
+    var avgHeartRate by remember { mutableStateOf("") }
     var status by remember { mutableStateOf("Choose an exercise and record the session.") }
     var customName by remember { mutableStateOf("") }
     var customKind by remember { mutableStateOf("strength") }
@@ -465,6 +466,7 @@ private fun TrainingScreen(
         incline = ""
         resistance = ""
         cadence = ""
+        avgHeartRate = ""
     }
     val visibleLogs = logs.filter { it.activity == selectedName }
         .sortedWith(compareByDescending<WorkoutLog> { it.date }.thenByDescending { it.id })
@@ -553,6 +555,7 @@ private fun TrainingScreen(
                     if (needsResistance) OutlinedTextField(resistance, { resistance = it.filter { c -> c.isDigit() || c == '.' } }, label = { Text("Resistance level") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
                     if (needsCadence) OutlinedTextField(cadence, { cadence = it.filter { c -> c.isDigit() || c == '.' } }, label = { Text(if (exercise.contains("rowing")) "Stroke rate (strokes/min)" else if (exercise.contains("jump rope")) "Jump rate (skips/min)" else "Work rate (cycles/min)") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
                     if (needsDistance) OutlinedTextField(distance, { distance = it.filter { c -> c.isDigit() || c == '.' } }, label = { Text("Distance (km)") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+                    OutlinedTextField(avgHeartRate, { avgHeartRate = it.filter(Char::isDigit) }, label = { Text("Average heart rate (bpm)") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
                     Text("Only metrics relevant to this exercise are shown. Leave optional fields blank if you did not track them.", color = muted, fontSize = 10.sp)
                 }
 
@@ -585,10 +588,12 @@ private fun TrainingScreen(
                             val cadenceValue = cadence.toDoubleOrNull()
                             val distanceParsed = distance.toDoubleOrNull()
                             val distanceValue = distanceParsed ?: 0.0
+                            val heartRateValue = avgHeartRate.toIntOrNull()
                             val invalidOptional = listOf(
                                 speedValue to speed, inclineValue to incline, resistanceValue to resistance,
                                 cadenceValue to cadence, distanceParsed to distance
-                            ).any { (value, raw) -> raw.isNotBlank() && (value == null || value < 0.0) }
+                            ).any { (value, raw) -> raw.isNotBlank() && (value == null || value < 0.0) } ||
+                                (avgHeartRate.isNotBlank() && (heartRateValue == null || heartRateValue !in 30..240)
                             if (mins == null || mins <= 0 || invalidOptional) {
                                 status = "Enter a valid duration. Optional metrics must be non-negative numbers."
                             } else {
@@ -601,7 +606,8 @@ private fun TrainingScreen(
                                         speedKph = speedValue,
                                         inclinePercent = inclineValue,
                                         resistanceLevel = resistanceValue,
-                                        cadencePerMin = cadenceValue
+                                        cadencePerMin = cadenceValue,
+                                        averageHeartRateBpm = heartRateValue
                                     )
                                 )
                                 status = "Saved: ${selected.name} · $mins minutes."
@@ -659,6 +665,7 @@ private fun TrainingScreen(
                                                 log.inclinePercent?.let { append(" · ${formatNumber(it)}% incline") }
                                                 log.resistanceLevel?.let { append(" · resistance ${formatNumber(it)}") }
                                                 log.cadencePerMin?.let { append(" · ${formatNumber(it)}/min") }
+                                                log.averageHeartRateBpm?.let { append(" · avg HR $it bpm") }
                                             },
                                             color = cyan, fontSize = 12.sp
                                         )
@@ -760,6 +767,7 @@ private fun ProgressScreen(logs: List<WorkoutLog>, customExercises: List<Trainin
                                 append("${latest.minutes} minutes")
                                 if (latest.distanceKm > 0) append(" · ${formatNumber(latest.distanceKm)} km")
                                 latest.speedKph?.let { append(" · ${formatNumber(it)} km/h") }
+                                latest.averageHeartRateBpm?.let { append(" · avg HR $it bpm") }
                             },
                             color = muted, fontSize = 12.sp
                         )
