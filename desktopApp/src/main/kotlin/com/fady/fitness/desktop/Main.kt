@@ -29,7 +29,9 @@ private fun saveLogs(logs: List<WorkoutLog>) {
 }
 
 fun main() = androidx.compose.ui.window.application {
-    WindowApp()
+    androidx.compose.ui.window.Window(onCloseRequest = ::exitApplication, title = "Personalized Fitness Tracker") {
+        WindowApp()
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
