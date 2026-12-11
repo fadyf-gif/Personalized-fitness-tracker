@@ -30,7 +30,11 @@ data class WorkoutLog(
     val distanceKm: Double = 0.0,
     val skips: Int = 0,
     val notes: String = "",
-    val repsPerSet: List<Int> = emptyList()
+    val repsPerSet: List<Int> = emptyList(),
+    val speedKph: Double? = null,
+    val inclinePercent: Double? = null,
+    val resistanceLevel: Double? = null,
+    val cadencePerMin: Double? = null
 )
 data class TrainingTemplate(
     val name: String,
