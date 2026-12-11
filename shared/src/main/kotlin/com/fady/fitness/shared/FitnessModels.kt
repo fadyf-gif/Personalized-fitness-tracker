@@ -163,7 +163,8 @@ val trainingTemplates = listOf(
     TrainingTemplate("Stretching / Mobility", "Mobility", 2.3, "cardio"),
     TrainingTemplate("Skating", "Sport", 7.0, "cardio"),
     TrainingTemplate("Cross-Country Skiing", "Sport", 8.0, "cardio"),
-    TrainingTemplate("Golf", "Sport", 4.8, "cardio")
+    TrainingTemplate("Golf", "Sport", 4.8, "cardio"),
+    TrainingTemplate("Custom activity", "Custom", 4.0, "cardio")
 )
 
 /** MET-based gross energy estimate; an estimate, not a measured calorie value. */
