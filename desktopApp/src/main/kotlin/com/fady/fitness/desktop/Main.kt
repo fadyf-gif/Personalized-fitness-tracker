@@ -1,123 +1,601 @@
 package com.fady.fitness.desktop
 
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.toComposeImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.fady.fitness.shared.*
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
+import com.github.sarxos.webcam.Webcam
+import java.awt.image.BufferedImage
 import java.io.File
+import java.time.LocalDate
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import javax.imageio.ImageIO
+import javax.swing.JFileChooser
+import javax.swing.filechooser.FileNameExtensionFilter
 
 private val gson = Gson()
-private val dataFile: File by lazy {
-    val dir = File(System.getProperty("user.home"), ".personalized-fitness-tracker")
-    dir.mkdirs()
-    File(dir, "workouts.json")
+private val appDirectory: File by lazy {
+    File(System.getProperty("user.home"), ".personalized-fitness-tracker").apply { mkdirs() }
 }
+private val workoutFile get() = File(appDirectory, "workouts.json")
+private val profileFile get() = File(appDirectory, "profile.json")
+private val customExerciseFile get() = File(appDirectory, "custom-exercises.json")
+
+private val background = Color(0xFF080D19)
+private val sidebar = Color(0xFF0D1526)
+private val panel = Color(0xFF141F34)
+private val panelAlt = Color(0xFF1A2942)
+private val accent = Color(0xFF168BFF)
+private val cyan = Color(0xFF36C8F4)
+private val muted = Color(0xFF9AAAC1)
+private val white = Color(0xFFF4F7FC)
+
 private fun loadLogs(): List<WorkoutLog> = runCatching {
-    if (!dataFile.exists()) emptyList()
-    else gson.fromJson<List<WorkoutLog>>(dataFile.readText(), object : TypeToken<List<WorkoutLog>>() {}.type) ?: emptyList()
+    if (!workoutFile.exists()) emptyList()
+    else gson.fromJson<List<WorkoutLog>>(workoutFile.readText(), object : TypeToken<List<WorkoutLog>>() {}.type) ?: emptyList()
 }.getOrDefault(emptyList())
-private fun saveLogs(logs: List<WorkoutLog>) {
-    dataFile.writeText(gson.toJson(logs))
+
+private fun saveLogs(logs: List<WorkoutLog>) { workoutFile.writeText(gson.toJson(logs)) }
+
+private fun loadProfile(): FitnessProfile = runCatching {
+    if (!profileFile.exists()) FitnessProfile(name = "My profile")
+    else gson.fromJson<FitnessProfile>(profileFile.readText(), FitnessProfile::class.java) ?: FitnessProfile(name = "My profile")
+}.getOrDefault(FitnessProfile(name = "My profile"))
+
+private fun saveProfile(profile: FitnessProfile) { profileFile.writeText(gson.toJson(profile)) }
+
+private fun loadCustomExercises(): List<TrainingTemplate> = runCatching {
+    if (!customExerciseFile.exists()) emptyList()
+    else gson.fromJson<List<TrainingTemplate>>(customExerciseFile.readText(), object : TypeToken<List<TrainingTemplate>>() {}.type) ?: emptyList()
+}.getOrDefault(emptyList())
+
+private fun saveCustomExercises(items: List<TrainingTemplate>) { customExerciseFile.writeText(gson.toJson(items)) }
+
+private fun chooseProfilePhoto(): String? {
+    val chooser = JFileChooser().apply {
+        dialogTitle = "Choose a profile photo"
+        fileFilter = FileNameExtensionFilter("Image files", "jpg", "jpeg", "png", "bmp")
+    }
+    if (chooser.showOpenDialog(null) != JFileChooser.APPROVE_OPTION) return null
+    val source = chooser.selectedFile
+    return runCatching {
+        val extension = source.extension.ifBlank { "jpg" }.lowercase()
+        val destination = File(appDirectory, "profile-photo-${System.currentTimeMillis()}.$extension")
+        source.copyTo(destination, overwrite = true)
+        destination.absolutePath
+    }.getOrNull()
+}
+
+private fun captureWebcamPhoto(): String? {
+    var webcam: Webcam? = null
+    return try {
+        webcam = Webcam.getDefault() ?: return null
+        webcam.open()
+        val image: BufferedImage? = webcam.image
+        webcam.close()
+        if (image == null) null else {
+            val destination = File(appDirectory, "profile-camera-${System.currentTimeMillis()}.jpg")
+            ImageIO.write(image, "JPG", destination)
+            destination.absolutePath
+        }
+    } catch (_: Exception) {
+        null
+    } finally {
+        runCatching { if (webcam?.isOpen == true) webcam.close() }
+    }
+}
+
+private fun bmiValue(weightKg: Double, heightCm: Double): Double? {
+    if (weightKg <= 0.0 || heightCm <= 0.0) return null
+    val heightM = heightCm / 100.0
+    return weightKg / (heightM * heightM)
+}
+
+private fun bmiLabel(bmi: Double): String = when {
+    bmi < 18.5 -> "Below healthy range"
+    bmi < 25.0 -> "Healthy range"
+    bmi < 30.0 -> "Above healthy range"
+    else -> "Obesity range"
+}
+
+private fun maintenanceRange(age: Int, sex: String, weightKg: Double, heightCm: Double): IntRange? {
+    if (age <= 0 || weightKg <= 0.0 || heightCm <= 0.0 || sex !in listOf("Male", "Female")) return null
+    val resting = 10.0 * weightKg + 6.25 * heightCm - 5.0 * age + if (sex == "Male") 5.0 else -161.0
+    val low = (resting * 1.2).toInt()
+    val high = (resting * 1.9).toInt()
+    return low..high
 }
 
 fun main() = androidx.compose.ui.window.application {
-    androidx.compose.ui.window.Window(onCloseRequest = ::exitApplication, title = "Personalized Fitness Tracker") {
+    androidx.compose.ui.window.Window(
+        onCloseRequest = ::exitApplication,
+        title = "Personalized Fitness Tracker"
+    ) {
         WindowApp()
+    }
+}
+
+@Composable
+private fun WindowApp() {
+    var logs by remember { mutableStateOf(loadLogs()) }
+    var profile by remember { mutableStateOf(loadProfile()) }
+    var customExercises by remember { mutableStateOf(loadCustomExercises()) }
+    var tab by remember { mutableIntStateOf(0) }
+
+    MaterialTheme(
+        colorScheme = darkColorScheme(
+            primary = accent,
+            secondary = cyan,
+            background = background,
+            surface = panel,
+            onPrimary = Color.White,
+            onSecondary = Color(0xFF06111D),
+            onBackground = white,
+            onSurface = white
+        )
+    ) {
+        Row(Modifier.fillMaxSize().background(background)) {
+            Column(
+                Modifier.width(226.dp).fillMaxHeight().background(sidebar).padding(18.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Text("PFT", color = cyan, fontSize = 13.sp, fontWeight = FontWeight.Black, letterSpacing = 3.sp)
+                Text("FITNESS SYSTEM", color = white, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                Text("TRAIN • TRACK • IMPROVE", color = muted, fontSize = 10.sp, letterSpacing = 1.2.sp)
+                Spacer(Modifier.height(22.dp))
+                SideTab("01", "Profile", tab == 0) { tab = 0 }
+                SideTab("02", "Training", tab == 1) { tab = 1 }
+                SideTab("03", "Progress", tab == 2) { tab = 2 }
+                Spacer(Modifier.weight(1f))
+                HorizontalDivider(color = panelAlt)
+                Text(profile.name.ifBlank { "Athlete profile" }, color = white, fontWeight = FontWeight.SemiBold)
+                Text("Local data • This PC", color = muted, fontSize = 11.sp)
+            }
+
+            Column(Modifier.weight(1f).fillMaxHeight().padding(horizontal = 28.dp, vertical = 22.dp)) {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(
+                            when (tab) { 0 -> "ATHLETE PROFILE"; 1 -> "TRAINING LOG"; else -> "PERFORMANCE ANALYTICS" },
+                            color = cyan, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp
+                        )
+                        Text(
+                            when (tab) { 0 -> "Your baseline"; 1 -> "Record every session"; else -> "Progress over time" },
+                            color = white, fontSize = 27.sp, fontWeight = FontWeight.Bold
+                        )
+                    }
+                    Text("PERSONALIZED FITNESS TRACKER", color = muted, fontSize = 10.sp, letterSpacing = 1.sp)
+                }
+                Spacer(Modifier.height(22.dp))
+                when (tab) {
+                    0 -> ProfileScreen(profile, onSave = { updated -> profile = updated; saveProfile(updated) })
+                    1 -> TrainingScreen(
+                        profileId = profile.id,
+                        logs = logs,
+                        customExercises = customExercises,
+                        onSave = { entry -> logs = listOf(entry) + logs; saveLogs(logs) },
+                        onDelete = { id -> logs = logs.filterNot { it.id == id }; saveLogs(logs) },
+                        onAddCustom = { item ->
+                            if (customExercises.none { it.name.equals(item.name, ignoreCase = true) } &&
+                                trainingTemplates.none { it.name.equals(item.name, ignoreCase = true) }) {
+                                customExercises = customExercises + item
+                                saveCustomExercises(customExercises)
+                            }
+                        }
+                    )
+                    else -> ProgressScreen(logs.filter { it.profileId == profile.id }, customExercises)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SideTab(number: String, label: String, selected: Boolean, onClick: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().background(if (selected) Color(0xFF173B63) else Color.Transparent, RoundedCornerShape(12.dp))
+            .clickable(onClick = onClick).padding(horizontal = 13.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(number, color = if (selected) cyan else muted, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+        Spacer(Modifier.width(13.dp))
+        Text(label, color = if (selected) white else muted, fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium)
+        if (selected) {
+            Spacer(Modifier.weight(1f))
+            Box(Modifier.size(6.dp).background(cyan, CircleShape))
+        }
+    }
+}
+
+@Composable
+private fun Panel(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+    Card(
+        modifier = modifier,
+        shape = RoundedCornerShape(18.dp),
+        colors = CardDefaults.cardColors(containerColor = panel),
+        content = content
+    )
+}
+
+@Composable
+private fun ProfileScreen(profile: FitnessProfile, onSave: (FitnessProfile) -> Unit) {
+    var name by remember(profile.id) { mutableStateOf(profile.name) }
+    var age by remember(profile.id) { mutableStateOf(profile.age.toString()) }
+    var sex by remember(profile.id) { mutableStateOf(profile.sex.takeIf { it == "Male" || it == "Female" } ?: "Male") }
+    var height by remember(profile.id) { mutableStateOf(profile.heightCm.toString()) }
+    var weight by remember(profile.id) { mutableStateOf(profile.weightKg.toString()) }
+    var avatarId by remember(profile.id) { mutableStateOf(profile.avatarId) }
+    var photoPath by remember(profile.id) { mutableStateOf(profile.photos.firstOrNull().orEmpty()) }
+    var message by remember { mutableStateOf("Profile information is stored on this PC.") }
+
+    val parsedAge = age.toIntOrNull() ?: 0
+    val parsedHeight = height.toDoubleOrNull() ?: 0.0
+    val parsedWeight = weight.toDoubleOrNull() ?: 0.0
+    val bmi = bmiValue(parsedWeight, parsedHeight)
+    val calories = maintenanceRange(parsedAge, sex, parsedWeight, parsedHeight)
+    val photoBitmap = remember(photoPath) {
+        if (photoPath.isBlank()) null
+        else runCatching { ImageIO.read(File(photoPath))?.toComposeImageBitmap() }.getOrNull()
+    }
+
+    Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(18.dp)) {
+        Panel(Modifier.weight(0.82f).fillMaxHeight()) {
+            Column(
+                Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Text("ATHLETE ID", color = cyan, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
+                Box(Modifier.size(170.dp), contentAlignment = Alignment.Center) {
+                    if (photoBitmap != null) {
+                        Image(photoBitmap, contentDescription = "Profile photo", modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                    } else {
+                        AthleteAvatar(sex, avatarId, Modifier.fillMaxSize())
+                    }
+                }
+                Text(name.ifBlank { "Your profile" }, color = white, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton(onClick = {
+                        val selected = chooseProfilePhoto()
+                        if (selected != null) { photoPath = selected; message = "Profile photo selected." }
+                    }) { Text("Choose photo") }
+                    Button(onClick = {
+                        val captured = captureWebcamPhoto()
+                        if (captured != null) { photoPath = captured; message = "Photo captured from webcam." }
+                        else message = "No camera was found or the camera could not be opened."
+                    }) { Text("Take photo") }
+                }
+                Text("OR CHOOSE AN AVATAR", color = muted, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf("athlete", "runner", "strength").forEach { id ->
+                        FilterChip(
+                            selected = avatarId == id,
+                            onClick = { avatarId = id; photoPath = "" },
+                            label = { Text(id.replaceFirstChar { it.uppercase() }) }
+                        )
+                    }
+                }
+                Text(message, color = muted, fontSize = 11.sp)
+            }
+        }
+
+        Column(Modifier.weight(1.4f).fillMaxHeight().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            Panel(Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text("PERSONAL DATA", color = cyan, fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp)
+                    OutlinedTextField(name, { name = it }, label = { Text("Name") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+                    Text("GENDER", color = muted, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        GenderChoice("Male", sex == "Male", { sex = "Male" }, Modifier.weight(1f))
+                        GenderChoice("Female", sex == "Female", { sex = "Female" }, Modifier.weight(1f))
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        OutlinedTextField(age, { age = it.filter(Char::isDigit) }, label = { Text("Age (years)") }, modifier = Modifier.weight(1f), singleLine = true)
+                        OutlinedTextField(height, { height = it.filter { c -> c.isDigit() || c == '.' } }, label = { Text("Height (cm)") }, modifier = Modifier.weight(1f), singleLine = true)
+                        OutlinedTextField(weight, { weight = it.filter { c -> c.isDigit() || c == '.' } }, label = { Text("Weight (kg)") }, modifier = Modifier.weight(1f), singleLine = true)
+                    }
+                    Button(
+                        onClick = {
+                            if (name.isBlank() || parsedAge !in 18..110 || parsedHeight !in 100.0..250.0 || parsedWeight !in 25.0..350.0) {
+                                message = "Check the name and enter valid adult age, height, and weight."
+                            } else {
+                                val updated = profile.copy(
+                                    name = name.trim(), age = parsedAge, sex = sex,
+                                    heightCm = parsedHeight, weightKg = parsedWeight,
+                                    avatarId = avatarId,
+                                    photos = if (photoPath.isBlank()) emptyList() else listOf(photoPath)
+                                )
+                                onSave(updated)
+                                message = "Profile saved."
+                            }
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    ) { Text("Save profile") }
+                }
+            }
+
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Panel(Modifier.weight(1f)) {
+                    Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                        Text("BODY MASS INDEX", color = muted, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+                        Text(bmi?.let { String.format("%.1f", it) } ?: "—", color = white, fontSize = 34.sp, fontWeight = FontWeight.Bold)
+                        Text(bmi?.let(::bmiLabel) ?: "Enter height and weight", color = cyan, fontSize = 12.sp)
+                        Text("Weight ÷ height²", color = muted, fontSize = 10.sp)
+                    }
+                }
+                Panel(Modifier.weight(1.35f)) {
+                    Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                        Text("ESTIMATED DAILY MAINTENANCE", color = muted, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+                        Text(calories?.let { "${it.first}–${it.last}" } ?: "—", color = white, fontSize = 29.sp, fontWeight = FontWeight.Bold)
+                        Text("kcal / day", color = cyan, fontSize = 12.sp)
+                        Text("Sedentary to extra active range", color = muted, fontSize = 10.sp)
+                    }
+                }
+            }
+            Panel(Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text("HOW THE ESTIMATES WORK", color = cyan, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                    Text("BMI = weight (kg) ÷ height (m)². Adult BMI categories are screening ranges, not a body-fat measurement.", color = muted, fontSize = 12.sp)
+                    Text("Daily calories use Mifflin–St Jeor resting energy expenditure, multiplied by activity factors from 1.2 to 1.9. The result is a maintenance estimate, not a weight-loss target.", color = muted, fontSize = 12.sp)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun GenderChoice(label: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Surface(
+        modifier = modifier.clickable(onClick = onClick),
+        color = if (selected) Color(0xFF173B63) else panelAlt,
+        shape = RoundedCornerShape(12.dp),
+        border = androidx.compose.foundation.BorderStroke(1.dp, if (selected) accent else Color.Transparent)
+    ) {
+        Column(Modifier.padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            AthleteAvatar(label, "athlete", Modifier.size(66.dp))
+            Text(label, color = white, fontWeight = FontWeight.SemiBold)
+            Text(if (selected) "Selected" else "Select", color = if (selected) cyan else muted, fontSize = 10.sp)
+        }
+    }
+}
+
+@Composable
+private fun AthleteAvatar(sex: String, style: String, modifier: Modifier = Modifier) {
+    val bodyColor = when (style) {
+        "runner" -> Color(0xFF27A7C9)
+        "strength" -> Color(0xFF4C8FE8)
+        else -> Color(0xFF2586D8)
+    }
+    Canvas(modifier) {
+        val centerX = size.width / 2f
+        val headRadius = size.minDimension * 0.15f
+        drawCircle(Color(0xFFFFC99C), headRadius, Offset(centerX, size.height * 0.25f))
+        val shoulder = if (sex == "Female") 0.25f else 0.31f
+        val torso = Path().apply {
+            moveTo(centerX - size.width * shoulder, size.height * 0.47f)
+            quadraticTo(centerX, size.height * 0.37f, centerX + size.width * shoulder, size.height * 0.47f)
+            lineTo(centerX + size.width * 0.22f, size.height * 0.82f)
+            lineTo(centerX - size.width * 0.22f, size.height * 0.82f)
+            close()
+        }
+        drawPath(torso, bodyColor)
+        drawRoundRect(Color(0xFF263B58), Offset(centerX - size.width * 0.22f, size.height * 0.78f), Size(size.width * 0.44f, size.height * 0.18f), androidx.compose.ui.geometry.CornerRadius(size.width * 0.08f))
+        drawCircle(Color(0xFFB5D7F5).copy(alpha = 0.18f), size.minDimension * 0.48f, Offset(centerX, size.height * 0.52f), style = Stroke(size.minDimension * 0.018f))
     }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun WindowApp() {
-    var logs by remember { mutableStateOf(loadLogs()) }
-    var selected by remember { mutableStateOf(trainingTemplates.first()) }
-    var minutes by remember { mutableStateOf("30") }
-    var bodyWeight by remember { mutableStateOf("85") }
-    var load by remember { mutableStateOf("0") }
-    var sets by remember { mutableStateOf("3") }
-    var reps by remember { mutableStateOf("10") }
-    var distance by remember { mutableStateOf("0") }
-    var skips by remember { mutableStateOf("0") }
-    var notes by remember { mutableStateOf("") }
-    var expanded by remember { mutableStateOf(false) }
-    var status by remember { mutableStateOf("Data is saved locally on this Windows account.") }
-    val totalCalories = logs.sumOf { it.calories }
+private fun TrainingScreen(
+    profileId: String,
+    logs: List<WorkoutLog>,
+    customExercises: List<TrainingTemplate>,
+    onSave: (WorkoutLog) -> Unit,
+    onDelete: (String) -> Unit,
+    onAddCustom: (TrainingTemplate) -> Unit
+) {
+    val catalogue = trainingTemplates + customExercises
+    var selectedName by remember { mutableStateOf(trainingTemplates.first().name) }
+    var search by remember { mutableStateOf(trainingTemplates.first().name) }
+    var dropdown by remember { mutableStateOf(false) }
+    var dateText by remember { mutableStateOf(LocalDate.now().toString()) }
+    var weight by remember { mutableStateOf("20") }
+    var setsText by remember { mutableStateOf("3") }
+    var repsPerSet by remember { mutableStateOf(listOf("10", "10", "10")) }
+    var duration by remember { mutableStateOf("30") }
+    var status by remember { mutableStateOf("Choose an exercise and record the session.") }
+    var customName by remember { mutableStateOf("") }
+    var customKind by remember { mutableStateOf("strength") }
 
-    MaterialTheme {
-        Scaffold(
-            topBar = { TopAppBar(title = { Text("Personalized Fitness Tracker — Windows") }) }
-        ) { padding ->
-            Row(Modifier.fillMaxSize().padding(padding).padding(20.dp), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
-                Column(Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text("Log a workout", style = MaterialTheme.typography.headlineSmall)
-                    ExposedDropdownMenuBox(expanded = expanded, onExpandedChange = { expanded = !expanded }) {
-                        OutlinedTextField(selected.name, { }, readOnly = true, label = { Text("Training / sport") }, modifier = Modifier.menuAnchor().fillMaxWidth())
-                        ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-                            trainingTemplates.forEach { template ->
-                                DropdownMenuItem(text = { Text("${template.category} — ${template.name}") }, onClick = { selected = template; expanded = false })
+    val selected = catalogue.firstOrNull { it.name == selectedName } ?: catalogue.first()
+    val visibleLogs = logs.sortedByDescending { it.date }
+    val setCount = setsText.toIntOrNull()?.coerceIn(1, 15) ?: 0
+    val totalReps = repsPerSet.sumOf { it.toIntOrNull() ?: 0 }
+
+    Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+        Panel(Modifier.weight(1f).fillMaxHeight()) {
+            Column(
+                Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Text("NEW SESSION", color = cyan, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.4.sp)
+                OutlinedTextField(
+                    dateText,
+                    { dateText = it },
+                    label = { Text("Training date (YYYY-MM-DD)") },
+                    supportingText = { Text("Defaults to today. Change it to backdate a session.") },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true
+                )
+                Box {
+                    OutlinedTextField(
+                        search,
+                        { search = it; dropdown = true },
+                        label = { Text("Exercise name — search catalogue") },
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true
+                    )
+                    DropdownMenu(
+                        expanded = dropdown,
+                        onDismissRequest = { dropdown = false },
+                        modifier = Modifier.heightIn(max = 320.dp).background(panel)
+                    ) {
+                        catalogue.filter { it.name.contains(search, ignoreCase = true) }
+                            .take(100)
+                            .forEach { item ->
+                                DropdownMenuItem(
+                                    text = { Text("${item.name}  ·  ${item.category}") },
+                                    onClick = { selectedName = item.name; search = item.name; dropdown = false }
+                                )
+                            }
+                    }
+                }
+                Text("${selected.category.uppercase()}  /  ${if (selected.kind == "strength") "RESISTANCE" else "CARDIO"}", color = cyan, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                if (selected.kind == "strength") {
+                    OutlinedTextField(weight, { weight = it.filter { c -> c.isDigit() || c == '.' } }, label = { Text("Weight lifted (kg)") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+                    OutlinedTextField(
+                        setsText,
+                        {
+                            setsText = it.filter(Char::isDigit)
+                            val count = it.toIntOrNull()?.coerceIn(1, 15) ?: 0
+                            if (count in 1..15) repsPerSet = List(count) { index -> repsPerSet.getOrNull(index) ?: "10" }
+                        },
+                        label = { Text("Number of sets") },
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true
+                    )
+                    if (setCount > 0) {
+                        Text("REPS PER SET", color = muted, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+                        repsPerSet.forEachIndexed { index, value ->
+                            OutlinedTextField(
+                                value,
+                                { updated -> repsPerSet = repsPerSet.toMutableList().also { it[index] = updated.filter(Char::isDigit) } },
+                                label = { Text("Set ${index + 1} reps") },
+                                modifier = Modifier.fillMaxWidth(),
+                                singleLine = true
+                            )
+                        }
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                            Text("TOTAL REPS", color = muted, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                            Text(totalReps.toString(), color = cyan, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+                        }
+                    }
+                } else {
+                    OutlinedTextField(duration, { duration = it.filter(Char::isDigit) }, label = { Text("Duration (minutes)") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+                }
+
+                Button(
+                    onClick = {
+                        val parsedDate = runCatching { LocalDate.parse(dateText.trim()) }.getOrNull()
+                        if (parsedDate == null) {
+                            status = "Date must use YYYY-MM-DD."
+                        } else if (selected.kind == "strength") {
+                            val kg = weight.toDoubleOrNull()
+                            val reps = repsPerSet.map { it.toIntOrNull() ?: 0 }
+                            if (kg == null || kg <= 0 || setCount !in 1..15 || reps.any { it <= 0 }) {
+                                status = "Enter a valid load, set count, and reps for every set."
+                            } else {
+                                val timestamp = parsedDate.atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
+                                onSave(
+                                    WorkoutLog(
+                                        profileId = profileId, activity = selected.name, category = selected.category,
+                                        date = timestamp, minutes = 0, calories = 0, loadKg = kg,
+                                        sets = setCount, reps = reps.sum(), repsPerSet = reps
+                                    )
+                                )
+                                status = "Saved: ${selected.name} · ${reps.sum()} total reps."
+                            }
+                        } else {
+                            val mins = duration.toIntOrNull()
+                            if (mins == null || mins <= 0) {
+                                status = "Enter a valid duration in minutes."
+                            } else {
+                                val timestamp = parsedDate.atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
+                                onSave(
+                                    WorkoutLog(
+                                        profileId = profileId, activity = selected.name, category = selected.category,
+                                        date = timestamp, minutes = mins, calories = 0
+                                    )
+                                )
+                                status = "Saved: ${selected.name} · $mins minutes."
                             }
                         }
-                    }
-                    OutlinedTextField(minutes, { minutes = it }, label = { Text("Duration (minutes)") }, modifier = Modifier.fillMaxWidth())
-                    OutlinedTextField(bodyWeight, { bodyWeight = it }, label = { Text("Body weight (kg) — calorie estimate") }, modifier = Modifier.fillMaxWidth())
-                    when (selected.kind) {
-                        "strength" -> {
-                            OutlinedTextField(load, { load = it }, label = { Text("Weight lifted (kg)") }, modifier = Modifier.fillMaxWidth())
-                            OutlinedTextField(sets, { sets = it }, label = { Text("Sets") }, modifier = Modifier.fillMaxWidth())
-                            OutlinedTextField(reps, { reps = it }, label = { Text("Reps per set") }, modifier = Modifier.fillMaxWidth())
-                        }
-                        "distance" -> OutlinedTextField(distance, { distance = it }, label = { Text("Distance (km)") }, modifier = Modifier.fillMaxWidth())
-                        "rope" -> OutlinedTextField(skips, { skips = it }, label = { Text("Jump-rope skips") }, modifier = Modifier.fillMaxWidth())
-                    }
-                    OutlinedTextField(notes, { notes = it }, label = { Text("Notes") }, modifier = Modifier.fillMaxWidth(), minLines = 2)
-                    Button(onClick = {
-                        val mins = minutes.toIntOrNull()
-                        val kg = bodyWeight.toDoubleOrNull()
-                        if (mins == null || mins <= 0 || kg == null || kg <= 0) {
-                            status = "Enter a valid duration and body weight."
-                        } else {
-                            val calories = estimateCalories(selected.met, kg, mins)
-                            val entry = WorkoutLog(
-                                profileId = "default", activity = selected.name, category = selected.category,
-                                minutes = mins, calories = calories,
-                                loadKg = load.toDoubleOrNull() ?: 0.0, sets = sets.toIntOrNull() ?: 0,
-                                reps = reps.toIntOrNull() ?: 0, distanceKm = distance.toDoubleOrNull() ?: 0.0,
-                                skips = skips.toIntOrNull() ?: 0, notes = notes
-                            )
-                            logs = listOf(entry) + logs
-                            saveLogs(logs)
-                            status = "Workout saved. Estimated energy: $calories kcal."
-                            notes = ""
-                        }
-                    }, modifier = Modifier.fillMaxWidth()) { Text("Save workout") }
-                    Text(status, style = MaterialTheme.typography.bodySmall)
+                    },
+                    modifier = Modifier.fillMaxWidth()
+                ) { Text("Save training entry") }
+                Text(status, color = muted, fontSize = 11.sp)
+                HorizontalDivider(color = panelAlt)
+                Text("ADD A CUSTOM EXERCISE", color = cyan, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+                OutlinedTextField(customName, { customName = it }, label = { Text("Exercise name") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FilterChip(selected = customKind == "strength", onClick = { customKind = "strength" }, label = { Text("Resistance") })
+                    FilterChip(selected = customKind == "cardio", onClick = { customKind = "cardio" }, label = { Text("Cardio") })
                 }
-                Column(Modifier.weight(1.25f).fillMaxHeight()) {
-                    Text("Training history", style = MaterialTheme.typography.headlineSmall)
-                    Text("${logs.size} sessions  •  $totalCalories kcal recorded", style = MaterialTheme.typography.bodyMedium)
-                    Spacer(Modifier.height(12.dp))
-                    LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        items(logs, key = { it.id }) { log ->
-                            ElevatedCard(Modifier.fillMaxWidth()) {
-                                Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                    Text(log.activity, style = MaterialTheme.typography.titleMedium)
-                                    Text("${log.category} • ${log.minutes} min • ${log.calories} kcal")
-                                    if (log.loadKg > 0) Text("${log.loadKg} kg • ${log.sets} sets × ${log.reps} reps")
-                                    if (log.distanceKm > 0) Text("${log.distanceKm} km")
-                                    if (log.skips > 0) Text("${log.skips} skips")
-                                    if (log.notes.isNotBlank()) Text(log.notes)
-                                    TextButton(onClick = {
-                                        logs = logs.filterNot { it.id == log.id }
-                                        saveLogs(logs)
-                                    }) { Text("Delete") }
+                OutlinedButton(
+                    onClick = {
+                        if (customName.isBlank()) status = "Enter a custom exercise name."
+                        else {
+                            onAddCustom(TrainingTemplate(customName.trim(), "Custom", 4.0, customKind))
+                            selectedName = customName.trim()
+                            search = customName.trim()
+                            customName = ""
+                            status = "Custom exercise added to your catalogue."
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth()
+                ) { Text("Add to exercise catalogue") }
+            }
+        }
+
+        Panel(Modifier.weight(1.05f).fillMaxHeight()) {
+            Column(Modifier.fillMaxSize().padding(18.dp)) {
+                Text("SESSION HISTORY", color = cyan, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.4.sp)
+                Text("${visibleLogs.size} recorded entries", color = muted, fontSize = 12.sp)
+                Spacer(Modifier.height(12.dp))
+                if (visibleLogs.isEmpty()) {
+                    Text("No sessions recorded yet.", color = muted)
+                } else {
+                    LazyColumn(verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                        items(visibleLogs, key = { it.id }) { log ->
+                            Surface(color = panelAlt, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) {
+                                Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                        Text(log.activity, color = white, fontWeight = FontWeight.SemiBold)
+                                        val date = runCatching { java.time.Instant.ofEpochMilli(log.date).atZone(ZoneId.systemDefault()).toLocalDate().toString() }.getOrDefault("—")
+                                        Text(date, color = muted, fontSize = 10.sp)
+                                        Text(
+                                            if (log.sets > 0) "${log.loadKg} kg · ${log.sets} sets · ${log.reps} reps"
+                                            else "${log.minutes} min",
+                                            color = cyan, fontSize = 12.sp
+                                        )
+                                        if (log.repsPerSet.isNotEmpty()) Text("Set breakdown: ${log.repsPerSet.joinToString(" / ")}", color = muted, fontSize = 10.sp)
+                                    }
+                                    TextButton(onClick = { onDelete(log.id) }) { Text("Delete", color = Color(0xFFFF8290)) }
                                 }
                             }
                         }
@@ -127,3 +605,121 @@ private fun WindowApp() {
         }
     }
 }
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun ProgressScreen(logs: List<WorkoutLog>, customExercises: List<TrainingTemplate>) {
+    val catalogue = trainingTemplates + customExercises
+    var selectedName by remember { mutableStateOf(catalogue.first().name) }
+    var search by remember { mutableStateOf(catalogue.first().name) }
+    var dropdown by remember { mutableStateOf(false) }
+    val selected = catalogue.firstOrNull { it.name == selectedName } ?: catalogue.first()
+    val series = logs.filter { it.activity == selectedName }.sortedBy { it.date }
+    val values = series.map { if (selected.kind == "strength") it.loadKg else it.minutes.toDouble() }
+
+    Panel(Modifier.fillMaxSize()) {
+        Column(Modifier.fillMaxSize().padding(22.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            Text("EXERCISE PROGRESSION", color = cyan, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.4.sp)
+            Box(Modifier.fillMaxWidth()) {
+                OutlinedTextField(
+                    search,
+                    { search = it; dropdown = true },
+                    label = { Text("Select an exercise to inspect its history") },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true
+                )
+                DropdownMenu(expanded = dropdown, onDismissRequest = { dropdown = false }, modifier = Modifier.heightIn(max = 320.dp).background(panel)) {
+                    catalogue.filter { it.name.contains(search, ignoreCase = true) }.take(100).forEach { item ->
+                        DropdownMenuItem(text = { Text(item.name) }, onClick = { selectedName = item.name; search = item.name; dropdown = false })
+                    }
+                }
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                SummaryMetric("SESSIONS", series.size.toString(), Modifier.weight(1f))
+                SummaryMetric("FIRST ENTRY", series.firstOrNull()?.let { formatDate(it.date) } ?: "—", Modifier.weight(1f))
+                SummaryMetric("LATEST ENTRY", series.lastOrNull()?.let { formatDate(it.date) } ?: "—", Modifier.weight(1f))
+                SummaryMetric(
+                    if (selected.kind == "strength") "LATEST LOAD" else "LATEST DURATION",
+                    values.lastOrNull()?.let { if (selected.kind == "strength") "${formatNumber(it)} kg" else "${formatNumber(it)} min" } ?: "—",
+                    Modifier.weight(1f)
+                )
+            }
+            Text(
+                if (selected.kind == "strength") "Load progression · kilograms logged per session"
+                else "Duration progression · minutes logged per session",
+                color = muted, fontSize = 12.sp
+            )
+            if (series.isEmpty()) {
+                Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text("No data for $selectedName", color = white, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                        Text("Save this exercise in the Training tab to start its progression graph.", color = muted, fontSize = 12.sp)
+                    }
+                }
+            } else {
+                ProgressChart(values, series.map { it.date }, selected.kind == "strength", Modifier.fillMaxWidth().weight(1f))
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Text("Oldest: ${formatDate(series.first().date)}", color = muted, fontSize = 10.sp)
+                    Text("Newest: ${formatDate(series.last().date)}", color = muted, fontSize = 10.sp)
+                }
+            }
+            Text("The graph rescales to fit all recorded sessions. Each new entry is added chronologically, so the history remains readable as it grows.", color = muted, fontSize = 11.sp)
+        }
+    }
+}
+
+@Composable
+private fun SummaryMetric(label: String, value: String, modifier: Modifier = Modifier) {
+    Surface(modifier, color = panelAlt, shape = RoundedCornerShape(12.dp)) {
+        Column(Modifier.padding(13.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+            Text(label, color = muted, fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.7.sp)
+            Text(value, color = white, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+        }
+    }
+}
+
+@Composable
+private fun ProgressChart(values: List<Double>, dates: List<Long>, strength: Boolean, modifier: Modifier = Modifier) {
+    val minValue = values.minOrNull() ?: 0.0
+    val maxValue = values.maxOrNull() ?: 1.0
+    val range = (maxValue - minValue).coerceAtLeast(1.0)
+    val grid = Color(0xFF2A3B55)
+    Canvas(modifier) {
+        val left = 54.dp.toPx()
+        val right = 22.dp.toPx()
+        val top = 24.dp.toPx()
+        val bottom = 44.dp.toPx()
+        val chartWidth = (size.width - left - right).coerceAtLeast(1f)
+        val chartHeight = (size.height - top - bottom).coerceAtLeast(1f)
+
+        for (i in 0..4) {
+            val y = top + chartHeight * i / 4f
+            drawLine(grid, Offset(left, y), Offset(left + chartWidth, y), strokeWidth = 1.dp.toPx())
+        }
+        drawLine(muted, Offset(left, top), Offset(left, top + chartHeight), strokeWidth = 1.dp.toPx())
+        drawLine(muted, Offset(left, top + chartHeight), Offset(left + chartWidth, top + chartHeight), strokeWidth = 1.dp.toPx())
+
+        if (values.isNotEmpty()) {
+            val points = values.mapIndexed { index, value ->
+                val x = if (values.size == 1) left + chartWidth / 2f else left + chartWidth * index / (values.size - 1).toFloat()
+                val y = top + chartHeight - ((value - minValue) / range).toFloat() * chartHeight
+                Offset(x, y)
+            }
+            val path = Path().apply {
+                moveTo(points.first().x, points.first().y)
+                points.drop(1).forEach { lineTo(it.x, it.y) }
+            }
+            drawPath(path, accent, style = Stroke(width = 3.dp.toPx()))
+            points.forEach { drawCircle(cyan, radius = 5.dp.toPx(), center = it) }
+        }
+    }
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+        Text("MIN  ${formatNumber(minValue)}", color = muted, fontSize = 10.sp)
+        Text("MAX  ${formatNumber(maxValue)}", color = muted, fontSize = 10.sp)
+    }
+}
+
+private fun formatNumber(value: Double): String = if (value % 1.0 == 0.0) value.toInt().toString() else String.format("%.1f", value)
+private fun formatDate(timestamp: Long): String = runCatching {
+    java.time.Instant.ofEpochMilli(timestamp).atZone(ZoneId.systemDefault()).toLocalDate().format(DateTimeFormatter.ofPattern("MMM d, yyyy"))
+}.getOrDefault("—")
