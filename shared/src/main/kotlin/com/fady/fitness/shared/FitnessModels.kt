@@ -1,5 +1,7 @@
 package com.fady.fitness.shared
 
+import java.util.UUID
+
 data class WeightEntry(val date: Long, val weightKg: Double)
 data class FitnessProfile(
     val id: String = UUID.randomUUID().toString(),
