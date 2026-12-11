@@ -131,12 +131,10 @@ private fun bmiLabel(bmi: Double): String = when {
     else -> "Obesity range"
 }
 
-private fun maintenanceRange(age: Int, sex: String, weightKg: Double, heightCm: Double): IntRange? {
+private fun basalMetabolicRate(age: Int, sex: String, weightKg: Double, heightCm: Double): Int? {
     if (age <= 0 || weightKg <= 0.0 || heightCm <= 0.0 || sex !in listOf("Male", "Female")) return null
-    val resting = 10.0 * weightKg + 6.25 * heightCm - 5.0 * age + if (sex == "Male") 5.0 else -161.0
-    val low = (resting * 1.2).toInt()
-    val high = (resting * 1.9).toInt()
-    return low..high
+    val value = 10.0 * weightKg + 6.25 * heightCm - 5.0 * age + if (sex == "Male") 5.0 else -161.0
+    return value.toInt()
 }
 
 fun main() = androidx.compose.ui.window.application {
@@ -259,6 +257,7 @@ private fun ProfileScreen(profile: FitnessProfile, onSave: (FitnessProfile) -> U
     var sex by remember(profile.id) { mutableStateOf(profile.sex) }
     var height by remember(profile.id) { mutableStateOf(profile.heightCm.toString()) }
     var weight by remember(profile.id) { mutableStateOf(profile.weightKg.toString()) }
+    var activeCalories by remember(profile.id) { mutableStateOf(profile.averageDailyActiveCalories.takeIf { it > 0 }?.toString().orEmpty()) }
     var avatarId by remember(profile.id) { mutableStateOf(profile.avatarId) }
     var photoPath by remember(profile.id) { mutableStateOf(profile.photos.firstOrNull().orEmpty()) }
     var message by remember { mutableStateOf("Profile information is stored on this PC.") }
@@ -267,7 +266,9 @@ private fun ProfileScreen(profile: FitnessProfile, onSave: (FitnessProfile) -> U
     val parsedHeight = height.toDoubleOrNull() ?: 0.0
     val parsedWeight = weight.toDoubleOrNull() ?: 0.0
     val bmi = bmiValue(parsedWeight, parsedHeight)
-    val calories = maintenanceRange(parsedAge, sex, parsedWeight, parsedHeight)
+    val bmr = basalMetabolicRate(parsedAge, sex, parsedWeight, parsedHeight)
+    val parsedActiveCalories = activeCalories.toIntOrNull()
+    val dailyCalories = if (bmr != null && parsedActiveCalories != null && parsedActiveCalories in 0..10000) bmr + parsedActiveCalories else null
     val photoBitmap = remember(photoPath) {
         if (photoPath.isBlank()) null
         else runCatching { ImageIO.read(File(photoPath))?.toComposeImageBitmap() }.getOrNull()
@@ -329,10 +330,18 @@ private fun ProfileScreen(profile: FitnessProfile, onSave: (FitnessProfile) -> U
                         OutlinedTextField(height, { height = it.filter { c -> c.isDigit() || c == '.' } }, label = { Text("Height (cm)") }, modifier = Modifier.weight(1f), singleLine = true)
                         OutlinedTextField(weight, { weight = it.filter { c -> c.isDigit() || c == '.' } }, label = { Text("Weight (kg)") }, modifier = Modifier.weight(1f), singleLine = true)
                     }
+                    OutlinedTextField(
+                        activeCalories,
+                        { activeCalories = it.filter(Char::isDigit) },
+                        label = { Text("Average daily active calories (kcal)") },
+                        supportingText = { Text("Use the average ACTIVE calories from your watch or fitness tracker, excluding resting calories.") },
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true
+                    )
                     Button(
                         onClick = {
-                            if (name.isBlank() || sex !in listOf("Male", "Female") || parsedAge !in 18..110 || parsedHeight !in 100.0..250.0 || parsedWeight !in 25.0..350.0) {
-                                message = "Check the name and enter valid adult age, height, and weight."
+                            if (name.isBlank() || sex !in listOf("Male", "Female") || parsedAge !in 18..110 || parsedHeight !in 100.0..250.0 || parsedWeight !in 25.0..350.0 || (activeCalories.isNotBlank() && (parsedActiveCalories == null || parsedActiveCalories !in 0..10000))) {
+                                message = "Check the name, age, height, weight, and active-calorie average."
                             } else {
                                 val updated = profile.copy(
                                     name = name.trim(), age = parsedAge, sex = sex,
@@ -360,10 +369,10 @@ private fun ProfileScreen(profile: FitnessProfile, onSave: (FitnessProfile) -> U
                 }
                 Panel(Modifier.weight(1.35f)) {
                     Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                        Text("ESTIMATED DAILY MAINTENANCE", color = muted, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
-                        Text(calories?.let { "${it.first}–${it.last}" } ?: "—", color = white, fontSize = 29.sp, fontWeight = FontWeight.Bold)
-                        Text("kcal / day", color = cyan, fontSize = 12.sp)
-                        Text("Sedentary to extra active range", color = muted, fontSize = 10.sp)
+                        Text("ESTIMATED DAILY CALORIES", color = muted, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+                        Text(dailyCalories?.let { "${it} kcal" } ?: "—", color = white, fontSize = 29.sp, fontWeight = FontWeight.Bold)
+                        Text("BMR + active calories", color = cyan, fontSize = 12.sp)
+                        Text("BMR: ${bmr?.let { "$it kcal" } ?: "—"}  ·  Active: ${parsedActiveCalories?.let { "$it kcal" } ?: "not entered"}", color = muted, fontSize = 10.sp)
                     }
                 }
             }
@@ -371,7 +380,7 @@ private fun ProfileScreen(profile: FitnessProfile, onSave: (FitnessProfile) -> U
                 Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text("HOW THE ESTIMATES WORK", color = cyan, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                     Text("BMI = weight (kg) ÷ height (m)². Adult BMI categories are screening ranges, not a body-fat measurement.", color = muted, fontSize = 12.sp)
-                    Text("Daily calories use Mifflin–St Jeor resting energy expenditure, multiplied by activity factors from 1.2 to 1.9. The result is a maintenance estimate, not a weight-loss target.", color = muted, fontSize = 12.sp)
+                    Text("BMR is estimated with the Mifflin–St Jeor equation. Daily calorie maintenance = BMR + your average daily ACTIVE calories from a wearable or other tracker. Enter active calories excluding resting energy; this is an estimate, not a weight-loss target.", color = muted, fontSize = 12.sp)
                 }
             }
         }
@@ -443,7 +452,7 @@ private fun TrainingScreen(
     var customKind by remember { mutableStateOf("strength") }
 
     val selected = catalogue.firstOrNull { it.name == selectedName } ?: catalogue.first()
-    val visibleLogs = logs.sortedByDescending { it.date }
+    val visibleLogs = logs.sortedWith(compareByDescending<WorkoutLog> { it.date }.thenByDescending { it.id })
     val setCount = setsText.toIntOrNull()?.coerceIn(1, 15) ?: 0
     val totalReps = repsPerSet.sumOf { it.toIntOrNull() ?: 0 }
 
@@ -616,74 +625,172 @@ private fun TrainingScreen(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun ProgressScreen(logs: List<WorkoutLog>, customExercises: List<TrainingTemplate>) {
-    val catalogue = trainingTemplates + customExercises
-    var selectedName by remember { mutableStateOf(catalogue.first().name) }
-    var search by remember { mutableStateOf(catalogue.first().name) }
-    var dropdown by remember { mutableStateOf(false) }
-    val selected = catalogue.firstOrNull { it.name == selectedName } ?: catalogue.first()
+    val savedEntries = logs.sortedWith(compareByDescending<WorkoutLog> { it.date }.thenByDescending { it.id })
+    var selectedEntryId by remember(logs) { mutableStateOf(savedEntries.firstOrNull()?.id.orEmpty()) }
+    var entriesDropdown by remember { mutableStateOf(false) }
+    val selectedEntry = savedEntries.firstOrNull { it.id == selectedEntryId } ?: savedEntries.firstOrNull()
+    val selectedName = selectedEntry?.activity.orEmpty()
     val series = logs.filter { it.activity == selectedName }.sortedBy { it.date }
-    val values = series.map { if (selected.kind == "strength") it.loadKg else it.minutes.toDouble() }
+    val isStrength = selectedEntry?.sets?.let { it > 0 } ?: false
+    val latest = series.lastOrNull()
 
     Panel(Modifier.fillMaxSize()) {
-        Column(Modifier.fillMaxSize().padding(22.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(22.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Text("EXERCISE PROGRESSION", color = cyan, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.4.sp)
             Box(Modifier.fillMaxWidth()) {
-                OutlinedTextField(
-                    search,
-                    { search = it; dropdown = true },
-                    label = { Text("Select an exercise to inspect its history") },
+                OutlinedButton(
+                    onClick = { entriesDropdown = true },
                     modifier = Modifier.fillMaxWidth(),
-                    singleLine = true
-                )
-                DropdownMenu(expanded = dropdown, onDismissRequest = { dropdown = false }, modifier = Modifier.heightIn(max = 320.dp).background(panel)) {
-                    catalogue.filter { it.name.contains(search, ignoreCase = true) }.take(100).forEach { item ->
-                        DropdownMenuItem(text = { Text(item.name) }, onClick = { selectedName = item.name; search = item.name; dropdown = false })
+                    enabled = savedEntries.isNotEmpty()
+                ) {
+                    Text(
+                        selectedEntry?.let { "${formatDate(it.date)}  ·  ${it.activity}" } ?: "No saved entries yet",
+                        color = white
+                    )
+                }
+                DropdownMenu(
+                    expanded = entriesDropdown,
+                    onDismissRequest = { entriesDropdown = false },
+                    modifier = Modifier.heightIn(max = 360.dp).background(panel)
+                ) {
+                    savedEntries.forEach { entry ->
+                        val detail = if (entry.sets > 0) "${formatNumber(entry.loadKg)} kg · ${entry.sets} sets · ${entry.reps} reps" else "${entry.minutes} min"
+                        DropdownMenuItem(
+                            text = {
+                                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                    Text("${formatDate(entry.date)}  ·  ${entry.activity}", color = white)
+                                    Text(detail, color = muted, fontSize = 11.sp)
+                                }
+                            },
+                            onClick = { selectedEntryId = entry.id; entriesDropdown = false }
+                        )
                     }
                 }
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                SummaryMetric("SESSIONS", series.size.toString(), Modifier.weight(1f))
-                SummaryMetric("FIRST ENTRY", series.firstOrNull()?.let { formatDate(it.date) } ?: "—", Modifier.weight(1f))
-                SummaryMetric("LATEST ENTRY", series.lastOrNull()?.let { formatDate(it.date) } ?: "—", Modifier.weight(1f))
-                SummaryMetric(
-                    if (selected.kind == "strength") "LATEST LOAD" else "LATEST DURATION",
-                    values.lastOrNull()?.let { if (selected.kind == "strength") "${formatNumber(it)} kg" else "${formatNumber(it)} min" } ?: "—",
-                    Modifier.weight(1f)
-                )
-            }
-            Text(
-                if (selected.kind == "strength") "Load progression · kilograms logged per session"
-                else "Duration progression · minutes logged per session",
-                color = muted, fontSize = 12.sp
-            )
-            if (series.isEmpty()) {
+            if (selectedEntry == null) {
                 Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text("No data for $selectedName", color = white, fontSize = 20.sp, fontWeight = FontWeight.Bold)
-                        Text("Save this exercise in the Training tab to start its progression graph.", color = muted, fontSize = 12.sp)
-                    }
+                    Text("No saved training entries yet. Add sessions in the Training tab.", color = muted)
                 }
             } else {
-                ProgressChart(values, series.map { it.date }, selected.kind == "strength", Modifier.fillMaxWidth().weight(1f))
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    SummaryMetric("SESSIONS", series.size.toString(), Modifier.weight(1f))
+                    SummaryMetric("FIRST ENTRY", series.firstOrNull()?.let { formatDate(it.date) } ?: "—", Modifier.weight(1f))
+                    SummaryMetric("LATEST ENTRY", series.lastOrNull()?.let { formatDate(it.date) } ?: "—", Modifier.weight(1f))
+                    SummaryMetric(
+                        if (isStrength) "LATEST LOAD" else "LATEST DURATION",
+                        if (isStrength) latest?.let { "${formatNumber(it.loadKg)} kg" } ?: "—"
+                        else latest?.let { "${it.minutes} min" } ?: "—",
+                        Modifier.weight(1f)
+                    )
+                }
+                Text(
+                    if (isStrength) "Resistance progression · load and total reps across all saved sessions"
+                    else "Cardio progression · duration across all saved sessions",
+                    color = muted, fontSize = 12.sp
+                )
+                if (isStrength) {
+                    StrengthProgressChart(series, Modifier.fillMaxWidth().height(330.dp))
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(18.dp)) {
+                        Text("● Load (kg)", color = accent, fontSize = 11.sp)
+                        Text("● Total reps", color = cyan, fontSize = 11.sp)
+                        Spacer(Modifier.weight(1f))
+                        Text("Left axis: kg · Right axis: reps", color = muted, fontSize = 10.sp)
+                    }
+                } else {
+                    val values = series.map { it.minutes.toDouble() }
+                    ProgressChart(values, series.map { it.date }, false, Modifier.fillMaxWidth().weight(1f))
+                }
+                Surface(color = panelAlt, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) {
+                    Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text("SELECTED SAVED ENTRY", color = cyan, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                        Text("${formatDate(selectedEntry.date)} · ${selectedEntry.activity}", color = white, fontWeight = FontWeight.SemiBold)
+                        Text(
+                            if (isStrength) "${formatNumber(selectedEntry.loadKg)} kg · ${selectedEntry.sets} sets · ${selectedEntry.reps} total reps" +
+                                (if (selectedEntry.repsPerSet.isNotEmpty()) " · Per set: ${selectedEntry.repsPerSet.joinToString(" / ")}" else "")
+                            else "${selectedEntry.minutes} minutes",
+                            color = muted, fontSize = 12.sp
+                        )
+                    }
+                }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     Text("Oldest: ${formatDate(series.first().date)}", color = muted, fontSize = 10.sp)
                     Text("Newest: ${formatDate(series.last().date)}", color = muted, fontSize = 10.sp)
                 }
             }
-            Text("The graph rescales to fit all recorded sessions. Each new entry is added chronologically, so the history remains readable as it grows.", color = muted, fontSize = 11.sp)
+            Text("Use the dropdown to jump to any saved session. Selecting an entry displays the full progression history for that exercise.", color = muted, fontSize = 11.sp)
         }
     }
 }
-
 @Composable
 private fun SummaryMetric(label: String, value: String, modifier: Modifier = Modifier) {
     Surface(modifier, color = panelAlt, shape = RoundedCornerShape(12.dp)) {
         Column(Modifier.padding(13.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
             Text(label, color = muted, fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.7.sp)
             Text(value, color = white, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+        }
+    }
+}
+
+@Composable
+private fun StrengthProgressChart(series: List<WorkoutLog>, modifier: Modifier = Modifier) {
+    val ordered = series.sortedBy { it.date }
+    val loads = ordered.map { it.loadKg }
+    val reps = ordered.map { it.reps.toDouble() }
+    val minLoad = (loads.minOrNull() ?: 0.0).coerceAtMost(0.0)
+    val maxLoad = (loads.maxOrNull() ?: 1.0).coerceAtLeast(minLoad + 1.0)
+    val minReps = (reps.minOrNull() ?: 0.0).coerceAtMost(0.0)
+    val maxReps = (reps.maxOrNull() ?: 1.0).coerceAtLeast(minReps + 1.0)
+    val grid = Color(0xFF2A3B55)
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(5.dp)) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            Text("LOAD · KG", color = accent, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+            Text("TOTAL REPS", color = cyan, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+        }
+        Canvas(Modifier.fillMaxWidth().weight(1f)) {
+            val left = 58.dp.toPx()
+            val right = 58.dp.toPx()
+            val top = 14.dp.toPx()
+            val bottom = 28.dp.toPx()
+            val chartWidth = (size.width - left - right).coerceAtLeast(1f)
+            val chartHeight = (size.height - top - bottom).coerceAtLeast(1f)
+            for (i in 0..4) {
+                val y = top + chartHeight * i / 4f
+                drawLine(grid, Offset(left, y), Offset(left + chartWidth, y), strokeWidth = 1.dp.toPx())
+            }
+            drawLine(muted, Offset(left, top), Offset(left, top + chartHeight), strokeWidth = 1.dp.toPx())
+            drawLine(muted, Offset(left + chartWidth, top), Offset(left + chartWidth, top + chartHeight), strokeWidth = 1.dp.toPx())
+            drawLine(muted, Offset(left, top + chartHeight), Offset(left + chartWidth, top + chartHeight), strokeWidth = 1.dp.toPx())
+
+            fun points(values: List<Double>, min: Double, max: Double): List<Offset> = values.mapIndexed { index, value ->
+                val x = if (values.size == 1) left + chartWidth / 2f
+                    else left + chartWidth * index / (values.size - 1).toFloat()
+                val y = top + chartHeight - ((value - min) / (max - min)).toFloat() * chartHeight
+                Offset(x, y)
+            }
+            fun drawSeries(points: List<Offset>, color: Color) {
+                if (points.isNotEmpty()) {
+                    val path = Path().apply {
+                        moveTo(points.first().x, points.first().y)
+                        points.drop(1).forEach { lineTo(it.x, it.y) }
+                    }
+                    drawPath(path, color, style = Stroke(width = 3.dp.toPx()))
+                    points.forEach { drawCircle(color, radius = 4.5.dp.toPx(), center = it) }
+                }
+            }
+            drawSeries(points(loads, minLoad, maxLoad), accent)
+            drawSeries(points(reps, minReps, maxReps), cyan)
+        }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Text("${formatNumber(minLoad)} kg", color = muted, fontSize = 10.sp)
+                Text("${formatNumber(maxLoad)} kg", color = muted, fontSize = 10.sp)
+            }
+            Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Text("${formatNumber(minReps)} reps", color = muted, fontSize = 10.sp)
+                Text("${formatNumber(maxReps)} reps", color = muted, fontSize = 10.sp)
+            }
         }
     }
 }
