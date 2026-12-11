@@ -742,6 +742,8 @@ private fun StrengthProgressChart(series: List<WorkoutLog>, modifier: Modifier =
     val maxLoad = (loads.maxOrNull() ?: 1.0).coerceAtLeast(minLoad + 1.0)
     val minReps = (reps.minOrNull() ?: 0.0).coerceAtMost(0.0)
     val maxReps = (reps.maxOrNull() ?: 1.0).coerceAtLeast(minReps + 1.0)
+    val minDate = ordered.minOfOrNull { it.date } ?: 0L
+    val maxDate = ordered.maxOfOrNull { it.date } ?: minDate
     val grid = Color(0xFF2A3B55)
     Column(modifier, verticalArrangement = Arrangement.spacedBy(5.dp)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
@@ -764,8 +766,10 @@ private fun StrengthProgressChart(series: List<WorkoutLog>, modifier: Modifier =
             drawLine(muted, Offset(left, top + chartHeight), Offset(left + chartWidth, top + chartHeight), strokeWidth = 1.dp.toPx())
 
             fun points(values: List<Double>, min: Double, max: Double): List<Offset> = values.mapIndexed { index, value ->
-                val x = if (values.size == 1) left + chartWidth / 2f
-                    else left + chartWidth * index / (values.size - 1).toFloat()
+                val timeFraction = if (maxDate > minDate) {
+                    ((ordered[index].date - minDate).toDouble() / (maxDate - minDate).toDouble()).toFloat()
+                } else if (values.size > 1) index / (values.size - 1).toFloat() else 0.5f
+                val x = left + chartWidth * timeFraction
                 val y = top + chartHeight - ((value - min) / (max - min)).toFloat() * chartHeight
                 Offset(x, y)
             }
