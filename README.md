@@ -2,29 +2,35 @@
 
 ## Platforms
 - Android: Jetpack Compose application.
-- Windows: Compose for Desktop application in `desktopApp`.
-- Shared Kotlin models and training templates: `shared`.
+- Windows: standalone portable desktop application.
+- Shared Kotlin models, training templates, and calorie estimation: `shared`.
 
-## Run the Windows app
-1. Install JDK 17 (Temurin recommended).
-2. Install Android Studio or IntelliJ IDEA and open this repository as a Gradle project.
-3. Allow Gradle to sync and download dependencies.
-4. Run the Gradle task `desktopApp > Tasks > compose desktop > run`, or run:
-   `gradle :desktopApp:run`
-5. To create a Windows installer, run:
-   `gradle :desktopApp:packageMsi`
+## Run the Windows app without installing it
+GitHub Actions creates a self-contained ZIP containing the Windows application and its Java runtime.
 
-The MSI is generated under `desktopApp/build/compose/binaries/main/msi/`.
+1. Download `Personalized-Fitness-Tracker-Windows-Portable.zip` from the latest successful **Build portable Windows app** workflow run.
+2. Extract the ZIP to any folder (for example, Desktop or Documents).
+3. Open the extracted folder and double-click `Personalized Fitness Tracker.exe`.
 
-Workout history is stored locally at:
+No setup wizard, administrator permission, Java installation, or system-wide installation is required. Keep the extracted application folder together; do not move the EXE out of it because it needs the adjacent runtime and application files.
+
+The app stores workout history locally at:
 `%USERPROFILE%\\.personalized-fitness-tracker\\workouts.json`
 
+## Build locally
+1. Install JDK 17 (Temurin recommended).
+2. Open the repository as a Gradle project in Android Studio or IntelliJ IDEA.
+3. Run `gradle :desktopApp:createDistributable`.
+
+The self-contained Windows app image is generated under:
+`desktopApp/build/compose/binaries/main/app/`
+
 ## Shared code
-Both platforms use the same workout data models and training-template catalogue in:
+Both platforms use the same workout data models, training-template catalogue, and MET-based calorie-estimation function in:
 `shared/src/main/kotlin/com/fady/fitness/shared/FitnessModels.kt`
 
-Add or modify a training template there and it becomes available to both Android and Windows. The platform interfaces and persistence are still separate; this first Windows version is a development companion, not yet a complete one-to-one port of every Android screen.
+The Windows version currently includes workout logging and history. Profiles, body-weight tracking, progress photos, and the full Android dashboard have not yet been ported.
 
 ## GitHub Actions
 - Android APK: built on pushes to `main` and `windows-desktop-dev`.
-- Windows MSI: built on pushes to `windows-desktop-dev`.
+- Windows portable ZIP: built on pushes to `windows-desktop-dev`.
