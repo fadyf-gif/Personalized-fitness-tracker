@@ -57,15 +57,23 @@ private val white = Color(0xFFF4F7FC)
 
 private fun loadLogs(): List<WorkoutLog> = runCatching {
     if (!workoutFile.exists()) emptyList()
-    else gson.fromJson<List<WorkoutLog>>(workoutFile.readText(), object : TypeToken<List<WorkoutLog>>() {}.type) ?: emptyList()
+    else (gson.fromJson<List<WorkoutLog>>(workoutFile.readText(), object : TypeToken<List<WorkoutLog>>() {}.type) ?: emptyList())
+        .map { it.copy(repsPerSet = it.repsPerSet ?: emptyList()) }
 }.getOrDefault(emptyList())
 
 private fun saveLogs(logs: List<WorkoutLog>) { workoutFile.writeText(gson.toJson(logs)) }
 
 private fun loadProfile(): FitnessProfile = runCatching {
     if (!profileFile.exists()) FitnessProfile(name = "My profile")
-    else gson.fromJson<FitnessProfile>(profileFile.readText(), FitnessProfile::class.java) ?: FitnessProfile(name = "My profile")
-}.getOrDefault(FitnessProfile(name = "My profile"))
+    else {
+        val loaded = gson.fromJson<FitnessProfile>(profileFile.readText(), FitnessProfile::class.java)
+            ?: FitnessProfile(name = "My profile", age = 0, heightCm = 0.0, weightKg = 0.0)
+        loaded.copy(
+            photos = loaded.photos ?: emptyList(),
+            avatarId = loaded.avatarId ?: "athlete"
+        )
+    }
+}.getOrDefault(FitnessProfile(name = "My profile", age = 0, heightCm = 0.0, weightKg = 0.0))
 
 private fun saveProfile(profile: FitnessProfile) { profileFile.writeText(gson.toJson(profile)) }
 
@@ -142,8 +150,10 @@ fun main() = androidx.compose.ui.window.application {
 
 @Composable
 private fun WindowApp() {
-    var logs by remember { mutableStateOf(loadLogs()) }
     var profile by remember { mutableStateOf(loadProfile()) }
+    var logs by remember {
+        mutableStateOf(loadLogs().map { if (it.profileId == "default") it.copy(profileId = profile.id) else it })
+    }
     var customExercises by remember { mutableStateOf(loadCustomExercises()) }
     var tab by remember { mutableIntStateOf(0) }
 
@@ -246,7 +256,7 @@ private fun Panel(modifier: Modifier = Modifier, content: @Composable ColumnScop
 private fun ProfileScreen(profile: FitnessProfile, onSave: (FitnessProfile) -> Unit) {
     var name by remember(profile.id) { mutableStateOf(profile.name) }
     var age by remember(profile.id) { mutableStateOf(profile.age.toString()) }
-    var sex by remember(profile.id) { mutableStateOf(profile.sex.takeIf { it == "Male" || it == "Female" } ?: "Male") }
+    var sex by remember(profile.id) { mutableStateOf(profile.sex) }
     var height by remember(profile.id) { mutableStateOf(profile.heightCm.toString()) }
     var weight by remember(profile.id) { mutableStateOf(profile.weightKg.toString()) }
     var avatarId by remember(profile.id) { mutableStateOf(profile.avatarId) }
@@ -321,7 +331,7 @@ private fun ProfileScreen(profile: FitnessProfile, onSave: (FitnessProfile) -> U
                     }
                     Button(
                         onClick = {
-                            if (name.isBlank() || parsedAge !in 18..110 || parsedHeight !in 100.0..250.0 || parsedWeight !in 25.0..350.0) {
+                            if (name.isBlank() || sex !in listOf("Male", "Female") || parsedAge !in 18..110 || parsedHeight !in 100.0..250.0 || parsedWeight !in 25.0..350.0) {
                                 message = "Check the name and enter valid adult age, height, and weight."
                             } else {
                                 val updated = profile.copy(
