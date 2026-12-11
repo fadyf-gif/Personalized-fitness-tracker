@@ -34,7 +34,8 @@ data class WorkoutLog(
     val speedKph: Double? = null,
     val inclinePercent: Double? = null,
     val resistanceLevel: Double? = null,
-    val cadencePerMin: Double? = null
+    val cadencePerMin: Double? = null,
+    val averageHeartRateBpm: Int? = null
 )
 data class TrainingTemplate(
     val name: String,
