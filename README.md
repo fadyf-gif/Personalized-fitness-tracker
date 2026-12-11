@@ -1,21 +1,30 @@
 # Personalized Fitness Tracker
 
-An offline-first native Android fitness tracker built with Kotlin and Jetpack Compose.
+## Platforms
+- Android: Jetpack Compose application.
+- Windows: Compose for Desktop application in `desktopApp`.
+- Shared Kotlin models and training templates: `shared`.
 
-## Features
-- Multiple local profiles with age, sex, height, current weight and body type.
-- Workout templates for resistance training, cardio, running, walking, cycling, swimming, jump rope, rowing, sports, mobility and more, plus custom activities.
-- Activity-specific inputs: resistance load/sets/reps, jump-rope skips, distance, duration and sport-specific metrics.
-- Estimated calories using MET-based calculations and the active profile's body weight.
-- Dashboard with a 7-day calorie chart and workout history.
-- Body-weight check-ins and progress-photo capture stored locally on the device.
-- Offline storage; no account or cloud sync required.
+## Run the Windows app
+1. Install JDK 17 (Temurin recommended).
+2. Install Android Studio or IntelliJ IDEA and open this repository as a Gradle project.
+3. Allow Gradle to sync and download dependencies.
+4. Run the Gradle task `desktopApp > Tasks > compose desktop > run`, or run:
+   `gradle :desktopApp:run`
+5. To create a Windows installer, run:
+   `gradle :desktopApp:packageMsi`
 
-## Build
-GitHub Actions builds a debug APK on pushes to the main branch and on manual dispatch. Download it from the workflow run's Artifacts section.
+The MSI is generated under `desktopApp/build/compose/binaries/main/msi/`.
 
-## Calorie estimate limitation
-Calories are estimates, not measurements. MET values vary with intensity, technique, fitness, terrain and individual physiology. The app displays estimates as estimates and should not be used for medical decisions.
+Workout history is stored locally at:
+`%USERPROFILE%\\.personalized-fitness-tracker\\workouts.json`
 
-## Privacy
-Profiles, workout logs and progress photos are stored locally in the app's private storage. Uninstalling the app or clearing its data removes this information. There is no cloud backup or cross-device sync in this initial release.
+## Shared code
+Both platforms use the same workout data models and training-template catalogue in:
+`shared/src/main/kotlin/com/fady/fitness/shared/FitnessModels.kt`
+
+Add or modify a training template there and it becomes available to both Android and Windows. The platform interfaces and persistence are still separate; this first Windows version is a development companion, not yet a complete one-to-one port of every Android screen.
+
+## GitHub Actions
+- Android APK: built on pushes to `main` and `windows-desktop-dev`.
+- Windows MSI: built on pushes to `windows-desktop-dev`.
