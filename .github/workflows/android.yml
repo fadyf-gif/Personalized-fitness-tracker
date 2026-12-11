@@ -2,9 +2,10 @@ name: Build Android APK
 run-name: Build fitness tracker APK
 on:
   push:
-    branches: [ main ]
+    branches: [ main, windows-desktop-dev ]
     paths:
       - 'app/**'
+      - 'shared/**'
       - '*.gradle.kts'
       - 'gradle.properties'
       - '.github/workflows/android.yml'
