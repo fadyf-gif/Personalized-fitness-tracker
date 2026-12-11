@@ -441,7 +441,7 @@ private fun TrainingScreen(
 ) {
     val catalogue = trainingTemplates + customExercises
     var selectedName by remember { mutableStateOf(trainingTemplates.first().name) }
-    var search by remember { mutableStateOf(trainingTemplates.first().name) }
+    var search by remember { mutableStateOf("") }
     var dropdown by remember { mutableStateOf(false) }
     var dateText by remember { mutableStateOf(LocalDate.now().toString()) }
     var weight by remember { mutableStateOf("20") }
@@ -458,6 +458,14 @@ private fun TrainingScreen(
     var customKind by remember { mutableStateOf("strength") }
 
     val selected = catalogue.firstOrNull { it.name == selectedName } ?: catalogue.first()
+    LaunchedEffect(selectedName) {
+        duration = "30"
+        distance = ""
+        speed = ""
+        incline = ""
+        resistance = ""
+        cadence = ""
+    }
     val visibleLogs = logs.filter { it.activity == selectedName }
         .sortedWith(compareByDescending<WorkoutLog> { it.date }.thenByDescending { it.id })
     val setCount = setsText.toIntOrNull()?.coerceIn(1, 15) ?: 0
@@ -575,10 +583,11 @@ private fun TrainingScreen(
                             val inclineValue = incline.toDoubleOrNull()
                             val resistanceValue = resistance.toDoubleOrNull()
                             val cadenceValue = cadence.toDoubleOrNull()
-                            val distanceValue = distance.toDoubleOrNull() ?: 0.0
+                            val distanceParsed = distance.toDoubleOrNull()
+                            val distanceValue = distanceParsed ?: 0.0
                             val invalidOptional = listOf(
                                 speedValue to speed, inclineValue to incline, resistanceValue to resistance,
-                                cadenceValue to cadence, distanceValue to distance
+                                cadenceValue to cadence, distanceParsed to distance
                             ).any { (value, raw) -> raw.isNotBlank() && (value == null || value < 0.0) }
                             if (mins == null || mins <= 0 || invalidOptional) {
                                 status = "Enter a valid duration. Optional metrics must be non-negative numbers."
