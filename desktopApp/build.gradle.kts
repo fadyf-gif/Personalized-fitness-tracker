@@ -16,7 +16,6 @@ compose.desktop {
     application {
         mainClass = "com.fady.fitness.desktop.MainKt"
         nativeDistributions {
-            targetFormats(org.jetbrains.compose.desktop.application.dsl.TargetFormat.Msi)
             packageName = "Personalized Fitness Tracker"
             packageVersion = "1.0.0"
         }
