@@ -84,7 +84,7 @@ private fun WindowApp() {
                         if (mins == null || mins <= 0 || kg == null || kg <= 0) {
                             status = "Enter a valid duration and body weight."
                         } else {
-                            val calories = (selected.met * 3.5 * kg / 200.0 * mins).toInt()
+                            val calories = estimateCalories(selected.met, kg, mins)
                             val entry = WorkoutLog(
                                 profileId = "default", activity = selected.name, category = selected.category,
                                 minutes = mins, calories = calories,
