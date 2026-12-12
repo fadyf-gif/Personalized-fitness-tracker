@@ -58,6 +58,11 @@ import com.fady.fitness.shared.TrainingTemplate
 import com.fady.fitness.shared.WorkoutLog
 import com.fady.fitness.shared.trainingTemplates
 
+private val tabNames = listOf("Profile", "Training", "Progress")
+private val tabEyebrows = listOf("ATHLETE PROFILE", "TRAINING LOG", "PERFORMANCE ANALYTICS")
+private val tabTitles = listOf("Your baseline", "Record every session", "Progress over time")
+
+@Composable
 private fun Header(tab: Int, compact: Boolean, modifier: Modifier) {
     Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {

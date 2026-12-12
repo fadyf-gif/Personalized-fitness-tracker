@@ -5,6 +5,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -46,26 +47,6 @@ internal fun resolveAvatarKey(avatarId: String, sex: String): String {
     val style = if (avatarId in listOf("athlete", "runner", "strength")) avatarId else "athlete"
     return "${prefix}_$style"
 }
-
-@Composable
-internal fun AvatarImage(key: String, modifier: Modifier = Modifier, contentScale: ContentScale = ContentScale.Fit) {
-    val density = LocalDensity.current
-    // Prefer the PNG artwork; fall back to the bundled SVG if the PNG is missing.
-    val painter: Painter? = remember(key, density) {
-        runCatching {
-            val loader = Thread.currentThread().contextClassLoader
-            loader.getResourceAsStream("avatars/$key.png")?.use { stream ->
-                ImageIO.read(stream)?.let { BitmapPainter(it.toComposeImageBitmap()) }
-            } ?: loader.getResourceAsStream("avatars/$key.svg")?.use { loadSvgPainter(it, density) }
-        }.getOrNull()
-    }
-    if (painter != null) {
-        Image(painter, contentDescription = key, modifier = modifier, contentScale = contentScale)
-    } else {
-        FallbackAvatar(modifier)
-    }
-}
-
 
 @Composable internal fun AvatarImage(key:String,modifier:Modifier=Modifier,contentScale:ContentScale=ContentScale.Fit){val id=when(key){"female_athlete"->com.fady.fitness.R.drawable.female_athlete;"female_runner"->com.fady.fitness.R.drawable.female_runner;"female_strength"->com.fady.fitness.R.drawable.female_strength;"male_athlete"->com.fady.fitness.R.drawable.male_athlete;"male_runner"->com.fady.fitness.R.drawable.male_runner;else->com.fady.fitness.R.drawable.male_strength};Image(painterResource(id),contentDescription=key,modifier=modifier,contentScale=contentScale)}
 @Composable
