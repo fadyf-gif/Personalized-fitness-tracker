@@ -43,7 +43,9 @@ internal fun ProfileScreen(
     mainScroll: ScrollState,
     sideScroll: ScrollState,
     portrait: Boolean,
-    onSave: (FitnessProfile) -> Unit
+    onSave: (FitnessProfile) -> Unit,
+    onChoosePhoto: () -> Unit = {},
+    onTakePhoto: () -> Unit = {}
 ) {
     val age = form.age.toIntOrNull() ?: 0
     val height = form.height.toDoubleOrNull() ?: 0.0
@@ -63,22 +65,8 @@ internal fun ProfileScreen(
     }
     val avatarKey = resolveAvatarKey(profile.avatarId, form.sex)
 
-    val choosePhoto = {
-        val selected = chooseProfilePhoto()
-        if (selected != null) {
-            onSave(profile.copy(photos = listOf(selected)))
-            form.message = "Profile photo saved."
-        }
-    }
-    val takePhoto = {
-        val captured = captureWebcamPhoto()
-        if (captured != null) {
-            onSave(profile.copy(photos = listOf(captured)))
-            form.message = "Photo captured from webcam and saved."
-        } else {
-            form.message = "No camera was found or the camera could not be opened."
-        }
-    }
+    val choosePhoto = onChoosePhoto
+    val takePhoto = onTakePhoto
     val pickAvatar: (String) -> Unit = { key ->
         onSave(profile.copy(avatarId = key, photos = emptyList()))
         form.message = "Avatar saved."
