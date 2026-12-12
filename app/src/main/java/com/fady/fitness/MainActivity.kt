@@ -67,8 +67,8 @@ class MainActivity:ComponentActivity(){
      Box(Modifier.weight(1f).fillMaxWidth().padding(horizontal=10.dp)){
       AnimatedContent(targetState=tab,label="screens"){t->when(t){
        0->ProfileScreen(profile,ui!!.profileForm,ui.profileScroll,ui.profileSideScroll,compactLayout,onSave={p->profiles=profiles.map{if(it.id==p.id)p else it};saveProfiles(profiles)},onChoosePhoto={photoPicker.launch("image/*")},onTakePhoto={camera.launch(null)})
-       1->TrainingScreen(profile.id,logs,customs,ui!!.trainingForm,ui.trainingFormScroll,ui.trainingPageScroll,ui.historyListState,maxWidth<700.dp||maxHeight>maxWidth,onSave={logs=listOf(it)+logs;saveLogs(logs)},onDelete={id->logs=logs.filterNot{it.id==id};saveLogs(logs)},onAddCustom={item->if(customs.none{it.name.equals(item.name,true)}&&trainingTemplates.none{it.name.equals(item.name,true)}){customs=customs+item;saveCustomExercises(customs)}})
-       else->ProgressScreen(logs.filter{it.profileId==profile.id},ui!!,ui.progressScroll,maxWidth<700.dp||maxHeight>maxWidth)
+       1->TrainingScreen(profile.id,logs,customs,ui!!.trainingForm,ui.trainingFormScroll,ui.trainingPageScroll,ui.historyListState,compactLayout,onSave={logs=listOf(it)+logs;saveLogs(logs)},onDelete={id->logs=logs.filterNot{it.id==id};saveLogs(logs)},onAddCustom={item->if(customs.none{it.name.equals(item.name,true)}&&trainingTemplates.none{it.name.equals(item.name,true)}){customs=customs+item;saveCustomExercises(customs)}})
+       else->ProgressScreen(logs.filter{it.profileId==profile.id},ui!!,ui.progressScroll,compactLayout)
       }}
      }
      Row(Modifier.fillMaxWidth().background(Color(0xEE050C20)).padding(horizontal=8.dp,vertical=5.dp),horizontalArrangement=Arrangement.spacedBy(7.dp)){listOf("Profile","Training","Progress").forEachIndexed{i,s->GlowButton(s,Modifier.weight(1f),primary=tab==i){tab=i}}}
