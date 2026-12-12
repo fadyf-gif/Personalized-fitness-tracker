@@ -23,6 +23,13 @@ class MainActivity:ComponentActivity(){override fun onCreate(savedInstanceState:
 @Composable fun FitnessApp(){
  val context=LocalContext.current
  var profile by remember{mutableStateOf(loadProfile())};var logs by remember{mutableStateOf(loadLogs().map{if(it.profileId=="default")it.copy(profileId=profile.id)else it})};var customs by remember{mutableStateOf(loadCustomExercises())};var tab by remember{mutableIntStateOf(0)};val ui=remember{UiState(profile)}
+ val photoPicker=rememberLauncherForActivityResult(ActivityResultContracts.GetContent()){uri->
+  if(uri!=null){runCatching{val f=File(context.filesDir,"fitness-tracker/profile-${System.currentTimeMillis()}.jpg");context.contentResolver.openInputStream(uri)?.use{input->f.outputStream().use{input.copyTo(it)}};profile=profile.copy(photos=listOf(f.absolutePath));saveProfile(profile)}}
+ }
+ val camera=rememberLauncherForActivityResult(ActivityResultContracts.TakePicturePreview()){bitmap->
+  if(bitmap!=null){runCatching{val f=File(context.filesDir,"fitness-tracker/profile-${System.currentTimeMillis()}.jpg");f.outputStream().use{bitmap.compress(Bitmap.CompressFormat.JPEG,92,it)};profile=profile.copy(photos=listOf(f.absolutePath));saveProfile(profile)}}
+ }
+
  MaterialTheme(colorScheme=darkColorScheme(primary=AccentBlue,secondary=AccentCyan,background=Midnight,surface=NavySurface,onPrimary=Color.White,onSecondary=Color(0xFF06111D),onBackground=InkWhite,onSurface=InkWhite)){
  BoxWithConstraints(Modifier.fillMaxSize().background(Midnight)){val portrait=maxWidth<900.dp||maxHeight>maxWidth;AmbientBackground();Column(Modifier.fillMaxSize()){
  Row(Modifier.fillMaxWidth().padding(18.dp)){Column{Text(listOf("ATHLETE PROFILE","TRAINING LOG","PERFORMANCE ANALYTICS")[tab],color=AccentCyan);Text(listOf("Your baseline","Record every session","Progress over time")[tab],color=InkWhite,style=MaterialTheme.typography.headlineSmall)}}
