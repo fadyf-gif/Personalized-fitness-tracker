@@ -47,14 +47,16 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Window
+import androidx.compose.ui.window.application
+import androidx.compose.ui.window.rememberWindowState
 import com.fady.fitness.shared.FitnessProfile
 import com.fady.fitness.shared.TrainingTemplate
 import com.fady.fitness.shared.WorkoutLog
 import com.fady.fitness.shared.trainingTemplates
-
-
 
 private fun Header(tab: Int, compact: Boolean, modifier: Modifier) {
     Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
