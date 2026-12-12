@@ -53,6 +53,7 @@ class MainActivity:ComponentActivity(){
  }
  MaterialTheme(colorScheme=darkColorScheme(primary=AccentBlue,secondary=AccentCyan,background=Midnight,surface=NavySurface,onPrimary=Color.White,onSecondary=Color(0xFF06111D),onBackground=InkWhite,onSurface=InkWhite)){
   BoxWithConstraints(Modifier.fillMaxSize().background(Midnight).windowInsetsPadding(WindowInsets.safeDrawing)){
+   val compactLayout = maxWidth < 700.dp || maxHeight > maxWidth
    AmbientBackground()
    if(profile==null){
     HomeProfiles(profiles,onSelect={selectedId=it;tab=0},onAdd={showAdd=true})
@@ -65,7 +66,7 @@ class MainActivity:ComponentActivity(){
      }
      Box(Modifier.weight(1f).fillMaxWidth().padding(horizontal=10.dp)){
       AnimatedContent(targetState=tab,label="screens"){t->when(t){
-       0->ProfileScreen(profile,ui!!.profileForm,ui.profileScroll,ui.profileSideScroll,maxWidth<700.dp||maxHeight>maxWidth,onSave={p->profiles=profiles.map{if(it.id==p.id)p else it};saveProfiles(profiles)},onChoosePhoto={photoPicker.launch("image/*")},onTakePhoto={camera.launch(null)})
+       0->ProfileScreen(profile,ui!!.profileForm,ui.profileScroll,ui.profileSideScroll,compactLayout,onSave={p->profiles=profiles.map{if(it.id==p.id)p else it};saveProfiles(profiles)},onChoosePhoto={photoPicker.launch("image/*")},onTakePhoto={camera.launch(null)})
        1->TrainingScreen(profile.id,logs,customs,ui!!.trainingForm,ui.trainingFormScroll,ui.trainingPageScroll,ui.historyListState,maxWidth<700.dp||maxHeight>maxWidth,onSave={logs=listOf(it)+logs;saveLogs(logs)},onDelete={id->logs=logs.filterNot{it.id==id};saveLogs(logs)},onAddCustom={item->if(customs.none{it.name.equals(item.name,true)}&&trainingTemplates.none{it.name.equals(item.name,true)}){customs=customs+item;saveCustomExercises(customs)}})
        else->ProgressScreen(logs.filter{it.profileId==profile.id},ui!!,ui.progressScroll,maxWidth<700.dp||maxHeight>maxWidth)
       }}
