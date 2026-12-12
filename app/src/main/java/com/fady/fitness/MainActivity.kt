@@ -156,7 +156,7 @@ class MainActivity:ComponentActivity(){
      TextButton(onClick=onDismiss){Text("Cancel")}
      Button(onClick={
       val a=age.toIntOrNull();val h=height.toDoubleOrNull();val w=weight.toDoubleOrNull();val active=activeCalories.toIntOrNull()
-      if(name.isBlank()||a !in 18..110||h==null||h !in 100.0..250.0||w==null||w !in 25.0..350.0||(activeCalories.isNotBlank()&&(active==null||active !in 0..10000))){
+      if(name.isBlank()||a == null || a !in 18..110||h==null||h !in 100.0..250.0||w==null||w !in 25.0..350.0||(activeCalories.isNotBlank()&&(active==null||active !in 0..10000))){
        error="Enter a name, age 18–110, height 100–250 cm, weight 25–350 kg, and a valid active-calorie value."
       }else{
        onCreate(FitnessProfile(name=name.trim(),age=a!!,sex=sex,heightCm=h,weightKg=w,avatarId=avatarId,averageDailyActiveCalories=active))
