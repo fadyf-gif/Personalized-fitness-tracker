@@ -20,6 +20,14 @@ internal fun saveLogs(v:List<WorkoutLog>){workoutFile.writeText(gson.toJson(v))}
 private fun emptyProfile()=FitnessProfile(name="My profile",age=0,heightCm=0.0,weightKg=0.0)
 internal fun loadProfile():FitnessProfile=runCatching{if(!profileFile.exists())emptyProfile()else gson.fromJson(profileFile.readText(),FitnessProfile::class.java)?:emptyProfile()}.getOrDefault(emptyProfile())
 internal fun saveProfile(v:FitnessProfile){profileFile.writeText(gson.toJson(v))}
+private val profilesFile get()=File(appDirectory,"profiles.json")
+internal fun loadProfiles():List<FitnessProfile>{
+ val saved=runCatching{if(profilesFile.exists())gson.fromJson<List<FitnessProfile>>(profilesFile.readText(),object:TypeToken<List<FitnessProfile>>(){}.type)?:emptyList()else emptyList()}.getOrDefault(emptyList())
+ if(saved.isNotEmpty())return saved
+ val legacy=loadProfile()
+ return if(profileFile.exists()) listOf(legacy) else emptyList()
+}
+internal fun saveProfiles(v:List<FitnessProfile>){profilesFile.writeText(gson.toJson(v))}
 internal fun loadCustomExercises():List<TrainingTemplate> = runCatching{if(!customExerciseFile.exists())emptyList()else gson.fromJson<List<TrainingTemplate>>(customExerciseFile.readText(),object:TypeToken<List<TrainingTemplate>>(){}.type)?:emptyList()}.getOrDefault(emptyList())
 internal fun saveCustomExercises(v:List<TrainingTemplate>){customExerciseFile.writeText(gson.toJson(v))}
 internal fun chooseProfilePhoto():String?=null
