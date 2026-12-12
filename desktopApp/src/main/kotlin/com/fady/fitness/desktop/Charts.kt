@@ -221,7 +221,7 @@ internal fun LineChart(
             pts.forEach { (o, i) ->
                 val big = hover == i
                 drawCircle(Midnight, (if (big) 8 else 6).dp.toPx(), o)
-                drawCircle(series.color, (if (big) 6 else 4.5f).dp.toPx(), o)
+                drawCircle(series.color, (if (big) 6f else 4.5f).dp.toPx(), o)
             }
         }
 
