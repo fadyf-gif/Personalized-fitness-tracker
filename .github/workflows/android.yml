@@ -1,5 +1,5 @@
 name: Build Android APK
-run-name: Build fitness tracker APK
+run-name: Build fitness tracker APK (manual rebuild)
 on:
   push:
     branches: [ main ]
