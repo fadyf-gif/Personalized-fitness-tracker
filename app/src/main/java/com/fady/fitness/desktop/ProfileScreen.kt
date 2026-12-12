@@ -18,6 +18,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -47,6 +51,7 @@ internal fun ProfileScreen(
     onChoosePhoto: () -> Unit = {},
     onTakePhoto: () -> Unit = {}
 ) {
+    var editing by remember(profile.id) { mutableStateOf(false) }
     val age = form.age.toIntOrNull() ?: 0
     val height = form.height.toDoubleOrNull() ?: 0.0
     val weight = form.weight.toDoubleOrNull() ?: 0.0
@@ -76,8 +81,11 @@ internal fun ProfileScreen(
         Column(Modifier.fillMaxSize().verticalScroll(mainScroll), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             HeroCard(form, photoBitmap, avatarKey, true)
             StatsBlock(metrics, true)
-            AvatarPanel(avatarKey, form.message, choosePhoto, takePhoto, pickAvatar)
-            EditPanel(form, profile, true, onSave)
+            GlowButton(if (editing) "Close profile editor" else "Edit profile", Modifier.fillMaxWidth()) { editing = !editing }
+            if (editing) {
+                AvatarPanel(avatarKey, form.message, choosePhoto, takePhoto, pickAvatar)
+                EditPanel(form, profile, true, onSave)
+            }
             Explainer()
         }
     } else {
@@ -88,13 +96,16 @@ internal fun ProfileScreen(
             ) {
                 HeroCard(form, photoBitmap, avatarKey, false)
                 StatsBlock(metrics, false)
-                AvatarPanel(avatarKey, form.message, choosePhoto, takePhoto, pickAvatar)
             }
             Column(
                 Modifier.weight(1f).fillMaxHeight().verticalScroll(sideScroll),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                EditPanel(form, profile, false, onSave)
+                GlowButton(if (editing) "Close profile editor" else "Edit profile", Modifier.fillMaxWidth()) { editing = !editing }
+                if (editing) {
+                    AvatarPanel(avatarKey, form.message, choosePhoto, takePhoto, pickAvatar)
+                    EditPanel(form, profile, false, onSave)
+                }
                 Explainer()
             }
         }

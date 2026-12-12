@@ -8,6 +8,8 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.background
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -74,8 +76,7 @@ class MainActivity:ComponentActivity(){
      Row(Modifier.fillMaxWidth().background(Color(0xEE050C20)).padding(horizontal=8.dp,vertical=5.dp),horizontalArrangement=Arrangement.spacedBy(7.dp)){listOf("Profile","Training","Progress").forEachIndexed{i,s->GlowButton(s,Modifier.weight(1f),primary=tab==i){tab=i}}}
     }
    }
-   if(showAdd) AddProfileDialog(onDismiss={showAdd=false},onCreate={name->
-    val fresh=FitnessProfile(name=name.trim().ifBlank{"New profile"},age=0,heightCm=0.0,weightKg=0.0)
+   if(showAdd) AddProfileDialog(onDismiss={showAdd=false},onCreate={fresh->
     profiles=profiles+fresh;saveProfiles(profiles);selectedId=fresh.id;tab=0;showAdd=false
    })
   }
@@ -122,14 +123,46 @@ class MainActivity:ComponentActivity(){
   }
  }
 }
-@Composable private fun AddProfileDialog(onDismiss:()->Unit,onCreate:(String)->Unit){
+@Composable private fun AddProfileDialog(onDismiss:()->Unit,onCreate:(FitnessProfile)->Unit){
  var name by remember{mutableStateOf("")}
+ var age by remember{mutableStateOf("")}
+ var sex by remember{mutableStateOf("Female")}
+ var height by remember{mutableStateOf("")}
+ var weight by remember{mutableStateOf("")}
+ var activeCalories by remember{mutableStateOf("")}
+ var avatarId by remember{mutableStateOf("female_runner")}
+ var error by remember{mutableStateOf("")}
  Dialog(onDismissRequest=onDismiss,properties=DialogProperties(usePlatformDefaultWidth=false)){
-  Surface(Modifier.fillMaxWidth(.88f),shape=RoundedCornerShape(22.dp),color=NavySurface,border=androidx.compose.foundation.BorderStroke(1.dp,AccentCyan.copy(alpha=.5f))){
-   Column(Modifier.padding(20.dp),verticalArrangement=Arrangement.spacedBy(14.dp)){
-    Text("NEW ACTIVE PROFILE",color=AccentCyan,fontWeight=FontWeight.Bold)
-    OutlinedTextField(value=name,onValueChange={name=it},label={Text("Profile name")},singleLine=true)
-    Row(horizontalArrangement=Arrangement.spacedBy(10.dp)){TextButton(onClick=onDismiss){Text("Cancel")};Button(onClick={onCreate(name)}){Text("Create profile")}}
+  Surface(Modifier.fillMaxWidth(.92f).fillMaxHeight(.9f),shape=RoundedCornerShape(22.dp),color=NavySurface,border=androidx.compose.foundation.BorderStroke(1.dp,AccentCyan.copy(alpha=.5f))){
+   Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),verticalArrangement=Arrangement.spacedBy(12.dp)){
+    Text("CREATE PROFILE",color=AccentCyan,fontWeight=FontWeight.Bold,fontSize=18.sp)
+    Text("Enter the baseline information used for workout and calorie estimates.",color=MutedText,fontSize=12.sp)
+    OutlinedTextField(value=name,onValueChange={name=it},label={Text("Profile name")},singleLine=true,modifier=Modifier.fillMaxWidth())
+    OutlinedTextField(value=age,onValueChange={age=it.filter(Char::isDigit)},label={Text("Age (years)")},singleLine=true,modifier=Modifier.fillMaxWidth())
+    Text("GENDER",color=MutedText,fontSize=10.sp,fontWeight=FontWeight.Bold,letterSpacing=1.sp)
+    Row(horizontalArrangement=Arrangement.spacedBy(10.dp)){
+     SelectChip("Female",sex=="Female",Modifier.weight(1f)){sex="Female"}
+     SelectChip("Male",sex=="Male",Modifier.weight(1f)){sex="Male"}
+    }
+    Row(horizontalArrangement=Arrangement.spacedBy(10.dp)){
+     OutlinedTextField(value=height,onValueChange={height=it.filter{c->c.isDigit()||c=='.'}},label={Text("Height (cm)")},singleLine=true,modifier=Modifier.weight(1f))
+     OutlinedTextField(value=weight,onValueChange={weight=it.filter{c->c.isDigit()||c=='.'}},label={Text("Weight (kg)")},singleLine=true,modifier=Modifier.weight(1f))
+    }
+    OutlinedTextField(value=activeCalories,onValueChange={activeCalories=it.filter(Char::isDigit)},label={Text("Average daily active calories (optional)")},singleLine=true,modifier=Modifier.fillMaxWidth())
+    Text("CHOOSE AN AVATAR",color=MutedText,fontSize=10.sp,fontWeight=FontWeight.Bold,letterSpacing=1.sp)
+    AvatarPicker(avatarId){avatarId=it}
+    if(error.isNotBlank()) Text(error,color=Color(0xFFFF8B8B),fontSize=12.sp)
+    Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.End,verticalAlignment=Alignment.CenterVertically){
+     TextButton(onClick=onDismiss){Text("Cancel")}
+     Button(onClick={
+      val a=age.toIntOrNull();val h=height.toDoubleOrNull();val w=weight.toDoubleOrNull();val active=activeCalories.toIntOrNull()
+      if(name.isBlank()||a !in 18..110||h==null||h !in 100.0..250.0||w==null||w !in 25.0..350.0||(activeCalories.isNotBlank()&&(active==null||active !in 0..10000))){
+       error="Enter a name, age 18–110, height 100–250 cm, weight 25–350 kg, and a valid active-calorie value."
+      }else{
+       onCreate(FitnessProfile(name=name.trim(),age=a!!,sex=sex,heightCm=h,weightKg=w,avatarId=avatarId,averageDailyActiveCalories=active))
+      }
+     }){Text("Create profile")}
+    }
    }
   }
  }
