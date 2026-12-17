@@ -100,6 +100,7 @@ class JourneyActivity : ComponentActivity(), Choreographer.FrameCallback {
     private var demo: String? = null
     private var demoLength: Float = Tuning.TRACK_LENGTH
     private var demoStart = 0L
+    private var demoTimeScale = 1
 
     // UI state
     private var screen by mutableStateOf(GameScreen.LOADING)
@@ -123,6 +124,7 @@ class JourneyActivity : ComponentActivity(), Choreographer.FrameCallback {
         audio = GameAudio(this)
         save = GameStore.load(this)
         demo = intent.getStringExtra("demo")
+        demoTimeScale = intent.getIntExtra("timescale", 1).coerceIn(1, 12)
         demoLength = intent.getFloatExtra("length", if (demo != null) 520f else Tuning.TRACK_LENGTH)
         val requested = intent.getStringExtra("avatar")
         avatarKey = when {
@@ -229,9 +231,15 @@ class JourneyActivity : ComponentActivity(), Choreographer.FrameCallback {
         val state = run
         if (demo != null && screen == GameScreen.INTRO && System.nanoTime() - demoStart > 4_000_000_000L) startRun()
         if (state != null && screen == GameScreen.RUNNING) {
-            if (demo != null) demoSteer(state)
-            state.update(dt)
-            drainEvents(state)
+            // Automated emulator tests only: several fixed simulation steps per frame, because software GPUs render slowly.
+            val steps = if (demo != null) demoTimeScale else 1
+            repeat(steps) {
+                if (!state.finished) {
+                    if (demo != null) demoSteer(state)
+                    state.update(if (steps > 1) 1f / 30f else dt)
+                    drainEvents(state)
+                }
+            }
             if (state.finished && finishedAt == 0L) {
                 finishedAt = frameTimeNanos
                 val res = state.result(avatarKey)
@@ -240,9 +248,11 @@ class JourneyActivity : ComponentActivity(), Choreographer.FrameCallback {
                 r.celebrate(celebrationFor(state.female, state.fat, state.athletic))
                 audio.startCelebration()
             }
-            if (finishedAt != 0L && frameTimeNanos - finishedAt > 1_800_000_000L) screen = GameScreen.RESULTS
+            // The celebration dance plays full-screen first (longer in automated tests so it can be photographed).
+            val danceNanos = if (demo != null) 20_000_000_000L else 2_400_000_000L
+            if (finishedAt != 0L && frameTimeNanos - finishedAt > danceNanos) screen = GameScreen.RESULTS
         }
-        if (demo != null && screen == GameScreen.RESULTS && frameTimeNanos - finishedAt > 14_000_000_000L) startRun()
+        if (demo != null && screen == GameScreen.RESULTS && frameTimeNanos - finishedAt > 60_000_000_000L) startRun()
         r.frame(frameTimeNanos, state, screen == GameScreen.PAUSED)
         if (state != null && frameTimeNanos - lastHud > 66_000_000L) {
             lastHud = frameTimeNanos
