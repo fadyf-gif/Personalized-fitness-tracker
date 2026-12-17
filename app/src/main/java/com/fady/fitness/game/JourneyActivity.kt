@@ -115,6 +115,7 @@ class JourneyActivity : ComponentActivity(), Choreographer.FrameCallback {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        GameRenderer.initNative()
         audio = GameAudio(this)
         save = GameStore.load(this)
         demo = intent.getStringExtra("demo")

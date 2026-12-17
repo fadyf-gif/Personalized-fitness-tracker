@@ -198,7 +198,7 @@ class GameRenderer(private val context: Context, private val surfaceView: Surfac
     private var active: Character
     private var look: AvatarLook? = null
     private var faceTexture: Texture? = null
-    private val sampler = TextureSampler(TextureSampler.MinFilter.LINEAR_MIPMAP_LINEAR, TextureSampler.MagFilter.LINEAR, TextureSampler.WrapMode.CLAMP_TO_EDGE)
+    private val sampler by lazy { TextureSampler(TextureSampler.MinFilter.LINEAR_MIPMAP_LINEAR, TextureSampler.MagFilter.LINEAR, TextureSampler.WrapMode.CLAMP_TO_EDGE) }
 
     // --------------------------------------------------------------- animation
     private var curClip = "idle"; private var curT = 0f
