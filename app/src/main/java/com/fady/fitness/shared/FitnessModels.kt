@@ -14,7 +14,27 @@ data class FitnessProfile(
     val photos: List<String> = emptyList(),
     val weightHistory: List<WeightEntry> = emptyList(),
     val avatarId: String = "athlete",
-    val averageDailyActiveCalories: Int? = null
+    val averageDailyActiveCalories: Int? = null,
+    // ---- Weight-management fields (nullable: older saved profiles do not contain them) ----
+    val goalWeightKg: Double? = null,
+    /** Planned weekly change in kg; positive = loss. */
+    val weeklyGoalKg: Double? = null,
+    /** One of [ActivityLevel] names. */
+    val activityLevel: String? = null,
+    /** One of [EnergyMethod] names. */
+    val energyMethod: String? = null,
+    val measurements: List<BodyMeasurement>? = null,
+    /** "kg" or "lb" for display. Data is always stored in kg / cm / km. */
+    val weightUnit: String? = null
+)
+
+data class BodyMeasurement(
+    val date: Long,
+    val waistCm: Double? = null,
+    val hipCm: Double? = null,
+    val chestCm: Double? = null,
+    val armCm: Double? = null,
+    val thighCm: Double? = null
 )
 data class WorkoutLog(
     val id: String = UUID.randomUUID().toString(),
@@ -35,143 +55,36 @@ data class WorkoutLog(
     val inclinePercent: Double? = null,
     val resistanceLevel: Double? = null,
     val cadencePerMin: Double? = null,
-    val averageHeartRateBpm: Int? = null
+    val averageHeartRateBpm: Int? = null,
+    // ---- Calorie-estimate inputs and results (nullable for older saved logs) ----
+    /** Intensity label chosen for duration activities, or effort level for resistance training. */
+    val intensityLabel: String? = null,
+    /** MET used for duration activities at the time of logging. */
+    val met: Double? = null,
+    /** Rest between sets (resistance). */
+    val restSeconds: Int? = null,
+    /** "Traditional" or "Circuit" for resistance work. */
+    val trainingStyle: String? = null,
+    /** Body weight used for the estimate (kg). */
+    val bodyWeightKg: Double? = null,
+    /** Gross calorie estimate range stored for the record; recalculated from inputs when displayed. */
+    val caloriesLow: Int? = null,
+    val caloriesHigh: Int? = null
 )
 data class TrainingTemplate(
     val name: String,
     val category: String,
     val met: Double,
-    val kind: String
+    val kind: String,
+    /** Added in the library upgrade; null for custom exercises saved by older versions. */
+    val equipment: String? = null
 )
 
-// Named exercise catalogue. Custom exercises can be added from the Windows Training tab.
-val trainingTemplates = listOf(
-    // Chest
-    TrainingTemplate("Barbell Bench Press", "Chest", 6.0, "strength"),
-    TrainingTemplate("Barbell Incline Bench Press", "Chest", 6.0, "strength"),
-    TrainingTemplate("Barbell Decline Bench Press", "Chest", 6.0, "strength"),
-    TrainingTemplate("Dumbbell Bench Press", "Chest", 6.0, "strength"),
-    TrainingTemplate("Dumbbell Incline Bench Press", "Chest", 6.0, "strength"),
-    TrainingTemplate("Dumbbell Fly", "Chest", 5.0, "strength"),
-    TrainingTemplate("Cable Chest Fly", "Chest", 5.0, "strength"),
-    TrainingTemplate("Machine Chest Press", "Chest", 5.0, "strength"),
-    TrainingTemplate("Push-Up", "Chest", 3.8, "strength"),
-    TrainingTemplate("Weighted Push-Up", "Chest", 5.0, "strength"),
-    TrainingTemplate("Chest Dip", "Chest", 5.0, "strength"),
-    // Back
-    TrainingTemplate("Conventional Deadlift", "Back", 6.0, "strength"),
-    TrainingTemplate("Barbell Bent-Over Row", "Back", 6.0, "strength"),
-    TrainingTemplate("Pendlay Row", "Back", 6.0, "strength"),
-    TrainingTemplate("One-Arm Dumbbell Row", "Back", 5.0, "strength"),
-    TrainingTemplate("Seated Cable Row", "Back", 5.0, "strength"),
-    TrainingTemplate("Close-Grip Seated Cable Row", "Back", 5.0, "strength"),
-    TrainingTemplate("Lat Pulldown", "Back", 5.0, "strength"),
-    TrainingTemplate("Wide-Grip Lat Pulldown", "Back", 5.0, "strength"),
-    TrainingTemplate("Pull-Up", "Back", 5.0, "strength"),
-    TrainingTemplate("Chin-Up", "Back", 5.0, "strength"),
-    TrainingTemplate("Assisted Pull-Up", "Back", 4.0, "strength"),
-    TrainingTemplate("Straight-Arm Cable Pulldown", "Back", 4.0, "strength"),
-    TrainingTemplate("Chest-Supported Row", "Back", 5.0, "strength"),
-    TrainingTemplate("T-Bar Row", "Back", 6.0, "strength"),
-    // Shoulders
-    TrainingTemplate("Barbell Overhead Press", "Shoulders", 6.0, "strength"),
-    TrainingTemplate("Seated Dumbbell Shoulder Press", "Shoulders", 5.0, "strength"),
-    TrainingTemplate("Arnold Press", "Shoulders", 5.0, "strength"),
-    TrainingTemplate("Dumbbell Lateral Raise", "Shoulders", 4.0, "strength"),
-    TrainingTemplate("Cable Lateral Raise", "Shoulders", 4.0, "strength"),
-    TrainingTemplate("Front Raise", "Shoulders", 4.0, "strength"),
-    TrainingTemplate("Reverse Pec Deck", "Shoulders", 4.0, "strength"),
-    TrainingTemplate("Face Pull", "Shoulders", 4.0, "strength"),
-    TrainingTemplate("Upright Row", "Shoulders", 5.0, "strength"),
-    // Arms
-    TrainingTemplate("Barbell Biceps Curl", "Biceps", 4.0, "strength"),
-    TrainingTemplate("Dumbbell Biceps Curl", "Biceps", 4.0, "strength"),
-    TrainingTemplate("Hammer Curl", "Biceps", 4.0, "strength"),
-    TrainingTemplate("Preacher Curl", "Biceps", 4.0, "strength"),
-    TrainingTemplate("Cable Biceps Curl", "Biceps", 4.0, "strength"),
-    TrainingTemplate("Concentration Curl", "Biceps", 4.0, "strength"),
-    TrainingTemplate("Close-Grip Bench Press", "Triceps", 5.0, "strength"),
-    TrainingTemplate("Cable Triceps Pushdown", "Triceps", 4.0, "strength"),
-    TrainingTemplate("Rope Triceps Pushdown", "Triceps", 4.0, "strength"),
-    TrainingTemplate("Overhead Triceps Extension", "Triceps", 4.0, "strength"),
-    TrainingTemplate("Skull Crusher", "Triceps", 5.0, "strength"),
-    TrainingTemplate("Dumbbell Kickback", "Triceps", 3.5, "strength"),
-    // Legs and glutes
-    TrainingTemplate("Barbell Back Squat", "Quadriceps", 6.0, "strength"),
-    TrainingTemplate("Barbell Front Squat", "Quadriceps", 6.0, "strength"),
-    TrainingTemplate("Goblet Squat", "Quadriceps", 5.0, "strength"),
-    TrainingTemplate("Leg Press", "Quadriceps", 5.0, "strength"),
-    TrainingTemplate("Leg Extension", "Quadriceps", 4.0, "strength"),
-    TrainingTemplate("Dumbbell Bulgarian Split Squat", "Quadriceps / Glutes", 5.0, "strength"),
-    TrainingTemplate("Barbell Bulgarian Split Squat", "Quadriceps / Glutes", 5.0, "strength"),
-    TrainingTemplate("Walking Lunge", "Quadriceps / Glutes", 5.0, "strength"),
-    TrainingTemplate("Reverse Lunge", "Quadriceps / Glutes", 5.0, "strength"),
-    TrainingTemplate("Dumbbell Step-Up", "Quadriceps / Glutes", 5.0, "strength"),
-    TrainingTemplate("Romanian Deadlift", "Hamstrings", 6.0, "strength"),
-    TrainingTemplate("Stiff-Leg Deadlift", "Hamstrings", 6.0, "strength"),
-    TrainingTemplate("Lying Leg Curl", "Hamstrings", 4.0, "strength"),
-    TrainingTemplate("Seated Leg Curl", "Hamstrings", 4.0, "strength"),
-    TrainingTemplate("Hip Thrust", "Glutes", 5.0, "strength"),
-    TrainingTemplate("Glute Bridge", "Glutes", 4.0, "strength"),
-    TrainingTemplate("Cable Glute Kickback", "Glutes", 4.0, "strength"),
-    TrainingTemplate("Hip Abduction Machine", "Glutes", 3.5, "strength"),
-    TrainingTemplate("Hip Adduction Machine", "Adductors", 3.5, "strength"),
-    TrainingTemplate("Standing Calf Raise", "Calves", 4.0, "strength"),
-    TrainingTemplate("Seated Calf Raise", "Calves", 4.0, "strength"),
-    // Core
-    TrainingTemplate("Plank", "Core", 3.0, "strength"),
-    TrainingTemplate("Side Plank", "Core", 3.0, "strength"),
-    TrainingTemplate("Cable Crunch", "Core", 4.0, "strength"),
-    TrainingTemplate("Hanging Knee Raise", "Core", 4.0, "strength"),
-    TrainingTemplate("Hanging Leg Raise", "Core", 4.0, "strength"),
-    TrainingTemplate("Ab Wheel Rollout", "Core", 4.0, "strength"),
-    TrainingTemplate("Russian Twist", "Core", 3.5, "strength"),
-    TrainingTemplate("Back Extension", "Lower Back", 4.0, "strength"),
-    // Cardio and conditioning: duration is the only exercise metric.
-    TrainingTemplate("Treadmill Walking", "Cardio", 3.5, "cardio"),
-    TrainingTemplate("Incline Treadmill Walking", "Cardio", 5.0, "cardio"),
-    TrainingTemplate("Treadmill Running", "Cardio", 8.3, "cardio"),
-    TrainingTemplate("Outdoor Walking", "Cardio", 3.5, "cardio"),
-    TrainingTemplate("Outdoor Running", "Cardio", 8.3, "cardio"),
-    TrainingTemplate("Trail Running", "Cardio", 9.0, "cardio"),
-    TrainingTemplate("Stationary Cycling", "Cardio", 6.8, "cardio"),
-    TrainingTemplate("Outdoor Cycling", "Cardio", 7.5, "cardio"),
-    TrainingTemplate("Indoor Rowing", "Cardio", 7.0, "cardio"),
-    TrainingTemplate("Elliptical Trainer", "Cardio", 5.0, "cardio"),
-    TrainingTemplate("Stair Climber", "Cardio", 8.0, "cardio"),
-    TrainingTemplate("Staircase Climbing", "Cardio", 6.0, "cardio"),
-    TrainingTemplate("Jump Rope", "Cardio", 11.8, "cardio"),
-    TrainingTemplate("Swimming — Freestyle", "Cardio", 7.0, "cardio"),
-    TrainingTemplate("Swimming — Breaststroke", "Cardio", 5.3, "cardio"),
-    TrainingTemplate("Lap Swimming", "Cardio", 7.0, "cardio"),
-    TrainingTemplate("Hiking", "Cardio", 6.0, "cardio"),
-    TrainingTemplate("Rucking", "Cardio", 6.0, "cardio"),
-    TrainingTemplate("Boxing Heavy Bag", "Combat", 7.8, "cardio"),
-    TrainingTemplate("Shadow Boxing", "Combat", 5.5, "cardio"),
-    TrainingTemplate("Kickboxing", "Combat", 7.0, "cardio"),
-    TrainingTemplate("Martial Arts", "Combat", 7.0, "cardio"),
-    TrainingTemplate("HIIT", "Conditioning", 8.0, "cardio"),
-    TrainingTemplate("Circuit Training", "Conditioning", 6.0, "cardio"),
-    TrainingTemplate("Burpees", "Conditioning", 8.0, "cardio"),
-    TrainingTemplate("Battle Ropes", "Conditioning", 8.0, "cardio"),
-    TrainingTemplate("Sled Push", "Conditioning", 8.0, "cardio"),
-    TrainingTemplate("Sled Pull", "Conditioning", 7.0, "cardio"),
-    TrainingTemplate("CrossFit", "Conditioning", 8.0, "cardio"),
-    TrainingTemplate("Basketball", "Sport", 6.5, "cardio"),
-    TrainingTemplate("Soccer", "Sport", 7.0, "cardio"),
-    TrainingTemplate("Tennis", "Sport", 7.3, "cardio"),
-    TrainingTemplate("Badminton", "Sport", 5.5, "cardio"),
-    TrainingTemplate("Volleyball", "Sport", 4.0, "cardio"),
-    TrainingTemplate("Pickleball", "Sport", 4.5, "cardio"),
-    TrainingTemplate("Dance Fitness", "Sport", 5.5, "cardio"),
-    TrainingTemplate("Yoga", "Mobility", 2.5, "cardio"),
-    TrainingTemplate("Pilates", "Mobility", 3.0, "cardio"),
-    TrainingTemplate("Stretching / Mobility", "Mobility", 2.3, "cardio"),
-    TrainingTemplate("Skating", "Sport", 7.0, "cardio"),
-    TrainingTemplate("Cross-Country Skiing", "Sport", 8.0, "cardio"),
-    TrainingTemplate("Golf", "Sport", 4.8, "cardio"),
-    TrainingTemplate("Custom activity", "Custom", 4.0, "cardio")
-)
+/**
+ * Backwards-compatible catalogue view of the full exercise library. Older code and saved logs refer to
+ * exercises by name; every name from the original catalogue still exists in [ExerciseLibrary].
+ */
+val trainingTemplates: List<TrainingTemplate> by lazy { ExerciseLibrary.all.map { it.toTemplate() } }
 
 /** MET-based gross energy estimate; an estimate, not a measured calorie value. */
 fun estimateCalories(met: Double, bodyWeightKg: Double, durationMinutes: Int): Int {

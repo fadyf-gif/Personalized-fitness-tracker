@@ -2,7 +2,7 @@ name: Build Android APK
 run-name: Build redesigned fitness tracker APK
 on:
   push:
-    branches: [ main, android-port ]
+    branches: [ main, android-port, fitness-upgrade ]
     paths:
       - 'app/**'
       - '*.gradle.kts'
@@ -23,8 +23,16 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
+      - name: Run unit tests
+        run: gradle --no-daemon testDebugUnitTest
       - name: Build debug APK
         run: gradle --no-daemon assembleDebug
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: unit-test-report
+          path: app/build/reports/tests/testDebugUnitTest/
+          if-no-files-found: ignore
       - uses: actions/upload-artifact@v4
         with:
           name: personalized-fitness-tracker-android

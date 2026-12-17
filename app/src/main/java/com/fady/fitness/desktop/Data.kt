@@ -30,6 +30,17 @@ internal fun loadProfiles():List<FitnessProfile>{
 internal fun saveProfiles(v:List<FitnessProfile>){profilesFile.writeText(gson.toJson(v))}
 internal fun loadCustomExercises():List<TrainingTemplate> = runCatching{if(!customExerciseFile.exists())emptyList()else gson.fromJson<List<TrainingTemplate>>(customExerciseFile.readText(),object:TypeToken<List<TrainingTemplate>>(){}.type)?:emptyList()}.getOrDefault(emptyList())
 internal fun saveCustomExercises(v:List<TrainingTemplate>){customExerciseFile.writeText(gson.toJson(v))}
+// ---- Food logging storage (offline JSON files next to the existing data) ----
+private val foodFile get()=File(appDirectory,"food-log.json")
+private val savedFoodsFile get()=File(appDirectory,"saved-foods.json")
+private val savedMealsFile get()=File(appDirectory,"saved-meals.json")
+private inline fun <reified T> readList(f:File):List<T> = runCatching{if(!f.exists())emptyList()else gson.fromJson<List<T>>(f.readText(),object:TypeToken<List<T>>(){}.type)?:emptyList()}.getOrDefault(emptyList())
+internal fun loadFoods():List<FoodEntry> = readList<FoodEntry>(foodFile).filter{it.name!=null&&it.profileId!=null}.map{it.copy(basis=it.basis?:CalorieBasis.PER_SERVING,meal=it.meal?:Meal.SNACKS)}
+internal fun saveFoods(v:List<FoodEntry>){foodFile.writeText(gson.toJson(v))}
+internal fun loadSavedFoods():List<SavedFood> = readList<SavedFood>(savedFoodsFile).filter{it.name!=null}
+internal fun saveSavedFoods(v:List<SavedFood>){savedFoodsFile.writeText(gson.toJson(v))}
+internal fun loadSavedMeals():List<SavedMeal> = readList<SavedMeal>(savedMealsFile).filter{it.name!=null}.map{it.copy(items=it.items?:emptyList())}
+internal fun saveSavedMeals(v:List<SavedMeal>){savedMealsFile.writeText(gson.toJson(v))}
 internal fun chooseProfilePhoto():String?=null
 internal fun captureWebcamPhoto():String?=null
 // ---------------------------------------------------------------------------------------------
@@ -48,11 +59,8 @@ internal fun bmiLabel(bmi: Double): String = when {
     else -> "Obesity range"
 }
 
-internal fun basalMetabolicRate(age: Int, sex: String, weightKg: Double, heightCm: Double): Int? {
-    if (age <= 0 || weightKg <= 0.0 || heightCm <= 0.0 || sex !in listOf("Male", "Female")) return null
-    val value = 10.0 * weightKg + 6.25 * heightCm - 5.0 * age + if (sex == "Male") 5.0 else -161.0
-    return value.toInt()
-}
+internal fun basalMetabolicRate(age: Int, sex: String, weightKg: Double, heightCm: Double): Int? =
+    mifflinStJeor(age, sex, weightKg, heightCm)
 
 internal fun formatNumber(value: Double): String = if (value % 1.0 == 0.0) value.toInt().toString() else String.format("%.1f", value)
 
@@ -141,11 +149,24 @@ internal class TrainingForm {
     var status by mutableStateOf("Choose an exercise and record the session.")
     var customName by mutableStateOf("")
     var customKind by mutableStateOf("strength")
+    var customGroup by mutableStateOf("Full body")
+    var customEquipment by mutableStateOf(com.fady.fitness.shared.Equipment.BODYWEIGHT)
+    var customMet by mutableStateOf("4")
+    // Calorie-estimate inputs
+    var intensityIndex by mutableStateOf(0)
+    var effort by mutableStateOf(ResistanceEffort.MODERATE)
+    var style by mutableStateOf(TrainingStyle.TRADITIONAL)
+    var restSeconds by mutableStateOf("90")
+    var strengthMinutes by mutableStateOf("")
+    var libraryOpen by mutableStateOf(false)
 
     fun select(name: String) {
         selectedName = name
         duration = "30"; distance = ""; speed = ""; incline = ""
         resistance = ""; cadence = ""; avgHeartRate = ""
+        intensityIndex = 0; strengthMinutes = ""
+        val info = ExerciseLibrary.find(name)
+        if (info != null && info.isResistance && !info.weighted) weight = "0"
     }
 }
 
@@ -159,4 +180,42 @@ internal class UiState(profile: FitnessProfile) {
     val historyListState = LazyListState()
     val progressScroll = ScrollState(0)
     var progressSelected by mutableStateOf("")
+    var progressRange by mutableStateOf("30D")
+    var progressBucket by mutableStateOf("Daily")
+    val foodScroll = ScrollState(0)
+    val goalScroll = ScrollState(0)
+    var foodDay by mutableStateOf(LocalDate.now().toEpochDay())
+    val foodForm = FoodForm()
+    val goalForm = GoalForm(profile)
+}
+
+internal class FoodForm {
+    var editingId by mutableStateOf<String?>(null)
+    var meal by mutableStateOf(Meal.BREAKFAST)
+    var name by mutableStateOf("")
+    var basis by mutableStateOf(CalorieBasis.PER_SERVING)
+    var calories by mutableStateOf("")
+    var quantity by mutableStateOf("1")
+    var serving by mutableStateOf("")
+    var protein by mutableStateOf("")
+    var carbs by mutableStateOf("")
+    var fat by mutableStateOf("")
+    var estimated by mutableStateOf(false)
+    var status by mutableStateOf("")
+    var mealName by mutableStateOf("")
+    fun clear() { editingId = null; name = ""; calories = ""; quantity = if (basis == CalorieBasis.PER_100G) "100" else "1"; serving = ""; protein = ""; carbs = ""; fat = ""; estimated = false }
+}
+
+internal class GoalForm(p: FitnessProfile) {
+    var goalWeight by mutableStateOf(p.goalWeightKg?.let { formatNumber(it) }.orEmpty())
+    var weeklyRate by mutableStateOf(formatNumber(p.weeklyGoalKg ?: 0.5))
+    var activity by mutableStateOf(ActivityLevel.of(p.activityLevel).name)
+    var method by mutableStateOf(EnergyMethod.of(p.energyMethod).name)
+    var weighIn by mutableStateOf("")
+    var waist by mutableStateOf("")
+    var hip by mutableStateOf("")
+    var chest by mutableStateOf("")
+    var arm by mutableStateOf("")
+    var thigh by mutableStateOf("")
+    var status by mutableStateOf("")
 }

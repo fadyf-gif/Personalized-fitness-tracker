@@ -50,8 +50,16 @@ internal class ChartSeries(
     val color: Color,
     /** One entry per session date; null where that session did not record this variable. */
     val values: List<Double?>,
-    val formatter: ((Double) -> String)? = null
+    val formatter: ((Double) -> String)? = null,
+    /** Optional uncertainty band (same length as values); drawn as a shaded area. */
+    val low: List<Double?>? = null,
+    val high: List<Double?>? = null,
+    /** Optional smoothed trend, drawn dashed and labelled so it is never mistaken for data. */
+    val trend: List<Double?>? = null,
+    /** Draw as bars from zero instead of a line. */
+    val bars: Boolean = false
 ) {
+    fun allValues(): List<Double> = values.filterNotNull() + low.orEmpty().filterNotNull() + high.orEmpty().filterNotNull() + trend.orEmpty().filterNotNull()
     fun format(v: Double): String = formatter?.invoke(v) ?: formatNumber(v)
 }
 
@@ -144,8 +152,8 @@ internal fun LineChart(
             }
         }
     ) {
-        val leftValues = left.values.filterNotNull()
-        if (dates.isEmpty() || leftValues.isEmpty()) return@Canvas
+        val leftValues = left.allValues().let { v -> if (left.bars || v.any { it < 0 }) v + 0.0 else v }
+        if (dates.isEmpty() || left.values.filterNotNull().isEmpty()) return@Canvas
         val rect = plot(size.width, size.height, hasRight)
         val xs = xPositions(dates, rect, 14.dp.toPx())
         val leftRange = axisRange(leftValues)
@@ -188,7 +196,56 @@ internal fun LineChart(
                 else Offset(xs[i], rect.bottom - ((v - range.lo) / (range.hi - range.lo)).toFloat() * rect.height) to i
             }
 
+        fun yOf(v: Double, range: AxisRange) = rect.bottom - ((v - range.lo) / (range.hi - range.lo)).toFloat() * rect.height
+
+        if (leftRange.lo < 0 && leftRange.hi > 0) {
+            val zy = yOf(0.0, leftRange)
+            drawLine(InkWhite.copy(alpha = 0.35f), Offset(rect.left, zy), Offset(rect.right, zy), strokeWidth = 1.5.dp.toPx())
+        }
+
         fun drawCurve(series: ChartSeries, range: AxisRange, fill: Boolean) {
+            // Uncertainty band: contiguous runs where both low and high are known.
+            val lo = series.low; val hi = series.high
+            if (lo != null && hi != null) {
+                var run = mutableListOf<Int>()
+                fun flush() {
+                    if (run.isNotEmpty()) {
+                        val band = Path()
+                        val w = if (run.size == 1) 6.dp.toPx() else 0f
+                        run.forEachIndexed { k, i -> val x = xs[i]; val y = yOf(hi[i]!!, range); if (k == 0) band.moveTo(x - w, y) else band.lineTo(x, y) }
+                        if (run.size == 1) band.lineTo(xs[run[0]] + w, yOf(hi[run[0]]!!, range))
+                        if (run.size == 1) band.lineTo(xs[run[0]] + w, yOf(lo[run[0]]!!, range))
+                        run.asReversed().forEach { i -> band.lineTo(xs[i] - (if (run.size == 1) w else 0f), yOf(lo[i]!!, range)) }
+                        band.close()
+                        drawPath(band, series.color.copy(alpha = 0.22f))
+                    }
+                    run = mutableListOf()
+                }
+                for (i in xs.indices) if (lo.getOrNull(i) != null && hi.getOrNull(i) != null) run += i else flush()
+                flush()
+            }
+            if (series.bars) {
+                val zero = yOf(if (range.lo > 0) range.lo else 0.0, range)
+                val bw = ((rect.width / (xs.size.coerceAtLeast(1) * 1.6f))).coerceIn(3.dp.toPx(), 26.dp.toPx())
+                series.values.forEachIndexed { i, v ->
+                    if (v != null && i < xs.size) {
+                        val y = yOf(v, range)
+                        drawRoundRect(
+                            series.color.copy(alpha = if (hover == i) 1f else 0.8f),
+                            Offset(xs[i] - bw / 2, minOf(y, zero)), Size(bw, abs(zero - y).coerceAtLeast(1f)),
+                            CornerRadius(3.dp.toPx())
+                        )
+                    }
+                }
+            }
+            series.trend?.let { t ->
+                val tp = t.mapIndexedNotNull { i, v -> if (v == null || i >= xs.size) null else Offset(xs[i], yOf(v, range)) }
+                if (tp.size > 1) {
+                    val path = Path().apply { moveTo(tp[0].x, tp[0].y); tp.drop(1).forEach { lineTo(it.x, it.y) } }
+                    drawPath(path, InkWhite.copy(alpha = 0.55f), style = Stroke(2.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(12f, 10f))))
+                }
+            }
+            if (series.bars) return
             val pts = pointsOf(series, range)
             if (pts.isEmpty()) return
             if (pts.size > 1) {
@@ -242,7 +299,12 @@ internal fun LineChart(
                 strokeWidth = 1.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(8f, 8f))
             )
             val lines = mutableListOf(formatDate(dates[h]) to InkWhite)
-            left.values.getOrNull(h)?.let { lines += "${left.label}: ${left.format(it)} ${left.unit}" to left.color }
+            left.values.getOrNull(h)?.let {
+                val l = left.low?.getOrNull(h); val hh = left.high?.getOrNull(h)
+                lines += (if (l != null && hh != null) "${left.label}: ${left.format(l)}–${left.format(hh)} ${left.unit}"
+                else "${left.label}: ${left.format(it)} ${left.unit}") to left.color
+            }
+            left.trend?.getOrNull(h)?.let { lines += "Trend (smoothed): ${left.format(it)} ${left.unit}" to MutedText }
             right?.values?.getOrNull(h)?.let { lines += "${right.label}: ${right.format(it)} ${right.unit}" to right.color }
             val layouts = lines.mapIndexed { idx, (text, color) ->
                 measurer.measure(

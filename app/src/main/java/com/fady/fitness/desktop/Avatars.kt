@@ -25,9 +25,10 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.fady.fitness.R
 internal data class AvatarOption(val key: String, val style: String, val collection: String)
 
-/** Six built-in avatars. Each key maps to desktopApp/src/main/resources/avatars/<key>.svg */
+/** Built-in avatars: the original six plus the twenty-avatar crew pack (10 female, 10 male). */
 internal val avatarOptions = listOf(
     AvatarOption("female_athlete", "Athlete", "Female"),
     AvatarOption("female_runner", "Runner", "Female"),
@@ -35,6 +36,25 @@ internal val avatarOptions = listOf(
     AvatarOption("male_athlete", "Athlete", "Male"),
     AvatarOption("male_runner", "Runner", "Male"),
     AvatarOption("male_strength", "Strength", "Male")
+) + listOf("Curls", "Sprint", "Flex", "Poise", "Spark", "Power", "Glow", "Grind", "Silver", "Crimson")
+    .mapIndexed { i, style -> AvatarOption("avatar_female_%02d".format(i + 1), style, "Female") } +
+    listOf("Classic", "Mass", "Steady", "Pocket", "Beard", "Sprint", "Titan", "Lean", "Iron", "Ape")
+        .mapIndexed { i, style -> AvatarOption("avatar_male_%02d".format(i + 1), style, "Male") }
+
+private val avatarResources: Map<String, Int> = mapOf(
+    "female_athlete" to R.drawable.female_athlete, "female_runner" to R.drawable.female_runner,
+    "female_strength" to R.drawable.female_strength, "male_athlete" to R.drawable.male_athlete,
+    "male_runner" to R.drawable.male_runner, "male_strength" to R.drawable.male_strength,
+    "avatar_female_01" to R.drawable.avatar_female_01, "avatar_female_02" to R.drawable.avatar_female_02,
+    "avatar_female_03" to R.drawable.avatar_female_03, "avatar_female_04" to R.drawable.avatar_female_04,
+    "avatar_female_05" to R.drawable.avatar_female_05, "avatar_female_06" to R.drawable.avatar_female_06,
+    "avatar_female_07" to R.drawable.avatar_female_07, "avatar_female_08" to R.drawable.avatar_female_08,
+    "avatar_female_09" to R.drawable.avatar_female_09, "avatar_female_10" to R.drawable.avatar_female_10,
+    "avatar_male_01" to R.drawable.avatar_male_01, "avatar_male_02" to R.drawable.avatar_male_02,
+    "avatar_male_03" to R.drawable.avatar_male_03, "avatar_male_04" to R.drawable.avatar_male_04,
+    "avatar_male_05" to R.drawable.avatar_male_05, "avatar_male_06" to R.drawable.avatar_male_06,
+    "avatar_male_07" to R.drawable.avatar_male_07, "avatar_male_08" to R.drawable.avatar_male_08,
+    "avatar_male_09" to R.drawable.avatar_male_09, "avatar_male_10" to R.drawable.avatar_male_10
 )
 
 /**
@@ -48,7 +68,10 @@ internal fun resolveAvatarKey(avatarId: String, sex: String): String {
     return "${prefix}_$style"
 }
 
-@Composable internal fun AvatarImage(key:String,modifier:Modifier=Modifier,contentScale:ContentScale=ContentScale.Fit){val id=when(key){"female_athlete"->com.fady.fitness.R.drawable.female_athlete;"female_runner"->com.fady.fitness.R.drawable.female_runner;"female_strength"->com.fady.fitness.R.drawable.female_strength;"male_athlete"->com.fady.fitness.R.drawable.male_athlete;"male_runner"->com.fady.fitness.R.drawable.male_runner;else->com.fady.fitness.R.drawable.male_strength};Image(painterResource(id),contentDescription=key,modifier=modifier,contentScale=contentScale)}
+@Composable internal fun AvatarImage(key: String, modifier: Modifier = Modifier, contentScale: ContentScale = ContentScale.Fit) {
+    val id = avatarResources[key] ?: avatarResources[resolveAvatarKey(key, if (key.startsWith("female")) "Female" else "Male")] ?: R.drawable.male_strength
+    Image(painterResource(id), contentDescription = key, modifier = modifier, contentScale = contentScale)
+}
 @Composable
 private fun FallbackAvatar(modifier: Modifier) {
     Canvas(modifier) {
@@ -99,7 +122,7 @@ private fun AvatarCard(option: AvatarOption, selected: Boolean, modifier: Modifi
     }
 }
 
-/** Six-avatar selector: Female and Male collections, three styles each. */
+/** Avatar selector: Female and Male collections shown as a grid (originals first, then the crew pack). */
 @Composable
 internal fun AvatarPicker(selectedKey: String, onSelect: (String) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -109,12 +132,15 @@ internal fun AvatarPicker(selectedKey: String, onSelect: (String) -> Unit) {
                     "${collection.uppercase()} COLLECTION",
                     color = MutedText, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp
                 )
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    avatarOptions.filter { it.collection == collection }.forEach { option ->
-                        AvatarCard(
-                            option, selectedKey == option.key,
-                            Modifier.weight(1f).padding(vertical = 4.dp)
-                        ) { onSelect(option.key) }
+                avatarOptions.filter { it.collection == collection }.chunked(4).forEach { row ->
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        row.forEach { option ->
+                            AvatarCard(
+                                option, selectedKey == option.key,
+                                Modifier.weight(1f).padding(vertical = 4.dp)
+                            ) { onSelect(option.key) }
+                        }
+                        repeat(4 - row.size) { Box(Modifier.weight(1f)) }
                     }
                 }
             }

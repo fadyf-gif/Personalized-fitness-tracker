@@ -44,6 +44,19 @@ class MainActivity:ComponentActivity(){
  val profile=profiles.firstOrNull{it.id==selectedId}
  var logs by remember{mutableStateOf(loadLogs())}
  var customs by remember{mutableStateOf(loadCustomExercises())}
+ var foods by remember{mutableStateOf(loadFoods())}
+ var savedFoods by remember{mutableStateOf(loadSavedFoods())}
+ var savedMeals by remember{mutableStateOf(loadSavedMeals())}
+ val customInfos=remember(customs){customs.map{it.toExerciseInfo()}}
+ val updateProfile:(FitnessProfile)->Unit={p->
+  val old=profiles.firstOrNull{it.id==p.id}
+  // A changed body weight is also recorded as a dated weigh-in so calorie estimates and graphs follow it.
+  val withHistory=if(old!=null&&p.weightKg>0&&kotlin.math.abs(p.weightKg-old.weightKg)>0.001&&p.weightHistory==old.weightHistory){
+   val today=java.time.LocalDate.now().toEpochDay()
+   p.copy(weightHistory=((p.weightHistory?:emptyList()).filterNot{epochDayOf(it.date)==today}+WeightEntry(System.currentTimeMillis(),p.weightKg)).sortedBy{it.date})
+  }else p
+  profiles=profiles.map{if(it.id==withHistory.id)withHistory else it};saveProfiles(profiles)
+ }
  var tab by remember{mutableIntStateOf(0)}
  val ui=remember(profile?.id){profile?.let{UiState(it)}}
  var showAdd by remember{mutableStateOf(false)}
@@ -63,17 +76,19 @@ class MainActivity:ComponentActivity(){
     Column(Modifier.fillMaxSize()){
      Row(Modifier.fillMaxWidth().padding(horizontal=14.dp,vertical=10.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)){
       IconButton(onClick={selectedId=null;tab=0}){Text("‹",fontSize=30.sp,color=AccentCyan)}
-      Column(Modifier.weight(1f)){Text(listOf("ATHLETE PROFILE","TRAINING LOG","PERFORMANCE ANALYTICS")[tab],color=AccentCyan,fontSize=10.sp,fontWeight=FontWeight.Bold);Text(profile.name, color=InkWhite,fontSize=21.sp,fontWeight=FontWeight.Bold)}
+      Column(Modifier.weight(1f)){Text(listOf("ATHLETE PROFILE","TRAINING LOG","FOOD LOG","WEIGHT MANAGEMENT","PERFORMANCE ANALYTICS")[tab],color=AccentCyan,fontSize=10.sp,fontWeight=FontWeight.Bold);Text(profile.name, color=InkWhite,fontSize=21.sp,fontWeight=FontWeight.Bold)}
       Text("FITNESS",color=MutedText,fontSize=10.sp,fontWeight=FontWeight.Bold)
      }
      Box(Modifier.weight(1f).fillMaxWidth().padding(horizontal=10.dp)){
       AnimatedContent(targetState=tab,label="screens"){t->when(t){
-       0->ProfileScreen(profile,ui!!.profileForm,ui.profileScroll,ui.profileSideScroll,compactLayout,onSave={p->profiles=profiles.map{if(it.id==p.id)p else it};saveProfiles(profiles)},onChoosePhoto={photoPicker.launch("image/*")},onTakePhoto={camera.launch(null)})
-       1->TrainingScreen(profile.id,logs,customs,ui!!.trainingForm,ui.trainingFormScroll,ui.trainingPageScroll,ui.historyListState,compactLayout,onSave={logs=listOf(it)+logs;saveLogs(logs)},onDelete={id->logs=logs.filterNot{it.id==id};saveLogs(logs)},onAddCustom={item->if(customs.none{it.name.equals(item.name,true)}&&trainingTemplates.none{it.name.equals(item.name,true)}){customs=customs+item;saveCustomExercises(customs)}})
-       else->ProgressScreen(logs.filter{it.profileId==profile.id},ui!!,ui.progressScroll,compactLayout)
+       0->ProfileScreen(profile,ui!!.profileForm,ui.profileScroll,ui.profileSideScroll,compactLayout,onSave=updateProfile,onChoosePhoto={photoPicker.launch("image/*")},onTakePhoto={camera.launch(null)})
+       1->TrainingScreen(profile,logs,customs,ui!!.trainingForm,ui.trainingFormScroll,ui.trainingPageScroll,ui.historyListState,compactLayout,onSave={logs=listOf(it)+logs;saveLogs(logs)},onDelete={id->logs=logs.filterNot{it.id==id};saveLogs(logs)},onAddCustom={item->if(customs.none{it.name.equals(item.name,true)}&&ExerciseLibrary.find(item.name)==null){customs=customs+item;saveCustomExercises(customs)}})
+       2->FoodScreen(profile,foods,savedFoods,savedMeals,logs,customInfos,ui!!,ui.foodScroll,compactLayout,onFoods={foods=it;saveFoods(it)},onSavedFoods={savedFoods=it;saveSavedFoods(it)},onSavedMeals={savedMeals=it;saveSavedMeals(it)})
+       3->GoalsScreen(profile,logs,foods,customInfos,ui!!.goalForm,ui.goalScroll,compactLayout,onSave=updateProfile)
+       else->ProgressScreen(profile,logs,foods,customInfos,ui!!,ui.progressScroll,compactLayout)
       }}
      }
-     Row(Modifier.fillMaxWidth().background(Color(0xEE050C20)).padding(horizontal=8.dp,vertical=5.dp),horizontalArrangement=Arrangement.spacedBy(7.dp)){listOf("Profile","Training","Progress").forEachIndexed{i,s->GlowButton(s,Modifier.weight(1f),primary=tab==i){tab=i}}}
+     Row(Modifier.fillMaxWidth().background(Color(0xEE050C20)).padding(horizontal=8.dp,vertical=5.dp),horizontalArrangement=Arrangement.spacedBy(7.dp)){listOf("Profile","Train","Food","Goals","Progress").forEachIndexed{i,s->TabButton(s,tab==i,Modifier.weight(1f)){tab=i}}}
     }
    }
    if(showAdd) AddProfileDialog(onDismiss={showAdd=false},onCreate={fresh->
@@ -159,11 +174,19 @@ class MainActivity:ComponentActivity(){
       if(name.isBlank()||a == null || a !in 18..110||h==null||h !in 100.0..250.0||w==null||w !in 25.0..350.0||(activeCalories.isNotBlank()&&(active==null||active !in 0..10000))){
        error="Enter a name, age 18–110, height 100–250 cm, weight 25–350 kg, and a valid active-calorie value."
       }else{
-       onCreate(FitnessProfile(name=name.trim(),age=a!!,sex=sex,heightCm=h,weightKg=w,avatarId=avatarId,averageDailyActiveCalories=active))
+       onCreate(FitnessProfile(name=name.trim(),age=a!!,sex=sex,heightCm=h,weightKg=w,avatarId=avatarId,averageDailyActiveCalories=active,weightHistory=listOf(WeightEntry(System.currentTimeMillis(),w))))
       }
      }){Text("Create profile")}
     }
    }
   }
+ }
+}
+
+/** Compact bottom-navigation pill; five tabs need tighter padding than GlowButton on phones. */
+@Composable private fun TabButton(label:String,selected:Boolean,modifier:Modifier=Modifier,onClick:()->Unit){
+ val shape=RoundedCornerShape(12.dp)
+ Box(modifier.clip(shape).background(if(selected)androidx.compose.ui.graphics.Brush.horizontalGradient(listOf(AccentBlue,AccentCyan.copy(alpha=.85f)))else androidx.compose.ui.graphics.Brush.horizontalGradient(listOf(Color(0x332B6BFF),Color(0x1A38D5FF)))).clickable(onClick=onClick).padding(vertical=11.dp),contentAlignment=Alignment.Center){
+  Text(label,color=if(selected)Color(0xFF031026)else InkWhite,fontWeight=FontWeight.Bold,fontSize=12.sp,maxLines=1)
  }
 }
