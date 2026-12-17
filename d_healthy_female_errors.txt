@@ -1,0 +1,15 @@
+12-17 20:49:16.067  6841  6841 I Filament: FEngine (64 bits) created at 0x7f6e5c73ee00 (threading is enabled)
+12-17 20:49:16.067  6841  6891 I Filament: FEngine resolved backend: OpenGL
+12-17 20:49:16.168  6841  6891 I Filament: [Google (Google Inc.)], [Android Emulator OpenGL ES Translator (Google SwiftShader)], [OpenGL ES 3.0 (OpenGL ES 3.0 SwiftShader 4.0.0.1)], [OpenGL ES GLSL ES 3.00]
+12-17 20:49:16.196  6841  6891 I Filament: Feature level: 1
+12-17 20:49:16.196  6841  6891 I Filament: Active workarounds: 
+12-17 20:49:16.205  6841  6841 I Filament: Backend feature level: 1
+12-17 20:49:16.205  6841  6841 I Filament: FEngine feature level: 1
+12-17 20:49:18.169  5940  5958 E libc    : Access denied finding property "persist.adb.tls_server.enable"
+12-17 20:49:18.169  5940  5958 E libc    : Access denied finding property "service.adb.tls.port"
+12-17 20:49:19.277  6841  6891 E Filament: Link error in "base_lit_opaque":
+12-17 20:49:19.277  6841  6891 E Filament:  - glError=0
+12-17 20:49:19.277  6841  6891 E Filament:  - LogInfo="Vertex shader active uniforms exceed GL_MAX_VERTEX_UNIFORM_VECTORS (256)
+12-17 20:49:19.277  6841  6891 E Filament: "
+12-17 20:49:19.278  6841  6891 F libc    : Fatal signal 6 (SIGABRT), code -1 (SI_QUEUE) in tid 6891 (FEngine::loop), pid 6841 (om.fady.fitness)
+12-17 20:49:19.914   432   432 E libc    : The property "ro.build.fingerprint" has a value with length 92 that is too large for __system_property_get()/__system_property_read(); use __system_property_read_callback() instead.

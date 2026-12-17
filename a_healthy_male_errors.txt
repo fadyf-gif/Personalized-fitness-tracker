@@ -1,0 +1,47 @@
+12-17 20:40:48.720  3288  3305 E libc    : Access denied finding property "persist.adb.tls_server.enable"
+12-17 20:40:48.720  3288  3305 E libc    : Access denied finding property "service.adb.tls.port"
+12-17 20:40:49.315  3288  3517 E libc    : Access denied finding property "persist.adb.tls_server.enable"
+12-17 20:40:49.315  3288  3517 E libc    : Access denied finding property "service.adb.tls.port"
+12-17 20:40:50.922  3288  3305 E libc    : Access denied finding property "persist.adb.tls_server.enable"
+12-17 20:40:50.923  3288  3305 E libc    : Access denied finding property "service.adb.tls.port"
+12-17 20:40:54.101  3954  3954 I Filament: FEngine (64 bits) created at 0x7f6e5c715340 (threading is enabled)
+12-17 20:40:54.101  3954  4038 I Filament: FEngine resolved backend: OpenGL
+12-17 20:40:54.263  3954  4038 I Filament: [Google (Google Inc.)], [Android Emulator OpenGL ES Translator (Google SwiftShader)], [OpenGL ES 3.0 (OpenGL ES 3.0 SwiftShader 4.0.0.1)], [OpenGL ES GLSL ES 3.00]
+12-17 20:40:54.277  3954  4038 I Filament: Feature level: 1
+12-17 20:40:54.277  3954  4038 I Filament: Active workarounds: 
+12-17 20:40:54.281  3954  3954 I Filament: Backend feature level: 1
+12-17 20:40:54.281  3954  3954 I Filament: FEngine feature level: 1
+12-17 20:40:54.454  3288  3353 E libc    : Access denied finding property "persist.adb.tls_server.enable"
+12-17 20:40:54.454  3288  3353 E libc    : Access denied finding property "service.adb.tls.port"
+12-17 20:40:55.401  3288  3305 E libc    : Access denied finding property "persist.adb.tls_server.enable"
+12-17 20:40:55.401  3288  3305 E libc    : Access denied finding property "service.adb.tls.port"
+12-17 20:40:56.731   432   432 E libc    : The property "ro.build.fingerprint" has a value with length 92 that is too large for __system_property_get()/__system_property_read(); use __system_property_read_callback() instead.
+12-17 20:41:01.233  3288  3307 E libc    : Access denied finding property "persist.adb.tls_server.enable"
+12-17 20:41:01.233  3288  3307 E libc    : Access denied finding property "service.adb.tls.port"
+12-17 20:41:05.244  3288  3413 E libc    : Access denied finding property "persist.adb.tls_server.enable"
+12-17 20:41:05.272  3288  3413 E libc    : Access denied finding property "service.adb.tls.port"
+12-17 20:41:05.747  3288  3517 E libc    : Access denied finding property "persist.adb.tls_server.enable"
+12-17 20:41:05.762  3288  3517 E libc    : Access denied finding property "service.adb.tls.port"
+12-17 20:41:08.170  3954  4038 E Filament: Link error in "base_lit_opaque":
+12-17 20:41:08.170  3954  4038 E Filament:  - glError=0
+12-17 20:41:08.170  3954  4038 E Filament:  - LogInfo="Vertex shader active uniforms exceed GL_MAX_VERTEX_UNIFORM_VECTORS (256)
+12-17 20:41:08.170  3954  4038 E Filament: "
+12-17 20:41:08.190  3954  4038 F libc    : Fatal signal 6 (SIGABRT), code -1 (SI_QUEUE) in tid 4038 (FEngine::loop), pid 3954 (om.fady.fitness)
+12-17 20:41:11.332  3288  3307 E libc    : Access denied finding property "persist.adb.tls_server.enable"
+12-17 20:41:11.333  3288  3307 E libc    : Access denied finding property "service.adb.tls.port"
+12-17 20:41:14.258  3288  3307 E libc    : Access denied finding property "persist.adb.tls_server.enable"
+12-17 20:41:14.258  3288  3307 E libc    : Access denied finding property "service.adb.tls.port"
+12-17 20:41:15.279  3288  4379 E libc    : Access denied finding property "persist.adb.tls_server.enable"
+12-17 20:41:15.279  3288  4379 E libc    : Access denied finding property "service.adb.tls.port"
+12-17 20:41:17.028  3288  4379 E libc    : Access denied finding property "persist.adb.tls_server.enable"
+12-17 20:41:17.028  3288  4379 E libc    : Access denied finding property "service.adb.tls.port"
+12-17 20:41:20.980  3288  5157 E libc    : Access denied finding property "persist.adb.tls_server.enable"
+12-17 20:41:20.980  3288  5157 E libc    : Access denied finding property "service.adb.tls.port"
+12-17 20:41:23.587  3288  5138 E libc    : Access denied finding property "persist.adb.tls_server.enable"
+12-17 20:41:23.587  3288  5138 E libc    : Access denied finding property "service.adb.tls.port"
+12-17 20:41:27.308  3288  5462 E libc    : Access denied finding property "persist.adb.tls_server.enable"
+12-17 20:41:27.308  3288  5462 E libc    : Access denied finding property "service.adb.tls.port"
+12-17 20:42:04.993  5940  5958 E libc    : Access denied finding property "persist.adb.tls_server.enable"
+12-17 20:42:04.993  5940  5958 E libc    : Access denied finding property "service.adb.tls.port"
+12-17 20:43:08.493  5940  5958 E libc    : Access denied finding property "persist.adb.tls_server.enable"
+12-17 20:43:08.493  5940  5958 E libc    : Access denied finding property "service.adb.tls.port"

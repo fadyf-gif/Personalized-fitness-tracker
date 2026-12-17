@@ -1,0 +1,13 @@
+12-17 20:46:31.222  6558  6558 I Filament: FEngine (64 bits) created at 0x7f6e5c745d20 (threading is enabled)
+12-17 20:46:31.223  6558  6610 I Filament: FEngine resolved backend: OpenGL
+12-17 20:46:31.244  6558  6610 I Filament: [Google (Google Inc.)], [Android Emulator OpenGL ES Translator (Google SwiftShader)], [OpenGL ES 3.0 (OpenGL ES 3.0 SwiftShader 4.0.0.1)], [OpenGL ES GLSL ES 3.00]
+12-17 20:46:31.253  6558  6610 I Filament: Feature level: 1
+12-17 20:46:31.254  6558  6610 I Filament: Active workarounds: 
+12-17 20:46:31.257  6558  6558 I Filament: Backend feature level: 1
+12-17 20:46:31.257  6558  6558 I Filament: FEngine feature level: 1
+12-17 20:46:34.345  6558  6610 E Filament: Link error in "base_lit_opaque":
+12-17 20:46:34.345  6558  6610 E Filament:  - glError=0
+12-17 20:46:34.345  6558  6610 E Filament:  - LogInfo="Vertex shader active uniforms exceed GL_MAX_VERTEX_UNIFORM_VECTORS (256)
+12-17 20:46:34.345  6558  6610 E Filament: "
+12-17 20:46:34.346  6558  6610 F libc    : Fatal signal 6 (SIGABRT), code -1 (SI_QUEUE) in tid 6610 (FEngine::loop), pid 6558 (om.fady.fitness)
+12-17 20:46:35.472   432   432 E libc    : The property "ro.build.fingerprint" has a value with length 92 that is too large for __system_property_get()/__system_property_read(); use __system_property_read_callback() instead.

@@ -1,0 +1,1106 @@
+--------- beginning of main
+12-17 20:43:45.286   166   166 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
+12-17 20:43:45.287  6169  6169 I Gralloc4: mapper 4.x is not supported
+12-17 20:43:45.296  6169  6169 D HostConnection: createUnique: call
+12-17 20:43:45.297  6169  6169 D HostConnection: HostConnection::get() New Host Connection established 0x76b9912e8bd0, tid 6169
+12-17 20:43:45.322  6169  6169 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+--------- beginning of kernel
+12-17 20:43:46.307     0     0 D logd    : logdr: UID=2000 GID=2000 PID=6171 n tail=0 logMask=99 pid=0 start=0ns timeout=0ns
+--------- beginning of system
+12-17 20:43:45.904   499  2449 I ActivityManager: Force stopping com.fady.fitness appid=10167 user=0: from pid 6179
+12-17 20:43:45.908  6179  6181 I cmd     : oneway function results will be dropped but finished with status OK and parcel size 4
+12-17 20:43:45.909  1100  1100 D CarrierSvcBindHelper: No carrier app for: 0
+12-17 20:43:45.946   499   541 D EventSequenceValidator: Transition from ACTIVITY_FINISHED to INTENT_STARTED
+12-17 20:43:45.947   499  2572 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.fady.fitness/.game.JourneyActivity (has extras)} from uid 2000
+12-17 20:43:45.951   432   432 I perfetto: ing_service_impl.cc:758 Configured tracing session 7, #sources:1, duration:5000 ms, #buffers:1, total buffer size:4096 KB, total sessions:1, uid:1071 session name: ""
+12-17 20:43:45.952   499   541 D CompatibilityChangeReporter: Compat change id reported: 135634846; UID 10167; state: DISABLED
+12-17 20:43:45.954  6186  6188 I cmd     : oneway function results will be dropped but finished with status OK and parcel size 4
+12-17 20:43:45.955   431   431 I perfetto: probes_producer.cc:230  Ftrace setup (target_buf=7)
+12-17 20:43:45.956   499   541 D EventSequenceValidator: Transition from INTENT_STARTED to ACTIVITY_LAUNCHED
+12-17 20:43:45.956   499   550 D CompatibilityChangeReporter: Compat change id reported: 143937733; UID 10167; state: ENABLED
+12-17 20:43:45.988   285   285 D Zygote  : Forked child process 6194
+12-17 20:43:45.991   499   550 I ActivityManager: Start proc 6194:com.fady.fitness/u0a167 for pre-top-activity {com.fady.fitness/com.fady.fitness.game.JourneyActivity}
+12-17 20:43:45.998   431   431 I perfetto: ftrace_procfs.cc:176    enabled ftrace
+12-17 20:43:46.575     0     0 W perfetto: enabled ftrace
+12-17 20:43:46.004  6194  6194 I om.fady.fitnes: Late-enabling -Xcheck:jni
+12-17 20:43:46.036  6194  6194 I om.fady.fitnes: Unquickening 12 vdex files!
+12-17 20:43:46.040  6194  6194 W om.fady.fitnes: Unexpected CPU variant for X86 using defaults: x86_64
+12-17 20:43:46.060   401   411 I adbd    : jdwp connection from 6194
+12-17 20:43:46.219  6194  6194 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+12-17 20:43:46.219  6194  6194 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+12-17 20:43:46.272  6194  6194 W om.fady.fitnes: Class androidx.compose.runtime.snapshots.SnapshotStateList failed lock verification and will run slower.
+12-17 20:43:46.272  6194  6194 W om.fady.fitnes: Common causes for lock verification issues are non-optimized dex code
+12-17 20:43:46.272  6194  6194 W om.fady.fitnes: and incorrect proguard optimizations.
+12-17 20:43:46.282  6194  6217 D libEGL  : loaded /vendor/lib64/egl/libEGL_emulation.so
+12-17 20:43:46.283  6194  6217 D libEGL  : loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
+12-17 20:43:46.286  6194  6217 D libEGL  : loaded /vendor/lib64/egl/libGLESv2_emulation.so
+12-17 20:43:46.358  6194  6219 D CCodec  : allocate(c2.android.vorbis.decoder)
+12-17 20:43:46.378  6194  6219 I Codec2Client: Available Codec2 services: "software"
+12-17 20:43:46.381  6194  6219 I CCodec  : Created component [c2.android.vorbis.decoder]
+12-17 20:43:46.382  6194  6219 D CCodecConfig: read media type: audio/vorbis
+12-17 20:43:46.383  6194  6219 D ReflectedParamUpdater: extent() != 1 for single value type: algo.buffers.max-count.values
+12-17 20:43:46.384  6194  6219 D ReflectedParamUpdater: extent() != 1 for single value type: output.subscribed-indices.values
+12-17 20:43:46.384  6194  6219 D ReflectedParamUpdater: extent() != 1 for single value type: input.buffers.allocator-ids.values
+12-17 20:43:46.384  6194  6219 D ReflectedParamUpdater: extent() != 1 for single value type: output.buffers.allocator-ids.values
+12-17 20:43:46.384  6194  6219 D ReflectedParamUpdater: extent() != 1 for single value type: algo.buffers.allocator-ids.values
+12-17 20:43:46.384  6194  6219 D ReflectedParamUpdater: extent() != 1 for single value type: output.buffers.pool-ids.values
+12-17 20:43:46.384  6194  6219 D ReflectedParamUpdater: extent() != 1 for single value type: algo.buffers.pool-ids.values
+12-17 20:43:46.388  6194  6219 I CCodecConfig: query failed after returning 7 values (BAD_INDEX)
+12-17 20:43:46.388  6194  6219 D CCodecConfig: c2 config diff is Dict {
+12-17 20:43:46.388  6194  6219 D CCodecConfig:   c2::u32 coded.bitrate.value = 64000
+12-17 20:43:46.388  6194  6219 D CCodecConfig:   c2::u32 input.buffers.max-size.value = 32768
+12-17 20:43:46.388  6194  6219 D CCodecConfig:   c2::u32 input.delay.value = 0
+12-17 20:43:46.388  6194  6219 D CCodecConfig:   string input.media-type.value = "audio/vorbis"
+12-17 20:43:46.388  6194  6219 D CCodecConfig:   string output.media-type.value = "audio/raw"
+12-17 20:43:46.388  6194  6219 D CCodecConfig:   c2::u32 raw.channel-count.value = 1
+12-17 20:43:46.388  6194  6219 D CCodecConfig:   c2::u32 raw.sample-rate.value = 48000
+12-17 20:43:46.388  6194  6219 D CCodecConfig: }
+12-17 20:43:46.389  6194  6219 D CCodec  : [c2.android.vorbis.decoder] buffers are bound to CCodec for this session
+12-17 20:43:46.389  6194  6219 D CCodecConfig: no c2 equivalents for durationUs
+12-17 20:43:46.389  6194  6219 D CCodecConfig: no c2 equivalents for track-id
+12-17 20:43:46.389  6194  6219 D CCodecConfig: no c2 equivalents for csd-1
+12-17 20:43:46.389  6194  6219 D CCodecConfig: no c2 equivalents for channel-mask
+12-17 20:43:46.389  6194  6219 D CCodecConfig: no c2 equivalents for flags
+12-17 20:43:46.389  6194  6219 D CCodecConfig: c2 config diff is   c2::u32 raw.sample-rate.value = 22050
+12-17 20:43:46.389  6194  6219 W Codec2Client: query -- param skipped: index = 1107298332.
+12-17 20:43:46.389  6194  6219 D CCodec  : setup formats input: AMessage(what = 0x00000000) = {
+12-17 20:43:46.389  6194  6219 D CCodec  :   int32_t channel-count = 1
+12-17 20:43:46.389  6194  6219 D CCodec  :   int32_t max-input-size = 32768
+12-17 20:43:46.389  6194  6219 D CCodec  :   string mime = "audio/vorbis"
+12-17 20:43:46.389  6194  6219 D CCodec  :   int32_t sample-rate = 22050
+12-17 20:43:46.389  6194  6219 D CCodec  : } and output: AMessage(what = 0x00000000) = {
+12-17 20:43:46.389  6194  6219 D CCodec  :   int32_t channel-count = 1
+12-17 20:43:46.389  6194  6219 D CCodec  :   string mime = "audio/raw"
+12-17 20:43:46.389  6194  6219 D CCodec  :   int32_t sample-rate = 22050
+12-17 20:43:46.389  6194  6219 D CCodec  :   int32_t channel-mask = 1
+12-17 20:43:46.389  6194  6219 D CCodec  : }
+12-17 20:43:46.390  6194  6219 W Codec2Client: query -- param skipped: index = 1342179345.
+12-17 20:43:46.390  6194  6219 W Codec2Client: query -- param skipped: index = 2415921170.
+12-17 20:43:46.391  6194  6219 E FMQ     : grantorIdx must be less than 3
+12-17 20:43:46.391  6194  6219 E FMQ     : grantorIdx must be less than 3
+12-17 20:43:46.391  6194  6219 D CCodecBufferChannel: [c2.android.vorbis.decoder#985] Created input block pool with allocatorID 16 => poolID 17 - OK (0)
+12-17 20:43:46.391   460   971 E FMQ     : grantorIdx must be less than 3
+12-17 20:43:46.391   460   971 E FMQ     : grantorIdx must be less than 3
+12-17 20:43:46.391   460   971 D BufferPoolAccessor2.0: bufferpool2 0x71dd73ae35c8 : 0(0 size) total buffers - 0(0 size) used buffers - 1741/1748 (recycle/alloc) - 11/1744 (fetch/transfer)
+12-17 20:43:46.392  6194  6219 I CCodecBufferChannel: [c2.android.vorbis.decoder#985] Created output block pool with allocatorID 16 => poolID 33 - OK
+12-17 20:43:46.392  6194  6219 D CCodecBufferChannel: [c2.android.vorbis.decoder#985] Configured output block pool ids 33 => OK
+12-17 20:43:46.393  6194  6219 E ion     : ioctl c0044901 failed with code -1: Inappropriate ioctl for device
+12-17 20:43:46.393  6194  6219 E FMQ     : grantorIdx must be less than 3
+12-17 20:43:46.393   460   971 E FMQ     : grantorIdx must be less than 3
+12-17 20:43:46.396   460  6224 D SimpleC2Component: Using output block pool with poolID 33 => got 33 - 0
+12-17 20:43:46.406   460  6224 E FMQ     : grantorIdx must be less than 3
+12-17 20:43:46.408  6194  6223 E FMQ     : grantorIdx must be less than 3
+12-17 20:43:46.464  6194  6219 D CCodecBufferChannel: [c2.android.vorbis.decoder#985] MediaCodec discarded an unknown buffer
+12-17 20:43:46.464  6194  6219 D CCodecBufferChannel: [c2.android.vorbis.decoder#985] MediaCodec discarded an unknown buffer
+12-17 20:43:46.468  6194  6219 I hw-BpHwBinder: onLastStrongRef automatically unlinking death recipients
+12-17 20:43:46.468   460   971 I hw-BpHwBinder: onLastStrongRef automatically unlinking death recipients
+12-17 20:43:46.472  6194  6227 D CCodec  : allocate(c2.android.vorbis.decoder)
+12-17 20:43:46.473  6194  6227 I CCodec  : Created component [c2.android.vorbis.decoder]
+12-17 20:43:46.473  6194  6227 D CCodecConfig: read media type: audio/vorbis
+12-17 20:43:46.474  6194  6227 D ReflectedParamUpdater: extent() != 1 for single value type: algo.buffers.max-count.values
+12-17 20:43:46.474  6194  6227 D ReflectedParamUpdater: extent() != 1 for single value type: output.subscribed-indices.values
+12-17 20:43:46.474  6194  6227 D ReflectedParamUpdater: extent() != 1 for single value type: input.buffers.allocator-ids.values
+12-17 20:43:46.474  6194  6227 D ReflectedParamUpdater: extent() != 1 for single value type: output.buffers.allocator-ids.values
+12-17 20:43:46.474  6194  6227 D ReflectedParamUpdater: extent() != 1 for single value type: algo.buffers.allocator-ids.values
+12-17 20:43:46.474  6194  6227 D ReflectedParamUpdater: extent() != 1 for single value type: output.buffers.pool-ids.values
+12-17 20:43:46.475  6194  6227 D ReflectedParamUpdater: extent() != 1 for single value type: algo.buffers.pool-ids.values
+12-17 20:43:46.476  6194  6227 I CCodecConfig: query failed after returning 7 values (BAD_INDEX)
+12-17 20:43:46.476  6194  6227 D CCodecConfig: c2 config diff is Dict {
+12-17 20:43:46.476  6194  6227 D CCodecConfig:   c2::u32 coded.bitrate.value = 64000
+12-17 20:43:46.476  6194  6227 D CCodecConfig:   c2::u32 input.buffers.max-size.value = 32768
+12-17 20:43:46.476  6194  6227 D CCodecConfig:   c2::u32 input.delay.value = 0
+12-17 20:43:46.476  6194  6227 D CCodecConfig:   string input.media-type.value = "audio/vorbis"
+12-17 20:43:46.476  6194  6227 D CCodecConfig:   string output.media-type.value = "audio/raw"
+12-17 20:43:46.476  6194  6227 D CCodecConfig:   c2::u32 raw.channel-count.value = 1
+12-17 20:43:46.476  6194  6227 D CCodecConfig:   c2::u32 raw.sample-rate.value = 48000
+12-17 20:43:46.476  6194  6227 D CCodecConfig: }
+12-17 20:43:46.476  6194  6227 D CCodec  : [c2.android.vorbis.decoder] buffers are bound to CCodec for this session
+12-17 20:43:46.476  6194  6227 D CCodecConfig: no c2 equivalents for durationUs
+12-17 20:43:46.476  6194  6227 D CCodecConfig: no c2 equivalents for track-id
+12-17 20:43:46.477  6194  6227 D CCodecConfig: no c2 equivalents for csd-1
+12-17 20:43:46.477  6194  6227 D CCodecConfig: no c2 equivalents for channel-mask
+12-17 20:43:46.477  6194  6227 D CCodecConfig: no c2 equivalents for flags
+12-17 20:43:46.477  6194  6227 D CCodecConfig: c2 config diff is   c2::u32 raw.sample-rate.value = 22050
+12-17 20:43:46.477  6194  6227 W Codec2Client: query -- param skipped: index = 1107298332.
+12-17 20:43:46.477  6194  6227 D CCodec  : setup formats input: AMessage(what = 0x00000000) = {
+12-17 20:43:46.477  6194  6227 D CCodec  :   int32_t channel-count = 1
+12-17 20:43:46.477  6194  6227 D CCodec  :   int32_t max-input-size = 32768
+12-17 20:43:46.477  6194  6227 D CCodec  :   string mime = "audio/vorbis"
+12-17 20:43:46.477  6194  6227 D CCodec  :   int32_t sample-rate = 22050
+12-17 20:43:46.477  6194  6227 D CCodec  : } and output: AMessage(what = 0x00000000) = {
+12-17 20:43:46.477  6194  6227 D CCodec  :   int32_t channel-count = 1
+12-17 20:43:46.477  6194  6227 D CCodec  :   string mime = "audio/raw"
+12-17 20:43:46.477  6194  6227 D CCodec  :   int32_t sample-rate = 22050
+12-17 20:43:46.477  6194  6227 D CCodec  :   int32_t channel-mask = 1
+12-17 20:43:46.477  6194  6227 D CCodec  : }
+12-17 20:43:46.478  6194  6227 W Codec2Client: query -- param skipped: index = 1342179345.
+12-17 20:43:46.478  6194  6227 W Codec2Client: query -- param skipped: index = 2415921170.
+12-17 20:43:46.478  6194  6227 E FMQ     : grantorIdx must be less than 3
+12-17 20:43:46.478  6194  6227 E FMQ     : grantorIdx must be less than 3
+12-17 20:43:46.478  6194  6227 D CCodecBufferChannel: [c2.android.vorbis.decoder#985] Created input block pool with allocatorID 16 => poolID 18 - OK (0)
+12-17 20:43:46.478   460   971 E FMQ     : grantorIdx must be less than 3
+12-17 20:43:46.478   460   971 E FMQ     : grantorIdx must be less than 3
+12-17 20:43:46.478  6194  6227 I CCodecBufferChannel: [c2.android.vorbis.decoder#985] Created output block pool with allocatorID 16 => poolID 34 - OK
+12-17 20:43:46.478  6194  6227 D CCodecBufferChannel: [c2.android.vorbis.decoder#985] Configured output block pool ids 34 => OK
+12-17 20:43:46.479   460  6228 D SimpleC2Component: Using output block pool with poolID 34 => got 34 - 0
+12-17 20:43:46.479  6194  6227 E FMQ     : grantorIdx must be less than 3
+12-17 20:43:46.479   460   971 E FMQ     : grantorIdx must be less than 3
+12-17 20:43:46.482   460  6228 E FMQ     : grantorIdx must be less than 3
+12-17 20:43:46.482  6194  6223 E FMQ     : grantorIdx must be less than 3
+12-17 20:43:46.520  6194  6227 D CCodecBufferChannel: [c2.android.vorbis.decoder#985] MediaCodec discarded an unknown buffer
+12-17 20:43:46.520  6194  6227 D CCodecBufferChannel: [c2.android.vorbis.decoder#985] MediaCodec discarded an unknown buffer
+12-17 20:43:46.523   460   951 I hw-BpHwBinder: onLastStrongRef automatically unlinking death recipients
+12-17 20:43:46.523  6194  6227 I hw-BpHwBinder: onLastStrongRef automatically unlinking death recipients
+12-17 20:43:46.529  6194  6230 D CCodec  : allocate(c2.android.vorbis.decoder)
+12-17 20:43:46.530  6194  6230 I CCodec  : Created component [c2.android.vorbis.decoder]
+12-17 20:43:46.530  6194  6230 D CCodecConfig: read media type: audio/vorbis
+12-17 20:43:46.531  6194  6230 D ReflectedParamUpdater: extent() != 1 for single value type: algo.buffers.max-count.values
+12-17 20:43:46.531  6194  6230 D ReflectedParamUpdater: extent() != 1 for single value type: output.subscribed-indices.values
+12-17 20:43:46.531  6194  6230 D ReflectedParamUpdater: extent() != 1 for single value type: input.buffers.allocator-ids.values
+12-17 20:43:46.534  6194  6230 D ReflectedParamUpdater: extent() != 1 for single value type: output.buffers.allocator-ids.values
+12-17 20:43:46.534  6194  6230 D ReflectedParamUpdater: extent() != 1 for single value type: algo.buffers.allocator-ids.values
+12-17 20:43:46.534  6194  6230 D ReflectedParamUpdater: extent() != 1 for single value type: output.buffers.pool-ids.values
+12-17 20:43:46.534  6194  6230 D ReflectedParamUpdater: extent() != 1 for single value type: algo.buffers.pool-ids.values
+12-17 20:43:46.534  6194  6230 I CCodecConfig: query failed after returning 7 values (BAD_INDEX)
+12-17 20:43:46.534  6194  6230 D CCodecConfig: c2 config diff is Dict {
+12-17 20:43:46.534  6194  6230 D CCodecConfig:   c2::u32 coded.bitrate.value = 64000
+12-17 20:43:46.534  6194  6230 D CCodecConfig:   c2::u32 input.buffers.max-size.value = 32768
+12-17 20:43:46.534  6194  6230 D CCodecConfig:   c2::u32 input.delay.value = 0
+12-17 20:43:46.534  6194  6230 D CCodecConfig:   string input.media-type.value = "audio/vorbis"
+12-17 20:43:46.534  6194  6230 D CCodecConfig:   string output.media-type.value = "audio/raw"
+12-17 20:43:46.534  6194  6230 D CCodecConfig:   c2::u32 raw.channel-count.value = 1
+12-17 20:43:46.534  6194  6230 D CCodecConfig:   c2::u32 raw.sample-rate.value = 48000
+12-17 20:43:46.534  6194  6230 D CCodecConfig: }
+12-17 20:43:46.535  6194  6230 D CCodec  : [c2.android.vorbis.decoder] buffers are bound to CCodec for this session
+12-17 20:43:46.535  6194  6230 D CCodecConfig: no c2 equivalents for durationUs
+12-17 20:43:46.535  6194  6230 D CCodecConfig: no c2 equivalents for track-id
+12-17 20:43:46.535  6194  6230 D CCodecConfig: no c2 equivalents for csd-1
+12-17 20:43:46.535  6194  6230 D CCodecConfig: no c2 equivalents for channel-mask
+12-17 20:43:46.535  6194  6230 D CCodecConfig: no c2 equivalents for flags
+12-17 20:43:46.535  6194  6230 D CCodecConfig: c2 config diff is   c2::u32 raw.sample-rate.value = 22050
+12-17 20:43:46.535  6194  6230 W Codec2Client: query -- param skipped: index = 1107298332.
+12-17 20:43:46.535  6194  6230 D CCodec  : setup formats input: AMessage(what = 0x00000000) = {
+12-17 20:43:46.535  6194  6230 D CCodec  :   int32_t channel-count = 1
+12-17 20:43:46.535  6194  6230 D CCodec  :   int32_t max-input-size = 32768
+12-17 20:43:46.535  6194  6230 D CCodec  :   string mime = "audio/vorbis"
+12-17 20:43:46.535  6194  6230 D CCodec  :   int32_t sample-rate = 22050
+12-17 20:43:46.535  6194  6230 D CCodec  : } and output: AMessage(what = 0x00000000) = {
+12-17 20:43:46.535  6194  6230 D CCodec  :   int32_t channel-count = 1
+12-17 20:43:46.535  6194  6230 D CCodec  :   string mime = "audio/raw"
+12-17 20:43:46.535  6194  6230 D CCodec  :   int32_t sample-rate = 22050
+12-17 20:43:46.535  6194  6230 D CCodec  :   int32_t channel-mask = 1
+12-17 20:43:46.535  6194  6230 D CCodec  : }
+12-17 20:43:46.537  6194  6230 W Codec2Client: query -- param skipped: index = 1342179345.
+12-17 20:43:46.537  6194  6230 W Codec2Client: query -- param skipped: index = 2415921170.
+12-17 20:43:46.537  6194  6230 E FMQ     : grantorIdx must be less than 3
+12-17 20:43:46.537  6194  6230 E FMQ     : grantorIdx must be less than 3
+12-17 20:43:46.537  6194  6230 D CCodecBufferChannel: [c2.android.vorbis.decoder#985] Created input block pool with allocatorID 16 => poolID 19 - OK (0)
+12-17 20:43:46.538   460  4318 E FMQ     : grantorIdx must be less than 3
+12-17 20:43:46.538   460  4318 E FMQ     : grantorIdx must be less than 3
+12-17 20:43:46.538  6194  6230 I CCodecBufferChannel: [c2.android.vorbis.decoder#985] Created output block pool with allocatorID 16 => poolID 35 - OK
+12-17 20:43:46.538  6194  6230 D CCodecBufferChannel: [c2.android.vorbis.decoder#985] Configured output block pool ids 35 => OK
+12-17 20:43:46.538   460  6231 D SimpleC2Component: Using output block pool with poolID 35 => got 35 - 0
+12-17 20:43:46.543  6194  6230 E FMQ     : grantorIdx must be less than 3
+12-17 20:43:46.543   460  4318 E FMQ     : grantorIdx must be less than 3
+12-17 20:43:46.557  6194  6215 D HostConnection: HostConnection::get() New Host Connection established 0x7f6d4c6efc10, tid 6215
+12-17 20:43:46.573  6194  6215 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-17 20:43:46.575   166   166 I hwservicemanager: getTransport: Cannot find entry android.hardware.configstore@1.0::ISurfaceFlingerConfigs/default in either framework or device manifest.
+12-17 20:43:46.576   460  6231 E FMQ     : grantorIdx must be less than 3
+12-17 20:43:46.576  6194  6223 E FMQ     : grantorIdx must be less than 3
+12-17 20:43:46.576  6194  6215 D EGL_emulation: eglCreateContext: 0x7f6d3c7160a0: maj 3 min 0 rcv 3
+12-17 20:43:46.578  6194  6215 D EGL_emulation: eglMakeCurrent: 0x7f6d3c7160a0: ver 3 0 (tinfo 0x7f6cdc73b350) (first time)
+12-17 20:43:46.589  6194  6230 D CCodecBufferChannel: [c2.android.vorbis.decoder#985] MediaCodec discarded an unknown buffer
+12-17 20:43:46.589  6194  6230 I chatty  : uid=10167(com.fady.fitness) identical 1 line
+12-17 20:43:46.589  6194  6230 D CCodecBufferChannel: [c2.android.vorbis.decoder#985] MediaCodec discarded an unknown buffer
+12-17 20:43:46.589   460  4318 I hw-BpHwBinder: onLastStrongRef automatically unlinking death recipients
+12-17 20:43:46.590  6194  6232 I hw-BpHwBinder: onLastStrongRef automatically unlinking death recipients
+12-17 20:43:46.602  6194  6233 D CCodec  : allocate(c2.android.vorbis.decoder)
+12-17 20:43:46.603  6194  6233 I CCodec  : Created component [c2.android.vorbis.decoder]
+12-17 20:43:46.603  6194  6233 D CCodecConfig: read media type: audio/vorbis
+12-17 20:43:46.603  6194  6233 D ReflectedParamUpdater: extent() != 1 for single value type: algo.buffers.max-count.values
+12-17 20:43:46.604  6194  6233 D ReflectedParamUpdater: extent() != 1 for single value type: output.subscribed-indices.values
+12-17 20:43:46.604  6194  6233 D ReflectedParamUpdater: extent() != 1 for single value type: input.buffers.allocator-ids.values
+12-17 20:43:46.604  6194  6233 D ReflectedParamUpdater: extent() != 1 for single value type: output.buffers.allocator-ids.values
+12-17 20:43:46.604  6194  6233 D ReflectedParamUpdater: extent() != 1 for single value type: algo.buffers.allocator-ids.values
+12-17 20:43:46.604  6194  6233 D ReflectedParamUpdater: extent() != 1 for single value type: output.buffers.pool-ids.values
+12-17 20:43:46.604  6194  6233 D ReflectedParamUpdater: extent() != 1 for single value type: algo.buffers.pool-ids.values
+12-17 20:43:46.604  6194  6233 I CCodecConfig: query failed after returning 7 values (BAD_INDEX)
+12-17 20:43:46.605  6194  6233 D CCodecConfig: c2 config diff is Dict {
+12-17 20:43:46.605  6194  6233 D CCodecConfig:   c2::u32 coded.bitrate.value = 64000
+12-17 20:43:46.605  6194  6233 D CCodecConfig:   c2::u32 input.buffers.max-size.value = 32768
+12-17 20:43:46.605  6194  6233 D CCodecConfig:   c2::u32 input.delay.value = 0
+12-17 20:43:46.605  6194  6233 D CCodecConfig:   string input.media-type.value = "audio/vorbis"
+12-17 20:43:46.605  6194  6233 D CCodecConfig:   string output.media-type.value = "audio/raw"
+12-17 20:43:46.605  6194  6233 D CCodecConfig:   c2::u32 raw.channel-count.value = 1
+12-17 20:43:46.605  6194  6233 D CCodecConfig:   c2::u32 raw.sample-rate.value = 48000
+12-17 20:43:46.605  6194  6233 D CCodecConfig: }
+12-17 20:43:46.605  6194  6233 D CCodec  : [c2.android.vorbis.decoder] buffers are bound to CCodec for this session
+12-17 20:43:46.605  6194  6233 D CCodecConfig: no c2 equivalents for durationUs
+12-17 20:43:46.605  6194  6233 D CCodecConfig: no c2 equivalents for track-id
+12-17 20:43:46.605  6194  6233 D CCodecConfig: no c2 equivalents for csd-1
+12-17 20:43:46.605  6194  6233 D CCodecConfig: no c2 equivalents for channel-mask
+12-17 20:43:46.605  6194  6233 D CCodecConfig: no c2 equivalents for flags
+12-17 20:43:46.605  6194  6233 D CCodecConfig: c2 config diff is   c2::u32 raw.sample-rate.value = 22050
+12-17 20:43:46.606  6194  6233 W Codec2Client: query -- param skipped: index = 1107298332.
+12-17 20:43:46.606  6194  6233 D CCodec  : setup formats input: AMessage(what = 0x00000000) = {
+12-17 20:43:46.606  6194  6233 D CCodec  :   int32_t channel-count = 1
+12-17 20:43:46.606  6194  6233 D CCodec  :   int32_t max-input-size = 32768
+12-17 20:43:46.606  6194  6233 D CCodec  :   string mime = "audio/vorbis"
+12-17 20:43:46.606  6194  6233 D CCodec  :   int32_t sample-rate = 22050
+12-17 20:43:46.606  6194  6233 D CCodec  : } and output: AMessage(what = 0x00000000) = {
+12-17 20:43:46.606  6194  6233 D CCodec  :   int32_t channel-count = 1
+12-17 20:43:46.606  6194  6233 D CCodec  :   string mime = "audio/raw"
+12-17 20:43:46.606  6194  6233 D CCodec  :   int32_t sample-rate = 22050
+12-17 20:43:46.606  6194  6233 D CCodec  :   int32_t channel-mask = 1
+12-17 20:43:46.606  6194  6233 D CCodec  : }
+12-17 20:43:46.606  6194  6233 W Codec2Client: query -- param skipped: index = 1342179345.
+12-17 20:43:46.606  6194  6233 W Codec2Client: query -- param skipped: index = 2415921170.
+12-17 20:43:46.606  6194  6233 E FMQ     : grantorIdx must be less than 3
+12-17 20:43:46.606  6194  6233 E FMQ     : grantorIdx must be less than 3
+12-17 20:43:46.606  6194  6233 D CCodecBufferChannel: [c2.android.vorbis.decoder#647] Created input block pool with allocatorID 16 => poolID 20 - OK (0)
+12-17 20:43:46.606   460  4318 E FMQ     : grantorIdx must be less than 3
+12-17 20:43:46.607   460  4318 E FMQ     : grantorIdx must be less than 3
+12-17 20:43:46.607  6194  6233 I CCodecBufferChannel: [c2.android.vorbis.decoder#647] Created output block pool with allocatorID 16 => poolID 36 - OK
+12-17 20:43:46.607  6194  6233 D CCodecBufferChannel: [c2.android.vorbis.decoder#647] Configured output block pool ids 36 => OK
+12-17 20:43:46.607   460  6234 D SimpleC2Component: Using output block pool with poolID 36 => got 36 - 0
+12-17 20:43:46.608  6194  6233 E FMQ     : grantorIdx must be less than 3
+12-17 20:43:46.608   460  4318 E FMQ     : grantorIdx must be less than 3
+12-17 20:43:46.611   460  6234 E FMQ     : grantorIdx must be less than 3
+12-17 20:43:46.611  6194  6223 E FMQ     : grantorIdx must be less than 3
+12-17 20:43:46.613   166   166 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
+12-17 20:43:46.613  6194  6215 I Gralloc4: mapper 4.x is not supported
+12-17 20:43:46.613  6194  6215 D HostConnection: createUnique: call
+12-17 20:43:46.614  6194  6215 D HostConnection: HostConnection::get() New Host Connection established 0x7f6d4c6f0c90, tid 6215
+12-17 20:43:46.627  6194  6215 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-17 20:43:46.636  6194  6233 D CCodecBufferChannel: [c2.android.vorbis.decoder#647] MediaCodec discarded an unknown buffer
+12-17 20:43:46.636  6194  6233 D CCodecBufferChannel: [c2.android.vorbis.decoder#647] MediaCodec discarded an unknown buffer
+12-17 20:43:46.637  6194  6235 I hw-BpHwBinder: onLastStrongRef automatically unlinking death recipients
+12-17 20:43:46.637   460   951 I hw-BpHwBinder: onLastStrongRef automatically unlinking death recipients
+12-17 20:43:46.662  6194  6238 D CCodec  : allocate(c2.android.vorbis.decoder)
+12-17 20:43:46.663  6194  6238 I CCodec  : Created component [c2.android.vorbis.decoder]
+12-17 20:43:46.663  6194  6238 D CCodecConfig: read media type: audio/vorbis
+12-17 20:43:46.664  6194  6238 D ReflectedParamUpdater: extent() != 1 for single value type: algo.buffers.max-count.values
+12-17 20:43:46.664  6194  6238 D ReflectedParamUpdater: extent() != 1 for single value type: output.subscribed-indices.values
+12-17 20:43:46.664  6194  6238 D ReflectedParamUpdater: extent() != 1 for single value type: input.buffers.allocator-ids.values
+12-17 20:43:46.664  6194  6238 D ReflectedParamUpdater: extent() != 1 for single value type: output.buffers.allocator-ids.values
+12-17 20:43:46.664  6194  6238 D ReflectedParamUpdater: extent() != 1 for single value type: algo.buffers.allocator-ids.values
+12-17 20:43:46.665  6194  6238 D ReflectedParamUpdater: extent() != 1 for single value type: output.buffers.pool-ids.values
+12-17 20:43:46.665  6194  6238 D ReflectedParamUpdater: extent() != 1 for single value type: algo.buffers.pool-ids.values
+12-17 20:43:46.666  6194  6238 I CCodecConfig: query failed after returning 7 values (BAD_INDEX)
+12-17 20:43:46.666  6194  6238 D CCodecConfig: c2 config diff is Dict {
+12-17 20:43:46.666  6194  6238 D CCodecConfig:   c2::u32 coded.bitrate.value = 64000
+12-17 20:43:46.666  6194  6238 D CCodecConfig:   c2::u32 input.buffers.max-size.value = 32768
+12-17 20:43:46.666  6194  6238 D CCodecConfig:   c2::u32 input.delay.value = 0
+12-17 20:43:46.666  6194  6238 D CCodecConfig:   string input.media-type.value = "audio/vorbis"
+12-17 20:43:46.666  6194  6238 D CCodecConfig:   string output.media-type.value = "audio/raw"
+12-17 20:43:46.666  6194  6238 D CCodecConfig:   c2::u32 raw.channel-count.value = 1
+12-17 20:43:46.666  6194  6238 D CCodecConfig:   c2::u32 raw.sample-rate.value = 48000
+12-17 20:43:46.666  6194  6238 D CCodecConfig: }
+12-17 20:43:46.666  6194  6238 D CCodec  : [c2.android.vorbis.decoder] buffers are bound to CCodec for this session
+12-17 20:43:46.666  6194  6238 D CCodecConfig: no c2 equivalents for durationUs
+12-17 20:43:46.666  6194  6238 D CCodecConfig: no c2 equivalents for track-id
+12-17 20:43:46.666  6194  6238 D CCodecConfig: no c2 equivalents for csd-1
+12-17 20:43:46.666  6194  6238 D CCodecConfig: no c2 equivalents for channel-mask
+12-17 20:43:46.666  6194  6238 D CCodecConfig: no c2 equivalents for flags
+12-17 20:43:46.667  6194  6238 D CCodecConfig: c2 config diff is   c2::u32 raw.sample-rate.value = 22050
+12-17 20:43:46.667  6194  6238 W Codec2Client: query -- param skipped: index = 1107298332.
+12-17 20:43:46.667  6194  6238 D CCodec  : setup formats input: AMessage(what = 0x00000000) = {
+12-17 20:43:46.667  6194  6238 D CCodec  :   int32_t channel-count = 1
+12-17 20:43:46.667  6194  6238 D CCodec  :   int32_t max-input-size = 32768
+12-17 20:43:46.667  6194  6238 D CCodec  :   string mime = "audio/vorbis"
+12-17 20:43:46.667  6194  6238 D CCodec  :   int32_t sample-rate = 22050
+12-17 20:43:46.667  6194  6238 D CCodec  : } and output: AMessage(what = 0x00000000) = {
+12-17 20:43:46.667  6194  6238 D CCodec  :   int32_t channel-count = 1
+12-17 20:43:46.667  6194  6238 D CCodec  :   string mime = "audio/raw"
+12-17 20:43:46.667  6194  6238 D CCodec  :   int32_t sample-rate = 22050
+12-17 20:43:46.667  6194  6238 D CCodec  :   int32_t channel-mask = 1
+12-17 20:43:46.667  6194  6238 D CCodec  : }
+12-17 20:43:46.667  6194  6238 W Codec2Client: query -- param skipped: index = 1342179345.
+12-17 20:43:46.667  6194  6238 W Codec2Client: query -- param skipped: index = 2415921170.
+12-17 20:43:46.668  6194  6238 E FMQ     : grantorIdx must be less than 3
+12-17 20:43:46.668  6194  6238 E FMQ     : grantorIdx must be less than 3
+12-17 20:43:46.668  6194  6238 D CCodecBufferChannel: [c2.android.vorbis.decoder#465] Created input block pool with allocatorID 16 => poolID 21 - OK (0)
+12-17 20:43:46.671   460   951 E FMQ     : grantorIdx must be less than 3
+12-17 20:43:46.671   460   951 E FMQ     : grantorIdx must be less than 3
+12-17 20:43:46.672  6194  6238 I CCodecBufferChannel: [c2.android.vorbis.decoder#465] Created output block pool with allocatorID 16 => poolID 37 - OK
+12-17 20:43:46.672  6194  6238 D CCodecBufferChannel: [c2.android.vorbis.decoder#465] Configured output block pool ids 37 => OK
+12-17 20:43:46.672   460  6239 D SimpleC2Component: Using output block pool with poolID 37 => got 37 - 0
+12-17 20:43:46.673  6194  6238 E FMQ     : grantorIdx must be less than 3
+12-17 20:43:46.673   460   951 E FMQ     : grantorIdx must be less than 3
+12-17 20:43:46.678   460  6239 E FMQ     : grantorIdx must be less than 3
+12-17 20:43:46.678  6194  6223 E FMQ     : grantorIdx must be less than 3
+12-17 20:43:46.701  6194  6238 D CCodecBufferChannel: [c2.android.vorbis.decoder#465] MediaCodec discarded an unknown buffer
+12-17 20:43:46.701  6194  6238 I chatty  : uid=10167(com.fady.fitness) identical 1 line
+12-17 20:43:46.701  6194  6238 D CCodecBufferChannel: [c2.android.vorbis.decoder#465] MediaCodec discarded an unknown buffer
+12-17 20:43:46.702  6194  6240 I hw-BpHwBinder: onLastStrongRef automatically unlinking death recipients
+12-17 20:43:46.702   460  4318 I hw-BpHwBinder: onLastStrongRef automatically unlinking death recipients
+12-17 20:43:46.708  6194  6241 D CCodec  : allocate(c2.android.vorbis.decoder)
+12-17 20:43:46.709  6194  6241 I CCodec  : Created component [c2.android.vorbis.decoder]
+12-17 20:43:46.709  6194  6241 D CCodecConfig: read media type: audio/vorbis
+12-17 20:43:46.711  6194  6241 D ReflectedParamUpdater: extent() != 1 for single value type: algo.buffers.max-count.values
+12-17 20:43:46.711  6194  6241 D ReflectedParamUpdater: extent() != 1 for single value type: output.subscribed-indices.values
+12-17 20:43:46.711  6194  6241 D ReflectedParamUpdater: extent() != 1 for single value type: input.buffers.allocator-ids.values
+12-17 20:43:46.711  6194  6241 D ReflectedParamUpdater: extent() != 1 for single value type: output.buffers.allocator-ids.values
+12-17 20:43:46.711  6194  6241 D ReflectedParamUpdater: extent() != 1 for single value type: algo.buffers.allocator-ids.values
+12-17 20:43:46.712  6194  6241 D ReflectedParamUpdater: extent() != 1 for single value type: output.buffers.pool-ids.values
+12-17 20:43:46.712  6194  6241 D ReflectedParamUpdater: extent() != 1 for single value type: algo.buffers.pool-ids.values
+12-17 20:43:46.712  6194  6241 I CCodecConfig: query failed after returning 7 values (BAD_INDEX)
+12-17 20:43:46.712  6194  6241 D CCodecConfig: c2 config diff is Dict {
+12-17 20:43:46.712  6194  6241 D CCodecConfig:   c2::u32 coded.bitrate.value = 64000
+12-17 20:43:46.712  6194  6241 D CCodecConfig:   c2::u32 input.buffers.max-size.value = 32768
+12-17 20:43:46.712  6194  6241 D CCodecConfig:   c2::u32 input.delay.value = 0
+12-17 20:43:46.712  6194  6241 D CCodecConfig:   string input.media-type.value = "audio/vorbis"
+12-17 20:43:46.712  6194  6241 D CCodecConfig:   string output.media-type.value = "audio/raw"
+12-17 20:43:46.712  6194  6241 D CCodecConfig:   c2::u32 raw.channel-count.value = 1
+12-17 20:43:46.712  6194  6241 D CCodecConfig:   c2::u32 raw.sample-rate.value = 48000
+12-17 20:43:46.712  6194  6241 D CCodecConfig: }
+12-17 20:43:46.713  6194  6241 D CCodec  : [c2.android.vorbis.decoder] buffers are bound to CCodec for this session
+12-17 20:43:46.713  6194  6241 D CCodecConfig: no c2 equivalents for durationUs
+12-17 20:43:46.713  6194  6241 D CCodecConfig: no c2 equivalents for track-id
+12-17 20:43:46.713  6194  6241 D CCodecConfig: no c2 equivalents for csd-1
+12-17 20:43:46.713  6194  6241 D CCodecConfig: no c2 equivalents for channel-mask
+12-17 20:43:46.713  6194  6241 D CCodecConfig: no c2 equivalents for flags
+12-17 20:43:46.714  6194  6241 D CCodecConfig: c2 config diff is   c2::u32 raw.sample-rate.value = 22050
+12-17 20:43:46.714  6194  6241 W Codec2Client: query -- param skipped: index = 1107298332.
+12-17 20:43:46.714  6194  6241 D CCodec  : setup formats input: AMessage(what = 0x00000000) = {
+12-17 20:43:46.714  6194  6241 D CCodec  :   int32_t channel-count = 1
+12-17 20:43:46.714  6194  6241 D CCodec  :   int32_t max-input-size = 32768
+12-17 20:43:46.714  6194  6241 D CCodec  :   string mime = "audio/vorbis"
+12-17 20:43:46.714  6194  6241 D CCodec  :   int32_t sample-rate = 22050
+12-17 20:43:46.714  6194  6241 D CCodec  : } and output: AMessage(what = 0x00000000) = {
+12-17 20:43:46.714  6194  6241 D CCodec  :   int32_t channel-count = 1
+12-17 20:43:46.714  6194  6241 D CCodec  :   string mime = "audio/raw"
+12-17 20:43:46.714  6194  6241 D CCodec  :   int32_t sample-rate = 22050
+12-17 20:43:46.714  6194  6241 D CCodec  :   int32_t channel-mask = 1
+12-17 20:43:46.714  6194  6241 D CCodec  : }
+12-17 20:43:46.714  6194  6241 W Codec2Client: query -- param skipped: index = 1342179345.
+12-17 20:43:46.714  6194  6241 W Codec2Client: query -- param skipped: index = 2415921170.
+12-17 20:43:46.715  6194  6241 E FMQ     : grantorIdx must be less than 3
+12-17 20:43:46.715  6194  6241 E FMQ     : grantorIdx must be less than 3
+12-17 20:43:46.715  6194  6241 D CCodecBufferChannel: [c2.android.vorbis.decoder#649] Created input block pool with allocatorID 16 => poolID 22 - OK (0)
+12-17 20:43:46.715   460   951 E FMQ     : grantorIdx must be less than 3
+12-17 20:43:46.715   460   951 E FMQ     : grantorIdx must be less than 3
+12-17 20:43:46.716  6194  6241 I CCodecBufferChannel: [c2.android.vorbis.decoder#649] Created output block pool with allocatorID 16 => poolID 38 - OK
+12-17 20:43:46.716  6194  6241 D CCodecBufferChannel: [c2.android.vorbis.decoder#649] Configured output block pool ids 38 => OK
+12-17 20:43:46.717  6194  6241 E FMQ     : grantorIdx must be less than 3
+12-17 20:43:46.717   460   951 E FMQ     : grantorIdx must be less than 3
+12-17 20:43:46.720   460  6242 D SimpleC2Component: Using output block pool with poolID 38 => got 38 - 0
+12-17 20:43:46.722   460  6242 E FMQ     : grantorIdx must be less than 3
+12-17 20:43:46.722  6194  6223 E FMQ     : grantorIdx must be less than 3
+12-17 20:43:46.813  6194  6241 D CCodecBufferChannel: [c2.android.vorbis.decoder#649] MediaCodec discarded an unknown buffer
+12-17 20:43:46.813  6194  6241 I chatty  : uid=10167(com.fady.fitness) identical 1 line
+12-17 20:43:46.813  6194  6241 D CCodecBufferChannel: [c2.android.vorbis.decoder#649] MediaCodec discarded an unknown buffer
+12-17 20:43:46.815  6194  6243 I hw-BpHwBinder: onLastStrongRef automatically unlinking death recipients
+12-17 20:43:46.815   460  4318 I hw-BpHwBinder: onLastStrongRef automatically unlinking death recipients
+12-17 20:43:46.875   499   541 D EventSequenceValidator: Transition from ACTIVITY_LAUNCHED to ACTIVITY_FINISHED
+12-17 20:43:46.881   499   548 D ArtManagerInternalImpl: /data/misc/iorapd/com.fady.fitness/2/com.fady.fitness.game.JourneyActivity/compiled_traces/compiled_trace.pb doesn't exist
+12-17 20:43:46.909   499   548 I ActivityTaskManager: Displayed com.fady.fitness/.game.JourneyActivity: +927ms
+12-17 20:43:46.921  6194  6194 I Filament: FEngine (64 bits) created at 0x7f6e5c73ee00 (threading is enabled)
+12-17 20:43:46.927  6194  6245 I Filament: FEngine resolved backend: OpenGL
+12-17 20:43:46.931  6194  6245 D HostConnection: HostConnection::get() New Host Connection established 0x7f6d4c6f3690, tid 6245
+12-17 20:43:46.947  6194  6245 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-17 20:43:46.954  6194  6245 D EGL_emulation: eglCreateContext: 0x7f6d3c768b60: maj 3 min 0 rcv 3
+12-17 20:43:46.960  6194  6245 D EGL_emulation: eglMakeCurrent: 0x7f6d3c768b60: ver 3 0 (tinfo 0x7f6cdc74fc90) (first time)
+12-17 20:43:46.979  6194  6245 I Filament: [Google (Google Inc.)], [Android Emulator OpenGL ES Translator (Google SwiftShader)], [OpenGL ES 3.0 (OpenGL ES 3.0 SwiftShader 4.0.0.1)], [OpenGL ES GLSL ES 3.00]
+12-17 20:43:46.986  6194  6245 I Filament: Feature level: 1
+12-17 20:43:46.986  6194  6245 I Filament: Active workarounds: 
+12-17 20:43:46.989  6194  6194 I Filament: Backend feature level: 1
+12-17 20:43:46.989  6194  6194 I Filament: FEngine feature level: 1
+12-17 20:43:47.274   499  2572 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+12-17 20:43:47.275   499  2572 I chatty  : uid=1000(system) Binder:499_21 identical 2 lines
+12-17 20:43:47.275   499  2572 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+12-17 20:43:47.278   446  5852 D NuPlayerDriver: NuPlayerDriver(0xea901450) created, clientPid(6194)
+12-17 20:43:47.284   446  6252 D GenericSource: FileSource remote
+12-17 20:43:47.295   446  6251 I GenericSource: start
+12-17 20:43:47.312   446  6256 D CCodec  : allocate(c2.android.vorbis.decoder)
+12-17 20:43:47.313   446  6256 I CCodec  : Created component [c2.android.vorbis.decoder]
+12-17 20:43:47.313   446  6256 D CCodecConfig: read media type: audio/vorbis
+12-17 20:43:47.314   446  6256 D ReflectedParamUpdater: extent() != 1 for single value type: algo.buffers.max-count.values
+12-17 20:43:47.314   446  6256 D ReflectedParamUpdater: extent() != 1 for single value type: output.subscribed-indices.values
+12-17 20:43:47.314   446  6256 D ReflectedParamUpdater: extent() != 1 for single value type: input.buffers.allocator-ids.values
+12-17 20:43:47.314   446  6256 D ReflectedParamUpdater: extent() != 1 for single value type: output.buffers.allocator-ids.values
+12-17 20:43:47.314   446  6256 D ReflectedParamUpdater: extent() != 1 for single value type: algo.buffers.allocator-ids.values
+12-17 20:43:47.314   446  6256 D ReflectedParamUpdater: extent() != 1 for single value type: output.buffers.pool-ids.values
+12-17 20:43:47.314   446  6256 D ReflectedParamUpdater: extent() != 1 for single value type: algo.buffers.pool-ids.values
+12-17 20:43:47.316   446  6256 I CCodecConfig: query failed after returning 7 values (BAD_INDEX)
+12-17 20:43:47.316   446  6256 D CCodecConfig: c2 config diff is Dict {
+12-17 20:43:47.316   446  6256 D CCodecConfig:   c2::u32 coded.bitrate.value = 64000
+12-17 20:43:47.316   446  6256 D CCodecConfig:   c2::u32 input.buffers.max-size.value = 32768
+12-17 20:43:47.316   446  6256 D CCodecConfig:   c2::u32 input.delay.value = 0
+12-17 20:43:47.316   446  6256 D CCodecConfig:   string input.media-type.value = "audio/vorbis"
+12-17 20:43:47.316   446  6256 D CCodecConfig:   string output.media-type.value = "audio/raw"
+12-17 20:43:47.316   446  6256 D CCodecConfig:   c2::u32 raw.channel-count.value = 1
+12-17 20:43:47.316   446  6256 D CCodecConfig:   c2::u32 raw.sample-rate.value = 48000
+12-17 20:43:47.316   446  6256 D CCodecConfig: }
+12-17 20:43:47.316   446  6256 D CCodec  : [c2.android.vorbis.decoder] buffers are bound to CCodec for this session
+12-17 20:43:47.316   446  6256 D CCodecConfig: no c2 equivalents for durationUs
+12-17 20:43:47.316   446  6256 D CCodecConfig: no c2 equivalents for csd-1
+12-17 20:43:47.316   446  6256 D CCodecConfig: no c2 equivalents for channel-mask
+12-17 20:43:47.316   446  6256 D CCodecConfig: no c2 equivalents for flags
+12-17 20:43:47.317   446  6256 D CCodecConfig: c2 config diff is   c2::u32 raw.sample-rate.value = 22050
+12-17 20:43:47.317   446  6256 W Codec2Client: query -- param skipped: index = 1107298332.
+12-17 20:43:47.317   446  6256 D CCodec  : setup formats input: AMessage(what = 0x00000000) = {
+12-17 20:43:47.317   446  6256 D CCodec  :   int32_t channel-count = 1
+12-17 20:43:47.317   446  6256 D CCodec  :   int32_t max-input-size = 32768
+12-17 20:43:47.317   446  6256 D CCodec  :   string mime = "audio/vorbis"
+12-17 20:43:47.317   446  6256 D CCodec  :   int32_t sample-rate = 22050
+12-17 20:43:47.317   446  6256 D CCodec  : } and output: AMessage(what = 0x00000000) = {
+12-17 20:43:47.317   446  6256 D CCodec  :   int32_t channel-count = 1
+12-17 20:43:47.317   446  6256 D CCodec  :   string mime = "audio/raw"
+12-17 20:43:47.317   446  6256 D CCodec  :   int32_t sample-rate = 22050
+12-17 20:43:47.317   446  6256 D CCodec  :   int32_t channel-mask = 1
+12-17 20:43:47.317   446  6256 D CCodec  : }
+12-17 20:43:47.318   446  6256 I MediaCodec: MediaCodec will operate in async mode
+12-17 20:43:47.318   446  6256 W Codec2Client: query -- param skipped: index = 1342179345.
+12-17 20:43:47.318   446  6256 W Codec2Client: query -- param skipped: index = 2415921170.
+12-17 20:43:47.318   446  6256 E FMQ     : grantorIdx must be less than 3
+12-17 20:43:47.318   446  6256 E FMQ     : grantorIdx must be less than 3
+12-17 20:43:47.318   446  6256 D BufferPoolAccessor2.0: bufferpool2 0xe6fc3878 : 7(229376 size) total buffers - 7(229376 size) used buffers - 1745/1757 (recycle/alloc) - 12/3500 (fetch/transfer)
+12-17 20:43:47.318   446  6256 D CCodecBufferChannel: [c2.android.vorbis.decoder#321] Created input block pool with allocatorID 16 => poolID 18 - OK (0)
+12-17 20:43:47.318   460   951 E FMQ     : grantorIdx must be less than 3
+12-17 20:43:47.318   460   951 E FMQ     : grantorIdx must be less than 3
+12-17 20:43:47.319   446  6256 I CCodecBufferChannel: [c2.android.vorbis.decoder#321] Created output block pool with allocatorID 16 => poolID 39 - OK
+12-17 20:43:47.319   446  6256 D CCodecBufferChannel: [c2.android.vorbis.decoder#321] Configured output block pool ids 39 => OK
+12-17 20:43:47.319   460  6257 D SimpleC2Component: Using output block pool with poolID 39 => got 39 - 0
+12-17 20:43:47.320   446  6256 E FMQ     : grantorIdx must be less than 3
+12-17 20:43:47.320   460   951 E FMQ     : grantorIdx must be less than 3
+12-17 20:43:47.321   460  6257 E FMQ     : grantorIdx must be less than 3
+12-17 20:43:47.321   446   799 E FMQ     : grantorIdx must be less than 3
+12-17 20:43:47.324   373  1942 W AudioFlinger: createTrack_l(): mismatch between requested flags (00000008) and output flags (00000002)
+12-17 20:43:47.324   373  1942 D AudioFlinger: Client defaulted notificationFrames to 5612 for frameCount 11224
+12-17 20:43:47.325   373  1942 D AF::TrackHandle: OpPlayAudio: track:57 usage:1 not muted
+12-17 20:43:47.327   373  1942 W APM::AudioPolicyEngine: getDevicesForStrategy() unknown strategy: -1
+12-17 20:43:47.327   373  1942 W APM::AudioPolicyEngine: getDevicesForStrategy() unknown strategy: -1
+12-17 20:43:47.328   499  2572 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+12-17 20:43:47.329   446  6254 D AudioTrack: getTimestamp_l(17): device stall time corrected using current time 286465589081
+12-17 20:43:47.417   373   463 D AudioFlinger: mixer(0x76b0781f8040) throttle end: throttle time(34)
+12-17 20:43:47.790   499  2572 I ActivityManager: Killing 5398:com.google.android.apps.maps/u0a136 (adj 985): empty #17
+12-17 20:43:47.795   373   463 D AudioFlinger: mixer(0x76b0781f8040) throttle end: throttle time(11)
+12-17 20:43:47.868  2025  2631 I PBSessionCacheImpl: Deleted sessionId[8907841725016290] from persistence.
+12-17 20:43:47.926   373   463 D AudioFlinger: mixer(0x76b0781f8040) throttle end: throttle time(40)
+12-17 20:43:47.932  2025  2510 W SearchServiceCore: Abort, client detached.
+12-17 20:43:47.942   499  1709 W system_server: Long monitor contention with owner android.anim (542) at void com.android.server.wm.WindowAnimator.lambda$new$1$WindowAnimator(long)(WindowAnimator.java:111) waiters=0 in com.android.server.wm.WindowProcessController com.android.server.wm.ActivityTaskManagerService$LocalService.getTopApp() for 105ms
+12-17 20:43:48.147   285   285 I Zygote  : Process 5398 exited due to signal 9 (Killed)
+12-17 20:43:48.187   499   551 I libprocessgroup: Successfully killed process cgroup uid 10136 pid 5398 in 396ms
+12-17 20:43:48.295  6194  6215 I OpenGLRenderer: Davey! duration=1416ms; Flags=0, IntendedVsync=286014646016, Vsync=286431312666, OldestInputEvent=9223372036854775807, NewestInputEvent=0, HandleInputStart=286432658131, AnimationStart=286432661322, PerformTraversalsStart=286694757879, DrawStart=286766968928, SyncQueued=286783702965, SyncStart=286784023560, IssueDrawCommandsStart=286784106510, SwapBuffers=287408216298, FrameCompleted=287431164695, DequeueBufferDuration=10052167, QueueBufferDuration=460327, GpuCompleted=-502761581221019727, 
+12-17 20:43:48.298  6194  6206 I om.fady.fitnes: Background young concurrent copying GC freed 43491(3105KB) AllocSpace objects, 155(26MB) LOS objects, 87% free, 3442KB/27MB, paused 18us total 242.526ms
+12-17 20:43:48.422  1514  6261 I Vision  : Requesting optional module download of ocr.
+12-17 20:43:48.423  1514  6261 I Vision  : Checking for download completion for 297559 -- ocr
+12-17 20:43:48.584  6194  6247 D HostConnection: HostConnection::get() New Host Connection established 0x7f6d4c6ff450, tid 6247
+12-17 20:43:48.593  6194  6247 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-17 20:43:50.055  6194  6245 E Filament: Link error in "base_lit_opaque":
+12-17 20:43:50.055  6194  6245 E Filament:  - glError=0
+12-17 20:43:50.055  6194  6245 E Filament:  - LogInfo="Vertex shader active uniforms exceed GL_MAX_VERTEX_UNIFORM_VECTORS (256)
+12-17 20:43:50.055  6194  6245 E Filament: "
+12-17 20:43:50.059  6194  6245 E libc++abi: terminating due to uncaught exception of type utils::PostconditionPanic: Postcondition
+12-17 20:43:50.059  6194  6245 E libc++abi: in initialize:561
+12-17 20:43:50.059  6194  6245 E libc++abi: reason: OpenGL program base_lit_opaque failed to link or compile
+--------- beginning of crash
+12-17 20:43:50.059  6194  6245 F libc    : Fatal signal 6 (SIGABRT), code -1 (SI_QUEUE) in tid 6245 (FEngine::loop), pid 6194 (om.fady.fitness)
+12-17 20:43:50.096  6264  6264 I crash_dump64: obtaining output fd from tombstoned, type: kDebuggerdTombstone
+12-17 20:43:50.097   278   278 I tombstoned: received crash request for pid 6245
+12-17 20:43:50.097  6264  6264 I crash_dump64: performing dump of process 6194 (target tid = 6245)
+12-17 20:43:50.101  6264  6264 F DEBUG   : *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** ***
+12-17 20:43:50.101  6264  6264 F DEBUG   : Build fingerprint: 'google/sdk_gphone_x86_64/generic_x86_64_arm64:11/RSR1.240422.006/12134477:userdebug/dev-keys'
+12-17 20:43:50.101  6264  6264 F DEBUG   : Revision: '0'
+12-17 20:43:50.101  6264  6264 F DEBUG   : ABI: 'x86_64'
+12-17 20:43:50.101  6264  6264 F DEBUG   : Timestamp: 2026-12-17 20:43:50+0000
+12-17 20:43:50.101  6264  6264 F DEBUG   : pid: 6194, tid: 6245, name: FEngine::loop  >>> com.fady.fitness <<<
+12-17 20:43:50.101  6264  6264 F DEBUG   : uid: 10167
+12-17 20:43:50.101  6264  6264 F DEBUG   : signal 6 (SIGABRT), code -1 (SI_QUEUE), fault addr --------
+12-17 20:43:50.101  6264  6264 F DEBUG   : Abort message: 'terminating due to uncaught exception of type utils::PostconditionPanic: Postcondition
+12-17 20:43:50.101  6264  6264 F DEBUG   : in initialize:561
+12-17 20:43:50.101  6264  6264 F DEBUG   : reason: OpenGL program base_lit_opaque failed to link or compile'
+12-17 20:43:50.101  6264  6264 F DEBUG   :     rax 0000000000000000  rbx 0000000000001832  rcx 00007f6f515a1298  rdx 0000000000000006
+12-17 20:43:50.101  6264  6264 F DEBUG   :     r8  0000000000000000  r9  0000000000000000  r10 00007f6c5e14c840  r11 0000000000000246
+12-17 20:43:50.101  6264  6264 F DEBUG   :     r12 00007f6c5e14ca10  r13 0000003000000008  r14 00007f6c5e14c838  r15 0000000000001865
+12-17 20:43:50.102  6264  6264 F DEBUG   :     rdi 0000000000001832  rsi 0000000000001865
+12-17 20:43:50.102  6264  6264 F DEBUG   :     rbp 00007f6c5e14ca00  rsp 00007f6c5e14c828  rip 00007f6f515a1298
+12-17 20:43:50.104  6264  6264 F DEBUG   : backtrace:
+12-17 20:43:50.104  6264  6264 F DEBUG   :       #00 pc 000000000005a298  /apex/com.android.runtime/lib64/bionic/libc.so (syscall+24) (BuildId: edf0af8d613e7bdf6a416ec8f4edeb0d)
+12-17 20:43:50.104  6264  6264 F DEBUG   :       #01 pc 000000000005d202  /apex/com.android.runtime/lib64/bionic/libc.so (abort+194) (BuildId: edf0af8d613e7bdf6a416ec8f4edeb0d)
+12-17 20:43:50.104  6264  6264 F DEBUG   :       #02 pc 000000000031aa15  /data/app/~~Ip7nN3mPVQmRt612ptIucw==/com.fady.fitness-29vMFuv-2eMGHwDDTnlHog==/base.apk!libfilament-jni.so (offset 0x2084000) (BuildId: 8985075de8381e6dcfccd970c4013c156d4f5c46)
+12-17 20:43:50.104  6264  6264 F DEBUG   :       #03 pc 000000000031a466  /data/app/~~Ip7nN3mPVQmRt612ptIucw==/com.fady.fitness-29vMFuv-2eMGHwDDTnlHog==/base.apk!libfilament-jni.so (offset 0x2084000) (BuildId: 8985075de8381e6dcfccd970c4013c156d4f5c46)
+12-17 20:43:50.104  6264  6264 F DEBUG   :       #04 pc 000000000031a345  /data/app/~~Ip7nN3mPVQmRt612ptIucw==/com.fady.fitness-29vMFuv-2eMGHwDDTnlHog==/base.apk!libfilament-jni.so (offset 0x2084000) (BuildId: 8985075de8381e6dcfccd970c4013c156d4f5c46)
+12-17 20:43:50.104  6264  6264 F DEBUG   :       #05 pc 000000000031a2e7  /data/app/~~Ip7nN3mPVQmRt612ptIucw==/com.fady.fitness-29vMFuv-2eMGHwDDTnlHog==/base.apk!libfilament-jni.so (offset 0x2084000) (std::terminate()+55) (BuildId: 8985075de8381e6dcfccd970c4013c156d4f5c46)
+12-17 20:43:50.104  6264  6264 F DEBUG   :       #06 pc 000000000016674a  /data/app/~~Ip7nN3mPVQmRt612ptIucw==/com.fady.fitness-29vMFuv-2eMGHwDDTnlHog==/base.apk!libfilament-jni.so (offset 0x2084000) (BuildId: 8985075de8381e6dcfccd970c4013c156d4f5c46)
+12-17 20:43:50.104  6264  6264 F DEBUG   :       #07 pc 0000000000239d87  /data/app/~~Ip7nN3mPVQmRt612ptIucw==/com.fady.fitness-29vMFuv-2eMGHwDDTnlHog==/base.apk!libfilament-jni.so (offset 0x2084000) (BuildId: 8985075de8381e6dcfccd970c4013c156d4f5c46)
+12-17 20:43:50.104  6264  6264 F DEBUG   :       #08 pc 000000000022b07a  /data/app/~~Ip7nN3mPVQmRt612ptIucw==/com.fady.fitness-29vMFuv-2eMGHwDDTnlHog==/base.apk!libfilament-jni.so (offset 0x2084000) (BuildId: 8985075de8381e6dcfccd970c4013c156d4f5c46)
+12-17 20:43:50.104  6264  6264 F DEBUG   :       #09 pc 000000000022ad80  /data/app/~~Ip7nN3mPVQmRt612ptIucw==/com.fady.fitness-29vMFuv-2eMGHwDDTnlHog==/base.apk!libfilament-jni.so (offset 0x2084000) (BuildId: 8985075de8381e6dcfccd970c4013c156d4f5c46)
+12-17 20:43:50.104  6264  6264 F DEBUG   :       #10 pc 00000000001dcf00  /data/app/~~Ip7nN3mPVQmRt612ptIucw==/com.fady.fitness-29vMFuv-2eMGHwDDTnlHog==/base.apk!libfilament-jni.so (offset 0x2084000) (BuildId: 8985075de8381e6dcfccd970c4013c156d4f5c46)
+12-17 20:43:50.104  6264  6264 F DEBUG   :       #11 pc 00000000001d8c37  /data/app/~~Ip7nN3mPVQmRt612ptIucw==/com.fady.fitness-29vMFuv-2eMGHwDDTnlHog==/base.apk!libfilament-jni.so (offset 0x2084000) (BuildId: 8985075de8381e6dcfccd970c4013c156d4f5c46)
+12-17 20:43:50.104  6264  6264 F DEBUG   :       #12 pc 00000000001e010a  /data/app/~~Ip7nN3mPVQmRt612ptIucw==/com.fady.fitness-29vMFuv-2eMGHwDDTnlHog==/base.apk!libfilament-jni.so (offset 0x2084000) (BuildId: 8985075de8381e6dcfccd970c4013c156d4f5c46)
+12-17 20:43:50.104  6264  6264 F DEBUG   :       #13 pc 00000000000c7d1a  /apex/com.android.runtime/lib64/bionic/libc.so (__pthread_start(void*)+58) (BuildId: edf0af8d613e7bdf6a416ec8f4edeb0d)
+12-17 20:43:50.104  6264  6264 F DEBUG   :       #14 pc 000000000005f0b7  /apex/com.android.runtime/lib64/bionic/libc.so (__start_thread+55) (BuildId: edf0af8d613e7bdf6a416ec8f4edeb0d)
+12-17 20:43:50.829     0     0 D logd    : logdr: UID=10167 GID=10167 PID=6264 n tail=50 logMask=8 pid=6194 start=0ns timeout=0ns
+12-17 20:43:50.831     0     0 D logd    : logdr: UID=10167 GID=10167 PID=6264 n tail=50 logMask=1 pid=6194 start=0ns timeout=0ns
+12-17 20:43:50.274   499  1300 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+12-17 20:43:51.035     0     0 D logd    : logdr: UID=10167 GID=10167 PID=6264 n tail=0 logMask=8 pid=6194 start=0ns timeout=0ns
+12-17 20:43:51.036     0     0 D logd    : logdr: UID=10167 GID=10167 PID=6264 n tail=0 logMask=1 pid=6194 start=0ns timeout=0ns
+12-17 20:43:50.460   278   278 E tombstoned: Tombstone written to: /data/tombstones/tombstone_01
+12-17 20:43:50.462   499   557 I BootReceiver: Copying /data/tombstones/tombstone_01 to DropBox (SYSTEM_TOMBSTONE)
+12-17 20:43:50.463   499   557 I DropBoxManagerService: add tag=SYSTEM_TOMBSTONE isTagEnabled=true flags=0x2
+12-17 20:43:50.468   499   549 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.DROPBOX_ENTRY_ADDED flg=0x10 (has extras) } to com.google.android.gms/.stats.service.DropBoxEntryAddedReceiver
+12-17 20:43:50.468   499   549 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.DROPBOX_ENTRY_ADDED flg=0x10 (has extras) } to com.google.android.gms/.chimera.GmsIntentOperationService$PersistentTrustedReceiver
+12-17 20:43:50.492   499  6271 W ActivityTaskManager:   Force finishing activity com.fady.fitness/.game.JourneyActivity
+12-17 20:43:50.504   499   629 W InputDispatcher: channel '93441c8 com.fady.fitness/com.fady.fitness.game.JourneyActivity (server)' ~ Consumer closed input channel or an error occurred.  events=0x9
+12-17 20:43:50.505   499   629 E InputDispatcher: channel '93441c8 com.fady.fitness/com.fady.fitness.game.JourneyActivity (server)' ~ Channel is unrecoverably broken and will be disposed!
+12-17 20:43:50.506   460   460 D BufferPoolAccessor2.0: Destruction - bufferpool2 0x71dd73ae3f08 cached: 0/0M, 0/0% in use; allocs: 27, 89% recycled; transfers: 26, 88% unfetched
+12-17 20:43:50.506   460   460 D BufferPoolAccessor2.0: Destruction - bufferpool2 0x71dd73ae1568 cached: 0/0M, 0/0% in use; allocs: 26, 77% recycled; transfers: 25, 76% unfetched
+12-17 20:43:50.506   460   460 D BufferPoolAccessor2.0: Destruction - bufferpool2 0x71dd73adf068 cached: 0/0M, 0/0% in use; allocs: 10, 90% recycled; transfers: 9, 89% unfetched
+12-17 20:43:50.506   460   460 D BufferPoolAccessor2.0: Destruction - bufferpool2 0x71dd73ae2c88 cached: 0/0M, 0/0% in use; allocs: 12, 92% recycled; transfers: 11, 91% unfetched
+12-17 20:43:50.506   460   460 D BufferPoolAccessor2.0: Destruction - bufferpool2 0x71dd73ae4158 cached: 0/0M, 0/0% in use; allocs: 27, 93% recycled; transfers: 26, 92% unfetched
+12-17 20:43:50.506   460   460 D BufferPoolAccessor2.0: Destruction - bufferpool2 0x71dd73ae43a8 cached: 0/0M, 0/0% in use; allocs: 101, 97% recycled; transfers: 100, 97% unfetched
+12-17 20:43:51.085     0     0 I binder  : undelivered transaction 475363, process died.
+12-17 20:43:50.510   446  5438 D NuPlayerDriver: reset(0xea901450) at state 5
+12-17 20:43:50.511   285   285 I Zygote  : Process 6194 exited due to signal 6 (Aborted)
+12-17 20:43:50.513   499  6271 W ActivityTaskManager: Exception thrown during pause
+12-17 20:43:50.513   499  6271 W ActivityTaskManager: android.os.DeadObjectException
+12-17 20:43:50.513   499  6271 W ActivityTaskManager: 	at android.os.BinderProxy.transactNative(Native Method)
+12-17 20:43:50.513   499  6271 W ActivityTaskManager: 	at android.os.BinderProxy.transact(BinderProxy.java:540)
+12-17 20:43:50.513   499  6271 W ActivityTaskManager: 	at android.app.IApplicationThread$Stub$Proxy.scheduleTransaction(IApplicationThread.java:2504)
+12-17 20:43:50.513   499  6271 W ActivityTaskManager: 	at android.app.servertransaction.ClientTransaction.schedule(ClientTransaction.java:136)
+12-17 20:43:50.513   499  6271 W ActivityTaskManager: 	at com.android.server.wm.ClientLifecycleManager.scheduleTransaction(ClientLifecycleManager.java:47)
+12-17 20:43:50.513   499  6271 W ActivityTaskManager: 	at com.android.server.wm.ClientLifecycleManager.scheduleTransaction(ClientLifecycleManager.java:69)
+12-17 20:43:50.513   499  6271 W ActivityTaskManager: 	at com.android.server.wm.ActivityStack.startPausingLocked(ActivityStack.java:1109)
+12-17 20:43:50.513   499  6271 W ActivityTaskManager: 	at com.android.server.wm.ActivityRecord.finishIfPossible(ActivityRecord.java:2630)
+12-17 20:43:50.513   499  6271 W ActivityTaskManager: 	at com.android.server.wm.ActivityRecord.finishIfPossible(ActivityRecord.java:2526)
+12-17 20:43:50.513   499  6271 W ActivityTaskManager: 	at com.android.server.wm.ActivityStack.finishTopCrashedActivityLocked(ActivityStack.java:2217)
+12-17 20:43:50.513   499  6271 W ActivityTaskManager: 	at com.android.server.wm.RootWindowContainer.finishTopCrashedActivities(RootWindowContainer.java:2275)
+12-17 20:43:50.513   499  6271 W ActivityTaskManager: 	at com.android.server.wm.ActivityTaskManagerService$LocalService.finishTopCrashedActivities(ActivityTaskManagerService.java:7271)
+12-17 20:43:50.513   499  6271 W ActivityTaskManager: 	at com.android.server.am.AppErrors.handleAppCrashLocked(AppErrors.java:759)
+12-17 20:43:50.513   499  6271 W ActivityTaskManager: 	at com.android.server.am.AppErrors.makeAppCrashingLocked(AppErrors.java:606)
+12-17 20:43:50.513   499  6271 W ActivityTaskManager: 	at com.android.server.am.AppErrors.crashApplicationInner(AppErrors.java:489)
+12-17 20:43:50.513   499  6271 W ActivityTaskManager: 	at com.android.server.am.AppErrors.crashApplication(AppErrors.java:419)
+12-17 20:43:50.513   499  6271 W ActivityTaskManager: 	at com.android.server.am.ActivityManagerService.handleApplicationCrashInner(ActivityManagerService.java:9894)
+12-17 20:43:50.513   499  6271 W ActivityTaskManager: 	at com.android.server.am.NativeCrashListener$NativeCrashReporter.run(NativeCrashListener.java:84)
+12-17 20:43:50.516   499  1912 I WindowManager: WIN DEATH: Window{93441c8 u0 com.fady.fitness/com.fady.fitness.game.JourneyActivity}
+12-17 20:43:50.516   499  1912 W InputDispatcher: Attempted to unregister already unregistered input channel '93441c8 com.fady.fitness/com.fady.fitness.game.JourneyActivity (server)'
+12-17 20:43:50.517   499  6272 I DropBoxManagerService: add tag=data_app_native_crash isTagEnabled=true flags=0x2
+12-17 20:43:50.526   446  6256 D CCodecBuffers: [c2.android.vorbis.decoder#321:1D-Output.Impl[N]] Client returned a buffer it does not own according to our record: 0
+12-17 20:43:50.526   446  6256 D CCodecBuffers: [c2.android.vorbis.decoder#321:1D-Output.Impl[N]] Client returned a buffer it does not own according to our record: 1
+12-17 20:43:50.526   446  6256 D CCodecBuffers: [c2.android.vorbis.decoder#321:1D-Output.Impl[N]] Client returned a buffer it does not own according to our record: 2
+12-17 20:43:50.526   446  6256 D CCodecBuffers: [c2.android.vorbis.decoder#321:1D-Output.Impl[N]] Client returned a buffer it does not own according to our record: 3
+12-17 20:43:50.542   499  1052 I ActivityManager: Process com.fady.fitness (pid 6194) has died: fg  TOP 
+12-17 20:43:50.565   499  4319 D HostConnection: HostConnection::get() New Host Connection established 0x7f6d4c6f5490, tid 4319
+12-17 20:43:50.572   446  6256 I hw-BpHwBinder: onLastStrongRef automatically unlinking death recipients
+12-17 20:43:50.574   446  6251 D NuPlayerDriver: notifyResetComplete(0xea901450)
+12-17 20:43:50.575   446  5438 D AudioTrack: stop(17): called with 0 frames delivered
+12-17 20:43:50.575   373   930 W AudioFlinger: session id 25 not found for pid 6194
+12-17 20:43:50.576   499  4319 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-17 20:43:50.578   499  4319 D EGL_emulation: eglCreateContext: 0x7f6d3c73b980: maj 3 min 0 rcv 3
+12-17 20:43:50.583   373   458 W APM::AudioPolicyEngine: getDevicesForStrategy() unknown strategy: -1
+12-17 20:43:50.583   373   458 W APM::AudioPolicyEngine: getDevicesForStrategy() unknown strategy: -1
+12-17 20:43:50.584   499  1706 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+12-17 20:43:50.586   499  4319 D EGL_emulation: eglMakeCurrent: 0x7f6d3c73b980: ver 3 0 (tinfo 0x7f6cdc77c030) (first time)
+12-17 20:43:51.137     0     0 I init    : Untracked pid 6264 exited with status 0
+12-17 20:43:50.614  5063  5063 W Glide   : Failed to find GeneratedAppGlideModule. You should include an annotationProcessor compile dependency on com.github.bumptech.glide:compiler in your application and a @GlideModule annotated AppGlideModule implementation or LibraryGlideModules will be silently ignored
+12-17 20:43:50.623   499   549 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.DROPBOX_ENTRY_ADDED flg=0x10 (has extras) } to com.google.android.gms/.stats.service.DropBoxEntryAddedReceiver
+12-17 20:43:50.624   499   549 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.DROPBOX_ENTRY_ADDED flg=0x10 (has extras) } to com.google.android.gms/.chimera.GmsIntentOperationService$PersistentTrustedReceiver
+12-17 20:43:50.625   499   541 W ActivityManager: setHasOverlayUi called on unknown pid: 6194
+12-17 20:43:50.629  1429  1429 I AppBase : AppBase.onTrimMemory():615 onTrimMemory(): 5
+12-17 20:43:50.630  1429  1429 I GoogleInputMethodService: GoogleInputMethodService.onTrimMemory():4225 onTrimMemory(): 5
+12-17 20:43:51.257     0     0 I init    : Untracked pid 6266 exited with status 0
+12-17 20:43:50.750   499   551 I libprocessgroup: Successfully killed process cgroup uid 10167 pid 6194 in 167ms
+12-17 20:43:50.812  2025  2025 I MemoryTrimmer: Trimming objects from memory, since app is in the background.
+12-17 20:43:50.909  2025  2510 W ThreadPoolDumper: Queue length for executor EventBus is now 11. Perhaps some tasks are too long, or the pool is too small.
+12-17 20:43:50.949   756   769 I ndroid.systemu: NativeAlloc concurrent copying GC freed 51129(2039KB) AllocSpace objects, 14(280KB) LOS objects, 49% free, 7742KB/15MB, paused 22us total 349.074ms
+12-17 20:43:51.536     0     0 W perfetto: disabled ftrace
+12-17 20:43:50.957   431   431 I perfetto: probes_producer.cc:329  Producer stop (id=7)
+12-17 20:43:50.959   431   431 I perfetto: ftrace_procfs.cc:183    disabled ftrace
+12-17 20:43:50.959   432   432 E libc    : The property "ro.build.fingerprint" has a value with length 92 that is too large for __system_property_get()/__system_property_read(); use __system_property_read_callback() instead.
+12-17 20:43:51.003   432   432 I perfetto: ng_service_impl.cc:1948 Tracing session 7 ended, total sessions:0
+12-17 20:43:51.004   499   541 W ActivityTaskManager: Activity top resumed state loss timeout for ActivityRecord{fe3d9df u0 com.fady.fitness/.game.JourneyActivity t-1 f}}
+12-17 20:43:51.021  2025  2025 I BgTaskExecutorImpl: Starting EXCLUSIVE background task TNG_MINUS_ONE_SYNC.
+12-17 20:43:51.066  2025  2711 D HostConnection: HostConnection::get() New Host Connection established 0xf00e3a90, tid 2711
+12-17 20:43:51.073  2025  2518 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.googlequicksearchbox/files/sharedminusonemodule/shared/SharedMinusOneData.pb.tmp
+12-17 20:43:51.078  2025  2510 I TngMinusOneSync: Syncing TNG:-1
+12-17 20:43:51.082  2025  2711 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-17 20:43:51.098   439  6190 I iorapd  : Perfetto TraceBuffer saved to file: /data/misc/iorapd/com.fady.fitness/2/com.fady.fitness.game.JourneyActivity/raw_traces/1797540231086773071.perfetto_trace.pb
+12-17 20:43:51.112  2025  2711 D EGL_emulation: eglCreateContext: 0xf00e4660: maj 3 min 0 rcv 3
+12-17 20:43:51.115  2025  2711 D EGL_emulation: eglMakeCurrent: 0xf00e4660: ver 3 0 (tinfo 0xf05390b0) (first time)
+12-17 20:43:51.257   166   166 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
+12-17 20:43:51.258  6284  6284 I Gralloc4: mapper 4.x is not supported
+12-17 20:43:51.275  6284  6284 D HostConnection: createUnique: call
+12-17 20:43:51.279  6284  6284 D HostConnection: HostConnection::get() New Host Connection established 0x7af46914ad50, tid 6284
+12-17 20:43:51.316  6284  6284 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-17 20:43:52.697  1429  1489 I PeriodicStatsRunner: PeriodicStatsRunner.call():180 call()
+12-17 20:43:52.698  1429  1489 I PeriodicStatsRunner: PeriodicStatsRunner.call():184 No submit PeriodicStats since input started.
+12-17 20:43:53.525   499  1052 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+12-17 20:43:55.947  1429  1489 I PeriodicStatsRunner: PeriodicStatsRunner.call():180 call()
+12-17 20:43:55.947  1429  1489 I PeriodicStatsRunner: PeriodicStatsRunner.call():184 No submit PeriodicStats since input started.
+12-17 20:43:56.320   446  4085 D BufferPoolAccessor2.0: bufferpool2 0xe6fc4648 : 0(0 size) total buffers - 0(0 size) used buffers - 198/209 (recycle/alloc) - 11/416 (fetch/transfer)
+12-17 20:43:56.320   446  4085 D BufferPoolAccessor2.0: evictor expired: 1, evicted: 1
+12-17 20:43:56.384  1854  3467 I Dialer  : OmtpVvmCarrierCfgHlpr - OmtpEvent:CONFIG_STATUS_SMS_TIME_OUT
+12-17 20:43:56.385  1854  1854 I Dialer  : RetryPolicy - discarding deferred status: configuration_state=4
+12-17 20:43:56.385  1854  1854 I Dialer  : VvmTaskExecutor - no more tasks, stopping service if no task are added in 5000 millis
+12-17 20:43:56.386  1854  1854 I Dialer  : VvmTaskReceiver - task received
+12-17 20:43:56.386  1854  1854 I Dialer  : VvmTaskReceiver - TaskExecutor already running
+12-17 20:43:56.386  1854  1854 I Dialer  : Task.createTask - create task:com.android.voicemail.impl.ActivationTask
+12-17 20:43:56.386  1854  1854 I Dialer  : RetryPolicy - retry #3 for com.android.voicemail.impl.ActivationTask@a6cfed8 queued, executing in 5000
+12-17 20:43:56.386  1854  1854 I Dialer  : VvmTaskExecutor - com.android.voicemail.impl.ActivationTask@a6cfed8 added
+12-17 20:43:56.386  1854  1854 I Dialer  : VvmTaskExecutor - minimal wait time:5000
+12-17 20:43:56.386  1854  1854 I Dialer  : VvmTaskExecutor - sleep for 5000 millis
+12-17 20:43:56.394   460   881 D BufferPoolAccessor2.0: bufferpool2 0x71dd73ade288 : 0(0 size) total buffers - 0(0 size) used buffers - 199/206 (recycle/alloc) - 7/205 (fetch/transfer)
+12-17 20:43:56.394   460   881 D BufferPoolAccessor2.0: evictor expired: 7, evicted: 1
+12-17 20:43:56.757   166   166 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
+12-17 20:43:56.758  6289  6289 I Gralloc4: mapper 4.x is not supported
+12-17 20:43:56.767  6289  6289 D HostConnection: createUnique: call
+12-17 20:43:56.768  6289  6289 D HostConnection: HostConnection::get() New Host Connection established 0x7178af114d50, tid 6289
+12-17 20:43:56.787  6289  6289 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-17 20:43:58.431  1514  6292 I Vision  : Requesting optional module download of ocr.
+12-17 20:43:58.431  1514  6292 I Vision  : Checking for download completion for 307567 -- ocr
+12-17 20:44:00.003   756   756 D KeyguardClockSwitch: Updating clock: 844
+12-17 20:44:01.417  1854  3467 I Dialer  : VvmTaskExecutor - executing task com.android.voicemail.impl.ActivationTask@a6cfed8
+12-17 20:44:01.417  1854  3467 I Dialer  : PreOMigrationHandler - ComponentInfo{com.android.phone/com.android.services.telephony.TelephonyConnectionService}, ***, UserHandle{0} already migrated
+12-17 20:44:01.432  5889  6023 I VoicemailNotifier: receivers for android.intent.action.PROVIDER_CHANGED :[]
+12-17 20:44:01.434  1854  3467 I Dialer  : VvmActivationTask - VVM content provider configured - vvm_type_cvvm
+12-17 20:44:01.434  1854  3467 I Dialer  : OmtpVvmCarrierCfgHlpr - OmtpEvent:CONFIG_ACTIVATING
+12-17 20:44:01.436  5889  6023 I VoicemailNotifier: receivers for android.intent.action.PROVIDER_CHANGED :[]
+12-17 20:44:01.444  1100  4656 D SmsNumberUtils: enter filterDestAddr. destAddr="[BajqU4K5_YhSYbs-7QUn0dOwcmI]"
+12-17 20:44:01.445  1100  4656 D SmsNumberUtils: destAddr is not formatted.
+12-17 20:44:01.445  1100  4656 D SmsNumberUtils: leave filterDestAddr, new destAddr="[BajqU4K5_YhSYbs-7QUn0dOwcmI]"
+12-17 20:44:02.226   166   166 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
+12-17 20:44:02.227  6295  6295 I Gralloc4: mapper 4.x is not supported
+12-17 20:44:02.235  6295  6295 D HostConnection: createUnique: call
+12-17 20:44:02.238  6295  6295 D HostConnection: HostConnection::get() New Host Connection established 0x7cd525d10310, tid 6295
+12-17 20:44:02.264  6295  6295 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-17 20:44:07.689   166   166 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
+12-17 20:44:07.692  6299  6299 I Gralloc4: mapper 4.x is not supported
+12-17 20:44:07.704  6299  6299 D HostConnection: createUnique: call
+12-17 20:44:07.705  6299  6299 D HostConnection: HostConnection::get() New Host Connection established 0x7d4acb177250, tid 6299
+12-17 20:44:07.726  6299  6299 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-17 20:44:08.440  1514  6302 I Vision  : Requesting optional module download of ocr.
+12-17 20:44:08.441  1514  6302 I Vision  : Checking for download completion for 317577 -- ocr
+12-17 20:44:13.156   166   166 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
+12-17 20:44:13.156  6305  6305 I Gralloc4: mapper 4.x is not supported
+12-17 20:44:13.167  6305  6305 D HostConnection: createUnique: call
+12-17 20:44:13.169  6305  6305 D HostConnection: HostConnection::get() New Host Connection established 0x7e734f59cf90, tid 6305
+12-17 20:44:13.200  6305  6305 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-17 20:44:18.906     0     0 W healthd : battery l=100 v=5000 t=25.0 h=2 st=2 c=900000 fc=300000 cc=10 chg=a
+12-17 20:44:18.449  1514  6308 I Vision  : Requesting optional module download of ocr.
+12-17 20:44:18.449  1514  6308 I Vision  : Checking for download completion for 327585 -- ocr
+12-17 20:44:18.653   166   166 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
+12-17 20:44:18.654  6311  6311 I Gralloc4: mapper 4.x is not supported
+12-17 20:44:18.662  6311  6311 D HostConnection: createUnique: call
+12-17 20:44:18.664  6311  6311 D HostConnection: HostConnection::get() New Host Connection established 0x7d3051dc7b50, tid 6311
+12-17 20:44:18.688  6311  6311 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-17 20:44:24.145   166   166 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
+12-17 20:44:24.146  6315  6315 I Gralloc4: mapper 4.x is not supported
+12-17 20:44:24.156  6315  6315 D HostConnection: createUnique: call
+12-17 20:44:24.160  6315  6315 D HostConnection: HostConnection::get() New Host Connection established 0x7d1bfbf53990, tid 6315
+12-17 20:44:24.185  6315  6315 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-17 20:44:28.457  1514  6318 I Vision  : Requesting optional module download of ocr.
+12-17 20:44:28.457  1514  6318 I Vision  : Checking for download completion for 337593 -- ocr
+12-17 20:44:29.629   166   166 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
+12-17 20:44:29.630  6321  6321 I Gralloc4: mapper 4.x is not supported
+12-17 20:44:29.639  6321  6321 D HostConnection: createUnique: call
+12-17 20:44:29.640  6321  6321 D HostConnection: HostConnection::get() New Host Connection established 0x70b57cb3e690, tid 6321
+12-17 20:44:29.662  6321  6321 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-17 20:44:34.536  1201  1201 I NearbyDiscovery: DiscoveryService destroyed [CONTEXT service_id=49 ]
+12-17 20:44:34.537  1201  2856 I NearbyDiscovery: Show notifications: 0 total, no changes since last shown, no-op. [CONTEXT service_id=49 ]
+12-17 20:44:34.538  1201  2856 I NearbyDiscovery: EventStreamLoggingManager: destroy, unbind service [CONTEXT service_id=49 ]
+12-17 20:44:34.539  1201  1219 D BluetoothHeadset: Proxy object disconnected
+12-17 20:44:34.539  1201  2856 D BluetoothA2dp: Unbinding service...
+12-17 20:44:34.543  1201  2856 I NearbyDiscovery: DiscoveryService destroy EventLoop [CONTEXT service_id=49 ]
+12-17 20:44:35.086   166   166 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
+12-17 20:44:35.086  6325  6325 I Gralloc4: mapper 4.x is not supported
+12-17 20:44:35.096  6325  6325 D HostConnection: createUnique: call
+12-17 20:44:35.098  6325  6325 D HostConnection: HostConnection::get() New Host Connection established 0x71d082e0a790, tid 6325
+12-17 20:44:35.116  6325  6325 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-17 20:44:38.465  1514  6328 I Vision  : Requesting optional module download of ocr.
+12-17 20:44:38.465  1514  6328 I Vision  : Checking for download completion for 347601 -- ocr
+12-17 20:44:40.541   166   166 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
+12-17 20:44:40.541  6331  6331 I Gralloc4: mapper 4.x is not supported
+12-17 20:44:40.549  6331  6331 D HostConnection: createUnique: call
+12-17 20:44:40.551  6331  6331 D HostConnection: HostConnection::get() New Host Connection established 0x7b897aaee510, tid 6331
+12-17 20:44:40.572  6331  6331 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-17 20:44:45.998   166   166 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
+12-17 20:44:45.999  6335  6335 I Gralloc4: mapper 4.x is not supported
+12-17 20:44:46.006  6335  6335 D HostConnection: createUnique: call
+12-17 20:44:46.010  6335  6335 D HostConnection: HostConnection::get() New Host Connection established 0x7086aed078d0, tid 6335
+12-17 20:44:46.031  6335  6335 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-17 20:44:48.473  1514  6338 I Vision  : Requesting optional module download of ocr.
+12-17 20:44:48.473  1514  6338 I Vision  : Checking for download completion for 357609 -- ocr
+12-17 20:44:51.444   166   166 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
+12-17 20:44:51.445  6344  6344 I Gralloc4: mapper 4.x is not supported
+12-17 20:44:51.451  6344  6344 D HostConnection: createUnique: call
+12-17 20:44:51.452  6344  6344 D HostConnection: HostConnection::get() New Host Connection established 0x7b3b4edc2210, tid 6344
+12-17 20:44:51.479  6344  6344 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-17 20:44:56.932   166   166 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
+12-17 20:44:56.932  6348  6348 I Gralloc4: mapper 4.x is not supported
+12-17 20:44:56.941  6348  6348 D HostConnection: createUnique: call
+12-17 20:44:56.944  6348  6348 D HostConnection: HostConnection::get() New Host Connection established 0x7032fdf26750, tid 6348
+12-17 20:44:56.968  6348  6348 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-17 20:44:58.481  1514  6351 I Vision  : Requesting optional module download of ocr.
+12-17 20:44:58.481  1514  6351 I Vision  : Checking for download completion for 367617 -- ocr
+12-17 20:45:00.002   756   756 D KeyguardClockSwitch: Updating clock: 845
+12-17 20:45:01.493  1854  3467 I Dialer  : OmtpVvmCarrierCfgHlpr - OmtpEvent:CONFIG_STATUS_SMS_TIME_OUT
+12-17 20:45:01.493  1854  1854 I Dialer  : RetryPolicy - discarding deferred status: configuration_state=4
+12-17 20:45:01.494  1854  1854 I Dialer  : VvmTaskExecutor - no more tasks, stopping service if no task are added in 5000 millis
+12-17 20:45:01.494  1854  1854 I Dialer  : VvmTaskReceiver - task received
+12-17 20:45:01.495  1854  1854 I Dialer  : VvmTaskReceiver - TaskExecutor already running
+12-17 20:45:01.495  1854  1854 I Dialer  : Task.createTask - create task:com.android.voicemail.impl.ActivationTask
+12-17 20:45:01.495  1854  1854 I Dialer  : RetryPolicy - retry #4 for com.android.voicemail.impl.ActivationTask@f28106d queued, executing in 5000
+12-17 20:45:01.495  1854  1854 I Dialer  : VvmTaskExecutor - com.android.voicemail.impl.ActivationTask@f28106d added
+12-17 20:45:01.495  1854  1854 I Dialer  : VvmTaskExecutor - minimal wait time:5000
+12-17 20:45:01.495  1854  1854 I Dialer  : VvmTaskExecutor - sleep for 5000 millis
+12-17 20:45:02.420   166   166 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
+12-17 20:45:02.421  6354  6354 I Gralloc4: mapper 4.x is not supported
+12-17 20:45:02.430  6354  6354 D HostConnection: createUnique: call
+12-17 20:45:02.433  6354  6354 D HostConnection: HostConnection::get() New Host Connection established 0x74f55eb02610, tid 6354
+12-17 20:45:02.458  6354  6354 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-17 20:45:02.701   499   540 I DropBoxManagerService: add tag=system_server_strictmode isTagEnabled=true flags=0x2
+12-17 20:45:02.703   499   540 I chatty  : uid=1000(system) android.io identical 2 lines
+12-17 20:45:02.704   499   540 I DropBoxManagerService: add tag=system_server_strictmode isTagEnabled=true flags=0x2
+12-17 20:45:04.705   499   549 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.DROPBOX_ENTRY_ADDED flg=0x10 (has extras) } to com.google.android.gms/.stats.service.DropBoxEntryAddedReceiver
+12-17 20:45:04.705   499   549 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.DROPBOX_ENTRY_ADDED flg=0x10 (has extras) } to com.google.android.gms/.chimera.GmsIntentOperationService$PersistentTrustedReceiver
+12-17 20:45:06.528  1854  3467 I Dialer  : VvmTaskExecutor - executing task com.android.voicemail.impl.ActivationTask@f28106d
+12-17 20:45:06.528  1854  3467 I Dialer  : PreOMigrationHandler - ComponentInfo{com.android.phone/com.android.services.telephony.TelephonyConnectionService}, ***, UserHandle{0} already migrated
+12-17 20:45:06.543  5889  6356 I VoicemailNotifier: receivers for android.intent.action.PROVIDER_CHANGED :[]
+12-17 20:45:06.544  1854  3467 I Dialer  : VvmActivationTask - VVM content provider configured - vvm_type_cvvm
+12-17 20:45:06.544  1854  3467 I Dialer  : OmtpVvmCarrierCfgHlpr - OmtpEvent:CONFIG_ACTIVATING
+12-17 20:45:06.547  5889  6356 I VoicemailNotifier: receivers for android.intent.action.PROVIDER_CHANGED :[]
+12-17 20:45:06.554  1100  1484 D SmsNumberUtils: enter filterDestAddr. destAddr="[BajqU4K5_YhSYbs-7QUn0dOwcmI]"
+12-17 20:45:06.555  1100  1484 D SmsNumberUtils: destAddr is not formatted.
+12-17 20:45:06.555  1100  1484 D SmsNumberUtils: leave filterDestAddr, new destAddr="[BajqU4K5_YhSYbs-7QUn0dOwcmI]"
+12-17 20:45:07.914   166   166 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
+12-17 20:45:07.915  6362  6362 I Gralloc4: mapper 4.x is not supported
+12-17 20:45:07.922  6362  6362 D HostConnection: createUnique: call
+12-17 20:45:07.926  6362  6362 D HostConnection: HostConnection::get() New Host Connection established 0x7267ac30c5d0, tid 6362
+12-17 20:45:07.945  6362  6362 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-17 20:45:08.489  1514  6351 I Vision  : Requesting optional module download of ocr.
+12-17 20:45:08.489  1201  3343 E NetworkScheduler.ATC: Called cancelTask for already completed task com.google.android.gms/.phenotype.service.sync.PhenotypeConfigurator{u=0 tag="PhenotypeSyncImmediately" trigger=window{start=1s,end=2s,earliest=-259s,latest=-258s} requirements=[NET_CONNECTED] attributes=[PERSISTED] scheduled=-260s last_run=-229s jid=N/A status=ACTIVE retries=0 client_lib=GMS_TASK_SCHEDULER-201817000} :2
+12-17 20:45:08.490  1514  6351 I Vision  : Checking for download completion for 377626 -- ocr
+12-17 20:45:08.681  1201  5379 W Conscrypt: Could not set socket write timeout: java.net.SocketException: Socket closed
+12-17 20:45:08.681  1201  5379 W Conscrypt: 	at com.google.android.gms.org.conscrypt.Platform.setSocketWriteTimeout(:com.google.android.gms@201817023@20.18.17 (040800-311416286):2)
+12-17 20:45:08.681  1201  5379 W Conscrypt: 	at com.google.android.gms.org.conscrypt.ConscryptFileDescriptorSocket.setSoWriteTimeout(:com.google.android.gms@201817023@20.18.17 (040800-311416286):0)
+12-17 20:45:09.185  1201  5379 W Conscrypt: Could not set socket write timeout: java.net.SocketException: Socket closed
+12-17 20:45:09.185  1201  5379 W Conscrypt: 	at com.google.android.gms.org.conscrypt.Platform.setSocketWriteTimeout(:com.google.android.gms@201817023@20.18.17 (040800-311416286):2)
+12-17 20:45:09.185  1201  5379 W Conscrypt: 	at com.google.android.gms.org.conscrypt.ConscryptFileDescriptorSocket.setSoWriteTimeout(:com.google.android.gms@201817023@20.18.17 (040800-311416286):0)
+12-17 20:45:09.378  5940  5958 E libc    : Access denied finding property "persist.adb.tls_server.enable"
+12-17 20:45:09.378  5940  5958 E libc    : Access denied finding property "service.adb.tls.port"
+12-17 20:45:09.372  5940  5940 W Binder:5940_3: type=1400 audit(0.0:65): avc: denied { read } for name="u:object_r:system_adbd_prop:s0" dev="tmpfs" ino=8256 scontext=u:r:gmscore_app:s0:c512,c768 tcontext=u:object_r:system_adbd_prop:s0 tclass=file permissive=0 app=com.google.android.gms
+12-17 20:45:09.372  5940  5940 W Binder:5940_3: type=1400 audit(0.0:66): avc: denied { read } for name="u:object_r:adbd_prop:s0" dev="tmpfs" ino=8116 scontext=u:r:gmscore_app:s0:c512,c768 tcontext=u:object_r:adbd_prop:s0 tclass=file permissive=0 app=com.google.android.gms
+12-17 20:45:09.484  1201  2252 W GLSUser : [AppCertManager] Failed to get security token.
+12-17 20:45:09.484  1201  2252 W GLSUser : java.io.IOException: Invalid scope
+12-17 20:45:09.484  1201  2252 W GLSUser : 	at adac.b(:com.google.android.gms@201817023@20.18.17 (040800-311416286):23)
+12-17 20:45:09.484  1201  2252 W GLSUser : 	at adac.a(:com.google.android.gms@201817023@20.18.17 (040800-311416286):18)
+12-17 20:45:09.484  1201  2252 W GLSUser : 	at adac.a(:com.google.android.gms@201817023@20.18.17 (040800-311416286):11)
+12-17 20:45:09.484  1201  2252 W GLSUser : 	at huk.a(:com.google.android.gms@201817023@20.18.17 (040800-311416286):16)
+12-17 20:45:09.484  1201  2252 W GLSUser : 	at hui.a(:com.google.android.gms@201817023@20.18.17 (040800-311416286):41)
+12-17 20:45:09.484  1201  2252 W GLSUser : 	at hud.a(:com.google.android.gms@201817023@20.18.17 (040800-311416286):0)
+12-17 20:45:09.484  1201  2252 W GLSUser : 	at hug.a(:com.google.android.gms@201817023@20.18.17 (040800-311416286):10)
+12-17 20:45:09.484  1201  2252 W GLSUser : 	at fzn.call(:com.google.android.gms@201817023@20.18.17 (040800-311416286):5)
+12-17 20:45:09.484  1201  2252 W GLSUser : 	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
+12-17 20:45:09.484  1201  2252 W GLSUser : 	at sji.b(:com.google.android.gms@201817023@20.18.17 (040800-311416286):12)
+12-17 20:45:09.484  1201  2252 W GLSUser : 	at sji.run(:com.google.android.gms@201817023@20.18.17 (040800-311416286):7)
+12-17 20:45:09.484  1201  2252 W GLSUser : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-17 20:45:09.484  1201  2252 W GLSUser : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-17 20:45:09.484  1201  2252 W GLSUser : 	at spj.run(:com.google.android.gms@201817023@20.18.17 (040800-311416286):0)
+12-17 20:45:09.484  1201  2252 W GLSUser : 	at java.lang.Thread.run(Thread.java:923)
+12-17 20:45:09.542  1201  2252 W GLSUser : [AppCertManager] IOException while requesting key: 
+12-17 20:45:09.542  1201  2252 W GLSUser : java.io.IOException: Invalid device key response.
+12-17 20:45:09.542  1201  2252 W GLSUser : 	at huk.a(:com.google.android.gms@201817023@20.18.17 (040800-311416286):46)
+12-17 20:45:09.542  1201  2252 W GLSUser : 	at hui.a(:com.google.android.gms@201817023@20.18.17 (040800-311416286):41)
+12-17 20:45:09.542  1201  2252 W GLSUser : 	at hud.a(:com.google.android.gms@201817023@20.18.17 (040800-311416286):0)
+12-17 20:45:09.542  1201  2252 W GLSUser : 	at hug.a(:com.google.android.gms@201817023@20.18.17 (040800-311416286):10)
+12-17 20:45:09.542  1201  2252 W GLSUser : 	at fzn.call(:com.google.android.gms@201817023@20.18.17 (040800-311416286):5)
+12-17 20:45:09.542  1201  2252 W GLSUser : 	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
+12-17 20:45:09.542  1201  2252 W GLSUser : 	at sji.b(:com.google.android.gms@201817023@20.18.17 (040800-311416286):12)
+12-17 20:45:09.542  1201  2252 W GLSUser : 	at sji.run(:com.google.android.gms@201817023@20.18.17 (040800-311416286):7)
+12-17 20:45:09.542  1201  2252 W GLSUser : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-17 20:45:09.542  1201  2252 W GLSUser : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-17 20:45:09.542  1201  2252 W GLSUser : 	at spj.run(:com.google.android.gms@201817023@20.18.17 (040800-311416286):0)
+12-17 20:45:09.542  1201  2252 W GLSUser : 	at java.lang.Thread.run(Thread.java:923)
+12-17 20:45:09.697  2025  2025 W n       : Received update for unknown package com.google.android.googlequicksearchbox
+12-17 20:45:09.698  1429  1429 I PhenotypeModule: PhenotypeModule.receiveBroadcast():356 onReceive() urgent = false
+12-17 20:45:09.698  1429  1429 I PhenotypeModule: PhenotypeModule.maybeFetchAndUpdate():167 maybeFetchAndUpdate: forceRefresh=false
+12-17 20:45:09.700  1201  5379 I anhw    : Scheduling adaptive one off task with window [14400, 604800] in seconds [CONTEXT service_id=51 ]
+12-17 20:45:09.710  2025  2025 I BgTaskExecutorImpl: Starting EXCLUSIVE background task FETCH_CONFIGS_FROM_PHENOTYPE.
+12-17 20:45:09.745  2025  2025 W n       : Received update for unknown package com.google.android.libraries.notifications#com.google.android.googlequicksearchbox
+12-17 20:45:09.746  2025  2025 I EngineIdGenerator: Refusing EXCLUSIVE task 21, it is already pending. Try again in 359 seconds.
+12-17 20:45:09.778  1429  6375 I PhenotypeModule: PhenotypeModule.handlePhenotypeConfigurationUpdates():332 Latency of updating configurations from phenotype (experiment v4): 0
+12-17 20:45:09.778  1429  6375 I PhenotypeModule: PhenotypeModule.handlePhenotypeConfigurationUpdates():257 Latency of updating configurations from phenotype (ExperimentV4): 0
+12-17 20:45:09.784  1429  6375 I PhenotypeModule: PhenotypeModule.lambda$fetchAndUpdate$3():215 fetchAndUpdate() : Success, hasFlags=true, flagCount=447, lastFetchStatus=December 17, 8:45 PM {reason=2, isFullFetch=false, success=true, isEmpty=false, isDelta=false, updatedFlagsCount=0, deletedFlagsCount=0, totalTime=71}
+12-17 20:45:09.832   499  1670 D CompatibilityChangeReporter: Compat change id reported: 135634846; UID 10122; state: DISABLED
+12-17 20:45:09.832   499   550 D CompatibilityChangeReporter: Compat change id reported: 143937733; UID 10122; state: ENABLED
+12-17 20:45:09.844   285   285 D Zygote  : Forked child process 6382
+12-17 20:45:09.845   499   550 I ActivityManager: Start proc 6382:com.google.android.gms.ui/u0a122 for service {com.google.android.gms/com.google.android.gms.chimera.UiIntentOperationService}
+12-17 20:45:09.845  1201  6359 I Auth    : [AuthManaged,PasswordComplexityHelperImpl] Updating password complexity components state.
+12-17 20:45:09.845  1201  6359 I Auth    : [AuthManaged,PasswordComplexityHelperImpl] Disabling com.google.android.gms.auth.managed.admin.DeviceAdminReceiver
+12-17 20:45:09.845  1201  6359 I Auth    : [AuthManaged,PasswordComplexityHelperImpl] Disabling com.google.android.gms.auth.managed.ui.SetNewPasswordActivity
+12-17 20:45:09.848  2657  2780 I BuglePhenotype: onReceive for bugle package [CONTEXT package_name="com.google.android.apps.messaging" ]
+12-17 20:45:09.853  2657  2657 W ConfigurationUpdatedRec: Received update for unknown package com.google.android.apps.messaging
+12-17 20:45:09.860  6382  6382 W .android.gms.u: Unexpected CPU variant for X86 using defaults: x86_64
+12-17 20:45:09.867  1201  6379 I anjv    : updateFromConfigurations using legacy put method [CONTEXT service_id=204 ]
+12-17 20:45:09.874  2025  2517 W PhenotypeToGsaConfigs: Can't format flag AndroidGsaVelourJars__velour_birthdaydoodle_jar__name to integer.
+12-17 20:45:09.874  2025  2517 W PhenotypeToGsaConfigs: Can't format flag AndroidGsaVelourJars__velour_call_jar__name to integer.
+12-17 20:45:09.874  2025  2517 W PhenotypeToGsaConfigs: Can't format flag AndroidGsaVelourJars__velour_canvas_jar__name to integer.
+12-17 20:45:09.874  2025  2517 W PhenotypeToGsaConfigs: Can't format flag AndroidGsaVelourJars__velour_chkpkg_jar__name to integer.
+12-17 20:45:09.874  2025  2517 W PhenotypeToGsaConfigs: Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
+12-17 20:45:09.875  2025  2517 W PhenotypeToGsaConfigs: Can't format flag AndroidGsaVelourJars__velour_dining_jar__name to integer.
+12-17 20:45:09.875  2025  2517 W PhenotypeToGsaConfigs: Can't format flag AndroidGsaVelourJars__velour_doodle_notifications_jar__name to integer.
+12-17 20:45:09.875  2025  2517 W PhenotypeToGsaConfigs: Can't format flag AndroidGsaVelourJars__velour_imageviewer_jar__name to integer.
+12-17 20:45:09.875  2025  2517 W PhenotypeToGsaConfigs: Can't format flag AndroidGsaVelourJars__velour_ipa_jar__name to integer.
+12-17 20:45:09.875  2025  2517 W PhenotypeToGsaConfigs: Can't format flag AndroidGsaVelourJars__velour_jslocation_jar__name to integer.
+12-17 20:45:09.875  2025  2517 W PhenotypeToGsaConfigs: Can't format flag AndroidGsaVelourJars__velour_localintent_jar__name to integer.
+12-17 20:45:09.875  2025  2517 W PhenotypeToGsaConfigs: Can't format flag AndroidGsaVelourJars__velour_messaging_jar__name to integer.
+12-17 20:45:09.875  2025  2517 W PhenotypeToGsaConfigs: Can't format flag AndroidGsaVelourJars__velour_nativesrp_activity_jar__name to integer.
+12-17 20:45:09.875  2025  2517 W PhenotypeToGsaConfigs: Can't format flag AndroidGsaVelourJars__velour_nativesrp_presenter_jar__name to integer.
+12-17 20:45:09.875  2025  2517 W PhenotypeToGsaConfigs: Can't format flag AndroidGsaVelourJars__velour_nowcontent_jar__name to integer.
+12-17 20:45:09.875  2025  2517 W PhenotypeToGsaConfigs: Can't format flag AndroidGsaVelourJars__velour_recents_activity_jar__name to integer.
+12-17 20:45:09.875  2025  2517 W PhenotypeToGsaConfigs: Can't format flag AndroidGsaVelourJars__velour_save_jar__name to integer.
+12-17 20:45:09.875  2025  2517 W PhenotypeToGsaConfigs: Can't format flag AndroidGsaVelourJars__velour_searchresults_activity_jar__name to integer.
+12-17 20:45:09.875  2025  2517 W PhenotypeToGsaConfigs: Can't format flag AndroidGsaVelourJars__velour_test_jar__name to integer.
+12-17 20:45:09.875  2025  2517 W PhenotypeToGsaConfigs: Can't format flag AndroidGsaVelourJars__velour_weather_jar__name to integer.
+12-17 20:45:09.875  2025  2517 W PhenotypeToGsaConfigs: Can't format flag bindle_flags__bloblobber_blob to integer.
+12-17 20:45:09.875  2025  2517 W PhenotypeToGsaConfigs: Can't format flag bindle_flags__velour_jar to integer.
+12-17 20:45:09.896   401   411 I adbd    : jdwp connection from 6382
+12-17 20:45:09.905  6382  6382 I .android.gms.u: The ClassLoaderContext is a special shared library.
+12-17 20:45:09.906  6382  6382 I chatty  : uid=10122 com.google.android.gms.ui identical 1 line
+12-17 20:45:09.909  6382  6382 I .android.gms.u: The ClassLoaderContext is a special shared library.
+12-17 20:45:09.909  6382  6382 D nativeloader: classloader namespace configured for unbundled product apk. library_path=/product/priv-app/PrebuiltGmsCore/lib/x86_64:/product/priv-app/PrebuiltGmsCore/PrebuiltGmsCore.apk!/lib/x86_64:/product/lib64:/system/product/lib64
+12-17 20:45:09.927  6382  6382 D NetworkSecurityConfig: Using Network Security Config from resource network_security_config debugBuild: false
+12-17 20:45:09.928  6382  6382 D NetworkSecurityConfig: Using Network Security Config from resource network_security_config debugBuild: false
+12-17 20:45:09.945  2025  2519 I FedAssExpListener: Fed-ass not supported for signed out users.
+12-17 20:45:09.948  2025  2513 I FedAssExpListener: Successfully processed experiments changed.
+12-17 20:45:09.948  2025  2518 I ModelDownloadListener: Schdedule model download
+12-17 20:45:09.962  2025  2025 I BgTaskExecutorImpl: Starting EXCLUSIVE background task UPDATE_HOTWORD_MODELS.
+12-17 20:45:09.967  2025  6371 I ModelDownloadController: requestHotwordModelUpdate modelType-2 modelLocale-en-US
+12-17 20:45:09.967  2025  6371 I ModelDownloadController: shouldDownloadModel: modelLocale is en-US
+12-17 20:45:09.967  2025  6371 I ModelDownloadController: We already downloaded model from given location.
+12-17 20:45:09.967  2025  6371 I ModelDownloadController: Model download not requested.
+12-17 20:45:09.968  6382  6382 W DynamiteModule: Local module descriptor class for providerinstaller not found.
+12-17 20:45:09.969  6382  6382 W ProviderHelper: Unknown dynamite feature providerinstaller
+12-17 20:45:09.970  2025  2518 I OpaEligibilityChecker: send OpaEligibilityChange broadcast to CommonBroadcastReceiver
+12-17 20:45:09.974  6382  6382 I DynamiteModule: Considering local module providerinstaller:0 and remote module providerinstaller:0
+12-17 20:45:09.974  6382  6382 W ProviderInstaller: Failed to load providerinstaller module: No acceptable module found. Local version is 0 and remote version is 0.
+12-17 20:45:09.976  6382  6382 V NativeCrypto: Registering com/google/android/gms/org/conscrypt/NativeCrypto's 286 native methods...
+12-17 20:45:09.977  1201  6379 I Auth    : [AuthManaged,PasswordComplexityHelperImpl] Updating password complexity components state.
+12-17 20:45:09.978  1201  6379 I Auth    : [AuthManaged,PasswordComplexityHelperImpl] Disabling com.google.android.gms.auth.managed.admin.DeviceAdminReceiver
+12-17 20:45:09.979  1201  6379 I Auth    : [AuthManaged,PasswordComplexityHelperImpl] Disabling com.google.android.gms.auth.managed.ui.SetNewPasswordActivity
+12-17 20:45:09.987  1201  6381 I PTCommittedOperation: Receive new configuration for com.google.android.gms.clearcut.public
+12-17 20:45:09.989  1514  6351 I ChromeSync: [Sync,SyncIntentOperation] Handling the intent: Intent { act=com.google.android.gms.phenotype.COMMITTED flg=0x10 pkg=com.google.android.gms cmp=com.google.android.gms/.chimera.GmsIntentOperationService (has extras) }.
+12-17 20:45:09.991  1514  6351 I MdiSyncModule: flag handling is skipping irrelevant intent.
+12-17 20:45:09.993  1201  6379 I Auth    : [AuthManaged,PasswordComplexityHelperImpl] Updating password complexity components state.
+12-17 20:45:09.993  1201  6379 I Auth    : [AuthManaged,PasswordComplexityHelperImpl] Disabling com.google.android.gms.auth.managed.admin.DeviceAdminReceiver
+12-17 20:45:09.994  1514  6351 W ModuleInitIntentOp: Dropping unexpected action com.google.android.gms.phenotype.COMMITTED
+12-17 20:45:09.995  1201  6379 I Auth    : [AuthManaged,PasswordComplexityHelperImpl] Disabling com.google.android.gms.auth.managed.ui.SetNewPasswordActivity
+12-17 20:45:10.001  6382  6382 I ProviderInstaller: Installed default security provider GmsCore_OpenSSL
+12-17 20:45:10.011  6382  6382 I Safeboot: Checking safeboot...
+12-17 20:45:10.011  6382  6382 I Safeboot: Not entering safeboot; wrong process.
+12-17 20:45:10.018  1514  3486 I Icing   : IndexChimeraService.getServiceInterface callingPackage=com.google.android.googlequicksearchbox componentName=agsa_icing_connection serviceId=33 [CONTEXT service_id=21 ]
+12-17 20:45:10.020  1514  2496 I Icing   : IndexChimeraService.getServiceInterface callingPackage=com.google.android.googlequicksearchbox componentName=agsa_icing_connection serviceId=32 [CONTEXT service_id=21 ]
+12-17 20:45:10.036  2025  2518 W CorpusConfigHelper: Invalid input from icing corpus JSON flag.
+12-17 20:45:10.036  2025  2518 W CorpusConfigHelper: android.util.MalformedJsonException: Use JsonReader.setLenient(true) to accept malformed JSON at line 123 column 2
+12-17 20:45:10.036  2025  2518 W CorpusConfigHelper: 	at android.util.JsonReader.syntaxError(JsonReader.java:1162)
+12-17 20:45:10.036  2025  2518 W CorpusConfigHelper: 	at android.util.JsonReader.checkLenient(JsonReader.java:840)
+12-17 20:45:10.036  2025  2518 W CorpusConfigHelper: 	at android.util.JsonReader.nextInArray(JsonReader.java:615)
+12-17 20:45:10.036  2025  2518 W CorpusConfigHelper: 	at android.util.JsonReader.peek(JsonReader.java:345)
+12-17 20:45:10.036  2025  2518 W CorpusConfigHelper: 	at android.util.JsonReader.hasNext(JsonReader.java:321)
+12-17 20:45:10.036  2025  2518 W CorpusConfigHelper: 	at com.google.android.apps.gsa.searchbox.c.b.b.k.a(SourceFile:25)
+12-17 20:45:10.036  2025  2518 W CorpusConfigHelper: 	at com.google.android.apps.gsa.searchbox.c.b.b.j.a(SourceFile:1)
+12-17 20:45:10.036  2025  2518 W CorpusConfigHelper: 	at com.google.android.apps.gsa.search.core.i.i.run(Unknown Source:2)
+12-17 20:45:10.036  2025  2518 W CorpusConfigHelper: 	at com.google.android.libraries.gsa.l.a.l.call(Unknown Source:2)
+12-17 20:45:10.036  2025  2518 W CorpusConfigHelper: 	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
+12-17 20:45:10.036  2025  2518 W CorpusConfigHelper: 	at com.google.apps.tiktok.concurrent.aq.run(SourceFile:1)
+12-17 20:45:10.036  2025  2518 W CorpusConfigHelper: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-17 20:45:10.036  2025  2518 W CorpusConfigHelper: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-17 20:45:10.036  2025  2518 W CorpusConfigHelper: 	at com.google.apps.tiktok.concurrent.f.run(Unknown Source:3)
+12-17 20:45:10.036  2025  2518 W CorpusConfigHelper: 	at java.lang.Thread.run(Thread.java:923)
+12-17 20:45:10.036  6382  6382 W bdhq    : Primes not initialized, returning default (no-op) Primes instance which will ignore all calls. Please call Primes.initialize(...) before using any Primes API.
+12-17 20:45:10.048  1514  5831 W Icing   : No valid account for uploading user actions [CONTEXT service_id=21 ]
+12-17 20:45:10.069  2025  2056 I earchbox:searc: Background concurrent copying GC freed 167812(7285KB) AllocSpace objects, 22(1944KB) LOS objects, 49% free, 11MB/23MB, paused 605us total 199.612ms
+12-17 20:45:10.082  1201  1213 I .gms.persisten: Background young concurrent copying GC freed 36786(2009KB) AllocSpace objects, 24(1016KB) LOS objects, 0% free, 18MB/18MB, paused 116us total 133.086ms
+12-17 20:45:10.093  1514  5831 I Icing   : Usage reports ok 1, Failed Usage reports 0, indexed 0, rejected 0 [CONTEXT service_id=21 ]
+12-17 20:45:10.100  1514  2496 I Icing   : IndexChimeraService.getServiceInterface callingPackage=com.google.android.gms componentName=null serviceId=30 [CONTEXT service_id=21 ]
+12-17 20:45:10.102  1514  5831 W Icing   : No valid account for uploading user actions [CONTEXT service_id=21 ]
+12-17 20:45:10.116  1514  5831 I Icing   : Usage reports ok 0, Failed Usage reports 0, indexed 0, rejected 0 [CONTEXT service_id=21 ]
+12-17 20:45:10.128  2025  6374 I BgTaskExecutorImpl: Starting EXCLUSIVE background task FETCH_CONFIGS_FROM_PHENOTYPE.
+12-17 20:45:10.146  1514  5831 W Icing   : No valid account for uploading user actions [CONTEXT service_id=21 ]
+12-17 20:45:10.153  1514  5831 I Icing   : Usage reports ok 0, Failed Usage reports 0, indexed 0, rejected 0 [CONTEXT service_id=21 ]
+12-17 20:45:10.156  2574  3526 I CarrierServices: [91] eav.a: Received Provisioning Event: [Bugle information (100)]
+12-17 20:45:10.156  2574  3526 I CarrierServices: [91] eav.a: JibeService is running, passing event to provisioning engine.
+12-17 20:45:10.156  2574  3526 I CarrierServices: [91] dqc.a: Handling Provisioning Event: [Bugle information (100)]
+12-17 20:45:10.157  2574  3526 I CarrierServices: [91] dsd.a: RcsAvailabilityManager: Calculating Rcs Availability
+12-17 20:45:10.166  1201  1201 I GeofencerStateMachine: sendQueryLocationOptIn
+12-17 20:45:10.166  2574  3526 I CarrierServices: [91] dtf.b: Bugle has minimum required RCS permissions: true
+12-17 20:45:10.172  2574  3526 I CarrierServices: [91] dtf.a: Rcs is enabled from user settings: true
+12-17 20:45:10.173  2574  3526 I CarrierServices: [91] dtf.c: Bugle is default SMS app: true
+12-17 20:45:10.174  1201  1201 I GeofencerStateMachine: sendQueryLocationOptIn
+12-17 20:45:10.182  2574  3526 W CarrierServices: [91] dvk.a: No config URL. RCS will be disabled!
+12-17 20:45:10.183  1201  1201 I GeofencerStateMachine: sendQueryLocationOptIn
+12-17 20:45:10.189  1201  1201 I GeofencerStateMachine: sendQueryLocationOptIn
+12-17 20:45:10.190  2574  3526 I CarrierServices: [91] ekb.b: Checking if using CarrierServices.apk is possible. Enabled: true, isAtLeastM: true, runningInsideBugle: false
+12-17 20:45:10.193  1201  1201 I GeofencerStateMachine: sendQueryLocationOptIn
+12-17 20:45:10.198  2574  3526 I CarrierServices: [91] chn.h: BindingManager: binding and reset P/H Flag stay same
+12-17 20:45:10.198  2574  3526 I CarrierServices: [91] dsd.a: RcsAvailabilityManager: Rcs Availability still DISABLED_VIA_GSERVICES (RCS is disabled for this carrier by Google)
+12-17 20:45:10.200  1201  1201 I GeofencerStateMachine: sendQueryLocationOptIn
+12-17 20:45:10.224  1201  1201 I chatty  : uid=10122 com.google.android.gms.persistent identical 4 lines
+12-17 20:45:10.231  1201  1201 I GeofencerStateMachine: sendQueryLocationOptIn
+12-17 20:45:10.265  2025  2513 W PhenotypeToGsaConfigs: Can't format flag AndroidGsaVelourJars__velour_birthdaydoodle_jar__name to integer.
+12-17 20:45:10.265  2025  2513 W PhenotypeToGsaConfigs: Can't format flag AndroidGsaVelourJars__velour_call_jar__name to integer.
+12-17 20:45:10.265  2025  2513 W PhenotypeToGsaConfigs: Can't format flag AndroidGsaVelourJars__velour_canvas_jar__name to integer.
+12-17 20:45:10.265  2025  2513 W PhenotypeToGsaConfigs: Can't format flag AndroidGsaVelourJars__velour_chkpkg_jar__name to integer.
+12-17 20:45:10.265  2025  2513 W PhenotypeToGsaConfigs: Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
+12-17 20:45:10.265  2025  2513 W PhenotypeToGsaConfigs: Can't format flag AndroidGsaVelourJars__velour_dining_jar__name to integer.
+12-17 20:45:10.265  2025  2513 W PhenotypeToGsaConfigs: Can't format flag AndroidGsaVelourJars__velour_doodle_notifications_jar__name to integer.
+12-17 20:45:10.265  2025  2513 W PhenotypeToGsaConfigs: Can't format flag AndroidGsaVelourJars__velour_imageviewer_jar__name to integer.
+12-17 20:45:10.265  2025  2513 W PhenotypeToGsaConfigs: Can't format flag AndroidGsaVelourJars__velour_ipa_jar__name to integer.
+12-17 20:45:10.265  2025  2513 W PhenotypeToGsaConfigs: Can't format flag AndroidGsaVelourJars__velour_jslocation_jar__name to integer.
+12-17 20:45:10.265  2025  2513 W PhenotypeToGsaConfigs: Can't format flag AndroidGsaVelourJars__velour_localintent_jar__name to integer.
+12-17 20:45:10.265  2025  2513 W PhenotypeToGsaConfigs: Can't format flag AndroidGsaVelourJars__velour_messaging_jar__name to integer.
+12-17 20:45:10.265  2025  2513 W PhenotypeToGsaConfigs: Can't format flag AndroidGsaVelourJars__velour_nativesrp_activity_jar__name to integer.
+12-17 20:45:10.265  2025  2513 W PhenotypeToGsaConfigs: Can't format flag AndroidGsaVelourJars__velour_nativesrp_presenter_jar__name to integer.
+12-17 20:45:10.265  2025  2513 W PhenotypeToGsaConfigs: Can't format flag AndroidGsaVelourJars__velour_nowcontent_jar__name to integer.
+12-17 20:45:10.265  2025  2513 W PhenotypeToGsaConfigs: Can't format flag AndroidGsaVelourJars__velour_recents_activity_jar__name to integer.
+12-17 20:45:10.265  2025  2513 W PhenotypeToGsaConfigs: Can't format flag AndroidGsaVelourJars__velour_save_jar__name to integer.
+12-17 20:45:10.265  2025  2513 W PhenotypeToGsaConfigs: Can't format flag AndroidGsaVelourJars__velour_searchresults_activity_jar__name to integer.
+12-17 20:45:10.265  2025  2513 W PhenotypeToGsaConfigs: Can't format flag AndroidGsaVelourJars__velour_test_jar__name to integer.
+12-17 20:45:10.265  2025  2513 W PhenotypeToGsaConfigs: Can't format flag AndroidGsaVelourJars__velour_weather_jar__name to integer.
+12-17 20:45:10.265  2025  2513 W PhenotypeToGsaConfigs: Can't format flag bindle_flags__bloblobber_blob to integer.
+12-17 20:45:10.265  2025  2513 W PhenotypeToGsaConfigs: Can't format flag bindle_flags__velour_jar to integer.
+12-17 20:45:10.280  2025  2518 I ModelDownloadListener: Schdedule model download
+12-17 20:45:10.280  2025  2517 I FedAssExpListener: Fed-ass not supported for signed out users.
+12-17 20:45:10.280  2025  2517 I FedAssExpListener: Successfully processed experiments changed.
+12-17 20:45:10.285  2025  2025 I BgTaskExecutorImpl: Starting EXCLUSIVE background task UPDATE_HOTWORD_MODELS.
+12-17 20:45:10.289  2025  2518 I OpaEligibilityChecker: send OpaEligibilityChange broadcast to CommonBroadcastReceiver
+12-17 20:45:10.289  2025  6371 I ModelDownloadController: requestHotwordModelUpdate modelType-2 modelLocale-en-US
+12-17 20:45:10.290  2025  6371 I ModelDownloadController: shouldDownloadModel: modelLocale is en-US
+12-17 20:45:10.290  2025  6371 I ModelDownloadController: We already downloaded model from given location.
+12-17 20:45:10.290  2025  6371 I ModelDownloadController: Model download not requested.
+12-17 20:45:10.299  2025  2518 W CorpusConfigHelper: Invalid input from icing corpus JSON flag.
+12-17 20:45:10.299  2025  2518 W CorpusConfigHelper: android.util.MalformedJsonException: Use JsonReader.setLenient(true) to accept malformed JSON at line 123 column 2
+12-17 20:45:10.299  2025  2518 W CorpusConfigHelper: 	at android.util.JsonReader.syntaxError(JsonReader.java:1162)
+12-17 20:45:10.299  2025  2518 W CorpusConfigHelper: 	at android.util.JsonReader.checkLenient(JsonReader.java:840)
+12-17 20:45:10.299  2025  2518 W CorpusConfigHelper: 	at android.util.JsonReader.nextInArray(JsonReader.java:615)
+12-17 20:45:10.299  2025  2518 W CorpusConfigHelper: 	at android.util.JsonReader.peek(JsonReader.java:345)
+12-17 20:45:10.299  2025  2518 W CorpusConfigHelper: 	at android.util.JsonReader.hasNext(JsonReader.java:321)
+12-17 20:45:10.299  2025  2518 W CorpusConfigHelper: 	at com.google.android.apps.gsa.searchbox.c.b.b.k.a(SourceFile:25)
+12-17 20:45:10.299  2025  2518 W CorpusConfigHelper: 	at com.google.android.apps.gsa.searchbox.c.b.b.j.a(SourceFile:1)
+12-17 20:45:10.299  2025  2518 W CorpusConfigHelper: 	at com.google.android.apps.gsa.search.core.i.i.run(Unknown Source:2)
+12-17 20:45:10.299  2025  2518 W CorpusConfigHelper: 	at com.google.android.libraries.gsa.l.a.l.call(Unknown Source:2)
+12-17 20:45:10.299  2025  2518 W CorpusConfigHelper: 	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
+12-17 20:45:10.299  2025  2518 W CorpusConfigHelper: 	at com.google.apps.tiktok.concurrent.aq.run(SourceFile:1)
+12-17 20:45:10.299  2025  2518 W CorpusConfigHelper: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-17 20:45:10.299  2025  2518 W CorpusConfigHelper: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-17 20:45:10.299  2025  2518 W CorpusConfigHelper: 	at com.google.apps.tiktok.concurrent.f.run(Unknown Source:3)
+12-17 20:45:10.299  2025  2518 W CorpusConfigHelper: 	at java.lang.Thread.run(Thread.java:923)
+12-17 20:45:10.302  1514  2496 I Icing   : IndexChimeraService.getServiceInterface callingPackage=com.google.android.googlequicksearchbox componentName=agsa_icing_connection serviceId=33 [CONTEXT service_id=21 ]
+12-17 20:45:10.307  1514  3486 I Icing   : IndexChimeraService.getServiceInterface callingPackage=com.google.android.googlequicksearchbox componentName=agsa_icing_connection serviceId=32 [CONTEXT service_id=21 ]
+12-17 20:45:10.310  1514  5831 W Icing   : No valid account for uploading user actions [CONTEXT service_id=21 ]
+12-17 20:45:10.315  1514  5831 I Icing   : Usage reports ok 0, Failed Usage reports 0, indexed 0, rejected 0 [CONTEXT service_id=21 ]
+12-17 20:45:10.317  1514  5831 W Icing   : No valid account for uploading user actions [CONTEXT service_id=21 ]
+12-17 20:45:10.321  1514  5831 I Icing   : Usage reports ok 0, Failed Usage reports 0, indexed 0, rejected 0 [CONTEXT service_id=21 ]
+12-17 20:45:13.368   166   166 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
+12-17 20:45:13.369  6458  6458 I Gralloc4: mapper 4.x is not supported
+12-17 20:45:13.380  6458  6458 D HostConnection: createUnique: call
+12-17 20:45:13.382  6458  6458 D HostConnection: HostConnection::get() New Host Connection established 0x79879febb210, tid 6458
+12-17 20:45:13.408  6458  6458 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-17 20:45:18.498  1514  6463 I Vision  : Requesting optional module download of ocr.
+12-17 20:45:18.498  1514  6463 I Vision  : Checking for download completion for 387634 -- ocr
+12-17 20:45:18.841   166   166 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
+12-17 20:45:18.842  6466  6466 I Gralloc4: mapper 4.x is not supported
+12-17 20:45:18.852  6466  6466 D HostConnection: createUnique: call
+12-17 20:45:18.859  6466  6466 D HostConnection: HostConnection::get() New Host Connection established 0x7852aa2220d0, tid 6466
+12-17 20:45:18.884  6466  6466 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-17 20:45:19.997  5991  6018 D CompatibilityChangeReporter: Compat change id reported: 150939131; UID 10152; state: DISABLED
+12-17 20:45:24.306   166   166 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
+12-17 20:45:24.309  6470  6470 I Gralloc4: mapper 4.x is not supported
+12-17 20:45:24.322  6470  6470 D HostConnection: createUnique: call
+12-17 20:45:24.325  6470  6470 D HostConnection: HostConnection::get() New Host Connection established 0x7fbbcb01f490, tid 6470
+12-17 20:45:24.350  6470  6470 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-17 20:45:28.505  1514  6473 I Vision  : Requesting optional module download of ocr.
+12-17 20:45:28.506  1514  6473 I Vision  : Checking for download completion for 397642 -- ocr
+12-17 20:45:29.813   166   166 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
+12-17 20:45:29.814  6476  6476 I Gralloc4: mapper 4.x is not supported
+12-17 20:45:29.827  6476  6476 D HostConnection: createUnique: call
+12-17 20:45:29.828  6476  6476 D HostConnection: HostConnection::get() New Host Connection established 0x72390cd1c050, tid 6476
+12-17 20:45:29.848  6476  6476 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-17 20:45:18.906     0     0 W healthd : battery l=100 v=5000 t=25.0 h=2 st=2 c=900000 fc=300000 cc=10 chg=a
+12-17 20:45:33.643     0     0 I         : kworker/dying (128) used greatest stack depth: 10712 bytes left
+12-17 20:45:35.304   166   166 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
+12-17 20:45:35.305  6480  6480 I Gralloc4: mapper 4.x is not supported
+12-17 20:45:35.313  6480  6480 D HostConnection: createUnique: call
+12-17 20:45:35.314  6480  6480 D HostConnection: HostConnection::get() New Host Connection established 0x79466d383750, tid 6480
+12-17 20:45:35.342  6480  6480 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-17 20:45:38.513  1514  6483 I Vision  : Requesting optional module download of ocr.
+12-17 20:45:38.513  1514  6483 I Vision  : Checking for download completion for 407649 -- ocr
+12-17 20:45:39.017  2574  3043 I CarrierServices: [79] drv.a: (PEv2-SM): DisabledState: event Timeout
+12-17 20:45:40.788   166   166 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
+12-17 20:45:40.788  6486  6486 I Gralloc4: mapper 4.x is not supported
+12-17 20:45:40.797  6486  6486 D HostConnection: createUnique: call
+12-17 20:45:40.801  6486  6486 D HostConnection: HostConnection::get() New Host Connection established 0x7ae40f324010, tid 6486
+12-17 20:45:40.833  6486  6486 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-17 20:45:46.283   166   166 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
+12-17 20:45:46.286  6490  6490 I Gralloc4: mapper 4.x is not supported
+12-17 20:45:46.294  6490  6490 D HostConnection: createUnique: call
+12-17 20:45:46.298  6490  6490 D HostConnection: HostConnection::get() New Host Connection established 0x71c075daac10, tid 6490
+12-17 20:45:46.320  6490  6490 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-17 20:45:48.521  1514  6493 I Vision  : Requesting optional module download of ocr.
+12-17 20:45:48.521  1514  6493 I Vision  : Checking for download completion for 417657 -- ocr
+12-17 20:45:51.740   166   166 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
+12-17 20:45:51.741  6496  6496 I Gralloc4: mapper 4.x is not supported
+12-17 20:45:51.751  6496  6496 D HostConnection: createUnique: call
+12-17 20:45:51.754  6496  6496 D HostConnection: HostConnection::get() New Host Connection established 0x7cdf68903250, tid 6496
+12-17 20:45:51.776  6496  6496 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-17 20:45:57.193   166   166 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
+12-17 20:45:57.194  6500  6500 I Gralloc4: mapper 4.x is not supported
+12-17 20:45:57.206  6500  6500 D HostConnection: createUnique: call
+12-17 20:45:57.207  6500  6500 D HostConnection: HostConnection::get() New Host Connection established 0x7518857a9750, tid 6500
+12-17 20:45:57.225  6500  6500 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-17 20:45:58.532  1514  6503 I Vision  : Requesting optional module download of ocr.
+12-17 20:45:58.532  1514  6503 I Vision  : Checking for download completion for 427668 -- ocr
+12-17 20:46:00.003   756   756 D KeyguardClockSwitch: Updating clock: 846
+12-17 20:46:02.642   166   166 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
+12-17 20:46:02.643  6506  6506 I Gralloc4: mapper 4.x is not supported
+12-17 20:46:02.651  6506  6506 D HostConnection: createUnique: call
+12-17 20:46:02.654  6506  6506 D HostConnection: HostConnection::get() New Host Connection established 0x7447b1a15d90, tid 6506
+12-17 20:46:02.673  6506  6506 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-17 20:46:06.595  1854  3467 I Dialer  : OmtpVvmCarrierCfgHlpr - OmtpEvent:CONFIG_STATUS_SMS_TIME_OUT
+12-17 20:46:06.596  1854  1854 I Dialer  : RetryPolicy - Retry limit for com.android.voicemail.impl.ActivationTask@f28106d reached
+12-17 20:46:06.596  1854  1854 I Dialer  : RetryPolicy - committing deferred status: configuration_state=4
+12-17 20:46:06.606  5889  6356 I VoicemailNotifier: receivers for android.intent.action.PROVIDER_CHANGED :[]
+12-17 20:46:06.607  1854  1854 I Dialer  : VvmTaskExecutor - no more tasks, stopping service if no task are added in 5000 millis
+12-17 20:46:08.101   166   166 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
+12-17 20:46:08.102  6510  6510 I Gralloc4: mapper 4.x is not supported
+12-17 20:46:08.116  6510  6510 D HostConnection: createUnique: call
+12-17 20:46:08.117  6510  6510 D HostConnection: HostConnection::get() New Host Connection established 0x74f3152adf90, tid 6510
+12-17 20:46:08.145  6510  6510 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-17 20:46:08.540  1514  6513 I Vision  : Requesting optional module download of ocr.
+12-17 20:46:08.540  1514  6513 I Vision  : Checking for download completion for 437676 -- ocr
+12-17 20:46:11.647  1854  1854 I Dialer  : VvmTaskExecutor - Stopping service
+12-17 20:46:11.647  1854  1854 I Dialer  : VvmTaskExecutor - finishing Job
+12-17 20:46:11.647  1854  1854 I Dialer  : TaskSchedulerJobService - finishing job
+12-17 20:46:11.652  1854  1854 I Dialer  : JobFinishedPoller.run - Job finished
+12-17 20:46:11.652  1854  1854 I Dialer  : VvmTaskExecutor - terminated
+12-17 20:46:13.567   166   166 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
+12-17 20:46:13.568  6516  6516 I Gralloc4: mapper 4.x is not supported
+12-17 20:46:13.574  6516  6516 D HostConnection: createUnique: call
+12-17 20:46:13.575  6516  6516 D HostConnection: HostConnection::get() New Host Connection established 0x7723d7d9bf90, tid 6516
+12-17 20:46:13.595  6516  6516 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-17 20:46:18.906     0     0 W healthd : battery l=100 v=5000 t=25.0 h=2 st=2 c=900000 fc=300000 cc=10 chg=a
+12-17 20:46:18.547  1514  6519 I Vision  : Requesting optional module download of ocr.
+12-17 20:46:18.547  1514  6519 I Vision  : Checking for download completion for 447683 -- ocr
+12-17 20:46:19.008   166   166 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
+12-17 20:46:19.009  6522  6522 I Gralloc4: mapper 4.x is not supported
+12-17 20:46:19.020  6522  6522 D HostConnection: createUnique: call
+12-17 20:46:19.022  6522  6522 D HostConnection: HostConnection::get() New Host Connection established 0x7ced23c6d890, tid 6522
+12-17 20:46:19.048  6522  6522 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-17 20:46:24.463   166   166 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
+12-17 20:46:24.464  6526  6526 I Gralloc4: mapper 4.x is not supported
+12-17 20:46:24.475  6526  6526 D HostConnection: createUnique: call
+12-17 20:46:24.476  6526  6526 D HostConnection: HostConnection::get() New Host Connection established 0x768f778f0410, tid 6526
+12-17 20:46:24.504  6526  6526 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-17 20:46:28.181   499  1912 I ActivityManager: Killing 5600:com.google.android.apps.docs/u0a140 (adj 985): empty #17
+12-17 20:46:28.189   285   285 I Zygote  : Process 5600 exited due to signal 9 (Killed)
+12-17 20:46:28.228   499   551 I libprocessgroup: Successfully killed process cgroup uid 10140 pid 5600 in 45ms
+12-17 20:46:28.555  1514  6530 I Vision  : Requesting optional module download of ocr.
+12-17 20:46:28.555  1514  6530 I Vision  : Checking for download completion for 457691 -- ocr
+12-17 20:46:29.952   166   166 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
+12-17 20:46:29.953  6533  6533 I Gralloc4: mapper 4.x is not supported
+12-17 20:46:29.962  6533  6533 D HostConnection: createUnique: call
+12-17 20:46:29.964  6533  6533 D HostConnection: HostConnection::get() New Host Connection established 0x7071cec01450, tid 6533
+12-17 20:46:29.987  6533  6533 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-17 20:46:30.959     0     0 D logd    : logdr: UID=2000 GID=2000 PID=6535 n tail=0 logMask=99 pid=0 start=0ns timeout=0ns
