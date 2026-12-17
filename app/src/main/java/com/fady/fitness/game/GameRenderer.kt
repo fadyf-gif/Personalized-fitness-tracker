@@ -52,7 +52,7 @@ enum class SceneMode { INTRO, RUNNING, FINISH }
  * Filament renderer for Journey to Fitness. Owns all GPU resources; everything is created once and
  * pooled, so the per-frame path does no allocation. Call [destroy] exactly once.
  */
-class GameRenderer(private val context: Context, private val surfaceView: SurfaceView, quality: GraphicsQuality) {
+class GameRenderer(private val context: Context, private val surfaceView: SurfaceView, quality: GraphicsQuality, backend: Engine.Backend = Engine.Backend.DEFAULT) {
 
     companion object {
         private var nativeReady = false
@@ -229,7 +229,7 @@ class GameRenderer(private val context: Context, private val surfaceView: Surfac
 
     init {
         initNative()
-        engine = Engine.create()
+        engine = Engine.create(backend)
         renderer = engine.createRenderer()
         scene = engine.createScene()
         view = engine.createView()

@@ -168,7 +168,10 @@ class JourneyActivity : ComponentActivity(), Choreographer.FrameCallback {
     private fun initRenderer(sv: SurfaceView) {
         if (renderer != null) return
         val q = if (save.quality == "Low") GraphicsQuality.LOW else GraphicsQuality.HIGH
-        renderer = GameRenderer(this, sv, q).also {
+        // "backend" extra exists for automated emulator testing only; normal launches use the default.
+        val backend = if (intent.getStringExtra("backend") == "vulkan") com.google.android.filament.Engine.Backend.VULKAN
+            else com.google.android.filament.Engine.Backend.DEFAULT
+        renderer = GameRenderer(this, sv, q, backend).also {
             it.setAvatar(GameAssets.avatar(this, avatarKey))
             it.showIntro()
         }
