@@ -79,7 +79,9 @@ Calories come only from what the user enters: per serving × servings, per 100 g
 
 ## 8. Graph definitions
 
-- **Training volume** = Σ load (kg) × reps over externally loaded sets. Bodyweight-only sets are excluded.
+- **Training volume** = Σ load (kg) × reps over externally loaded sets, using each set's own load when a workout session recorded different weights per set. Bodyweight-only sets are excluded.
+- **Estimated 1RM** = the best Epley value across a log's sets (each set with its own load).
+- **Workout sessions** store the session's real elapsed time, split across exercises in proportion to their set counts. Sessions shorter than 1 minute fall back to the sets × (work + rest) estimate.
 - **Sessions**: all resistance work on a day = 1 session; each duration activity = 1 session.
 - **Calories consumed** (weekly/monthly view) = average of *logged* days. Unlogged days are never counted as zero.
 - **Trend lines** are 5-point moving averages, drawn dashed and labelled "smoothed".

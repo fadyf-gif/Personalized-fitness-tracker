@@ -48,6 +48,7 @@ internal fun GoalsScreen(
     val feedback = remember(profile, mine, foods, UnitPrefs.unit) { buildFeedback(profile, ctx, days, mine, today) }
 
     Column(Modifier.fillMaxSize().verticalScroll(scroll), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        if (profile.goalWeightKg == null || ctx.bmr == null) GettingStarted(ctx.bmr != null, weighIns(profile).size, foods.any { it.profileId == profile.id })
         feedback?.let { FeedbackCard(it) }
         if (portrait) {
             PlanPanel(profile, ctx, form, onSave)
@@ -91,6 +92,27 @@ private fun buildFeedback(profile: FitnessProfile, ctx: EnergyContext, days: Map
             unit = UnitPrefs.unit
         )
     )
+}
+
+@Composable
+private fun GettingStarted(profileComplete: Boolean, weighInCount: Int, hasFood: Boolean) {
+    GlassPanel(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            SectionLabel("GETTING STARTED")
+            listOf(
+                profileComplete to "Fill in age, sex, height and weight on the Profile tab — needed for your calorie estimates.",
+                false to "Below, set a goal weight and a weekly rate (0.25–0.5 kg ≈ 0.5–1 lb per week is a sustainable start), then tap Save plan.",
+                false to "Choose how exercise is counted. If unsure, keep \"Sedentary baseline + logged exercise\".",
+                hasFood to "Log what you eat on the Food tab — even rough entries help.",
+                (weighInCount >= 2) to "Weigh in a few times a week, ideally same time of day. Trends matter more than single days."
+            ).forEachIndexed { i, (done, text) ->
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(if (done) "✓" else "${i + 1}", color = if (done) GoodGreen else AccentCyan, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                    Text(text, color = if (done) MutedText else InkWhite, fontSize = 12.sp)
+                }
+            }
+        }
+    }
 }
 
 @Composable

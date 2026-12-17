@@ -59,7 +59,24 @@ fun estimateResistanceDay(dayLogs: List<WorkoutLog>, profile: FitnessProfile, cu
 }
 
 /** Training volume (documented definition): Σ load(kg) × reps for externally loaded sets. */
-fun volumeKg(log: WorkoutLog): Double = if (log.sets > 0 && log.loadKg > 0) log.loadKg * log.reps else 0.0
+fun volumeKg(log: WorkoutLog): Double {
+    if (log.sets <= 0) return 0.0
+    val loads = log.loadsPerSetKg
+    val reps = log.repsPerSet
+    if (loads != null && reps != null && loads.size == reps.size && loads.isNotEmpty())
+        return loads.indices.sumOf { if (loads[it] > 0) loads[it] * reps[it] else 0.0 }
+    return if (log.loadKg > 0) log.loadKg * log.reps else 0.0
+}
+
+/** Load used on set [i] (kg): the per-set value when recorded, otherwise the log's single load. */
+fun setLoadKg(log: WorkoutLog, i: Int): Double = log.loadsPerSetKg?.getOrNull(i) ?: log.loadKg
+
+/** Best Epley e1RM across the sets of one log, using each set's own load and reps. */
+fun bestE1rm(log: WorkoutLog): Double? {
+    val reps = log.repsPerSet ?: emptyList()
+    if (reps.isEmpty()) return epley1Rm(log.loadKg, log.reps / log.sets.coerceAtLeast(1))
+    return reps.indices.mapNotNull { epley1Rm(setLoadKg(log, it), reps[it]) }.maxOrNull()
+}
 
 data class DaySummary(
     val epochDay: Long,
@@ -160,7 +177,7 @@ fun strengthTrend(logs: List<WorkoutLog>, today: Long, windowDays: Int = 42): Pa
         if (ls.size < 2) return@forEach
         val sorted = ls.sortedBy { it.date }
         val half = sorted.size / 2
-        fun best(l: List<WorkoutLog>) = l.mapNotNull { epley1Rm(it.loadKg, it.repsPerSet.maxOrNull() ?: (it.reps / it.sets.coerceAtLeast(1))) }.maxOrNull()
+        fun best(l: List<WorkoutLog>) = l.mapNotNull { bestE1rm(it) }.maxOrNull()
         val a = best(sorted.take(half)); val b = best(sorted.drop(half))
         if (a != null && b != null) { tracked++; if (b > a * 1.01) up++ }
     }

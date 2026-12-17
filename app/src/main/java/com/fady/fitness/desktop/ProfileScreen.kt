@@ -51,7 +51,8 @@ internal fun ProfileScreen(
     portrait: Boolean,
     onSave: (FitnessProfile) -> Unit,
     onChoosePhoto: () -> Unit = {},
-    onTakePhoto: () -> Unit = {}
+    onTakePhoto: () -> Unit = {},
+    extra: @Composable () -> Unit = {}
 ) {
     var editing by remember(profile.id) { mutableStateOf(false) }
     // When the global unit changes, an untouched weight box re-opens in the new unit (stored kg unchanged).
@@ -100,6 +101,7 @@ internal fun ProfileScreen(
                 EditPanel(form, profile, true, onSave)
             }
             UnitsPanel()
+            extra()
             Explainer()
         }
     } else {
@@ -121,6 +123,7 @@ internal fun ProfileScreen(
                     EditPanel(form, profile, false, onSave)
                 }
                 UnitsPanel()
+                extra()
                 Explainer()
             }
         }

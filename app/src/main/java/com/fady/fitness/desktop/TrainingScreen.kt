@@ -408,6 +408,8 @@ private fun saveEntry(profile: FitnessProfile, selected: ExerciseInfo, form: Tra
                 id = baseId, profileId = profile.id, notes = original?.notes ?: "", skips = original?.skips ?: 0, activity = selected.name, category = selected.category,
                 date = timestamp, minutes = minutes, calories = est?.estimate?.gross?.mid ?: 0, loadKg = kg!!,
                 sets = setCount, reps = reps.sum(), repsPerSet = reps,
+                // Per-set weights from a workout session survive an edit unless the weight or set count changes.
+                loadsPerSetKg = original?.loadsPerSetKg?.takeIf { kg == original.loadKg && it.size == setCount },
                 intensityLabel = form.effort, restSeconds = rest, trainingStyle = form.style, bodyWeightKg = kgBody,
                 caloriesLow = est?.estimate?.gross?.low, caloriesHigh = est?.estimate?.gross?.high
             )
@@ -503,7 +505,7 @@ private fun HistoryItem(log: WorkoutLog, profile: FitnessProfile, byDay: Map<Lon
             Text(log.activity, color = InkWhite, fontWeight = FontWeight.SemiBold)
             Text(formatIsoDate(log.date), color = MutedText, fontSize = 10.sp)
             Text(
-                if (log.sets > 0) "${if (log.loadKg > 0) fmtWeight(log.loadKg) else "Bodyweight"} · ${log.sets} sets · ${log.reps} ${if (ExerciseLibrary.find(log.activity, custom)?.measure == "seconds") "s" else "reps"}"
+                if (log.sets > 0) "${if (log.loadKg > 0) (if (log.loadsPerSetKg != null) "Top set " else "") + fmtWeight(log.loadKg) else "Bodyweight"} · ${log.sets} sets · ${log.reps} ${if (ExerciseLibrary.find(log.activity, custom)?.measure == "seconds") "s" else "reps"}"
                 else buildString {
                     append("${log.minutes} min")
                     if (log.distanceKm > 0) append(" · ${formatNumber(log.distanceKm)} km")
@@ -516,7 +518,11 @@ private fun HistoryItem(log: WorkoutLog, profile: FitnessProfile, byDay: Map<Lon
                 },
                 color = AccentCyan, fontSize = 12.sp
             )
-            if (log.repsPerSet.isNotEmpty()) Text("Set breakdown: ${log.repsPerSet.joinToString(" / ")}", color = MutedText, fontSize = 10.sp)
+            if (log.repsPerSet.isNotEmpty()) Text(
+                "Set breakdown: " + if (log.loadsPerSetKg != null) log.repsPerSet.indices.joinToString(" / ") { i -> "${fmtWeight(setLoadKg(log, i))} × ${log.repsPerSet[i]}" }
+                else log.repsPerSet.joinToString(" / "),
+                color = MutedText, fontSize = 10.sp
+            )
             calorieLine?.let { Text(it, color = GoldPill, fontSize = 10.sp) }
         }
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {

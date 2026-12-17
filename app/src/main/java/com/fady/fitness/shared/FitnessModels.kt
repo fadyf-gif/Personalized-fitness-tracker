@@ -69,7 +69,9 @@ data class WorkoutLog(
     val bodyWeightKg: Double? = null,
     /** Gross calorie estimate range stored for the record; recalculated from inputs when displayed. */
     val caloriesLow: Int? = null,
-    val caloriesHigh: Int? = null
+    val caloriesHigh: Int? = null,
+    /** Per-set loads in kg (same order as repsPerSet) when sets used different weights; null = loadKg for every set. */
+    val loadsPerSetKg: List<Double>? = null
 )
 data class TrainingTemplate(
     val name: String,

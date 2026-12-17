@@ -47,6 +47,46 @@ class MainActivity:ComponentActivity(){
  var foods by remember{mutableStateOf(loadFoods())}
  var savedFoods by remember{mutableStateOf(loadSavedFoods())}
  var savedMeals by remember{mutableStateOf(loadSavedMeals())}
+ var routines by remember{mutableStateOf(loadRoutines())}
+ var session by remember{mutableStateOf(loadSessionDraft())}
+ var backupStatus by remember{mutableStateOf("")}
+ var pendingRestore by remember{mutableStateOf<BackupBundle?>(null)}
+ var canUndo by remember{mutableStateOf(latestSafetySnapshot()!=null)}
+ val appVersion=remember{runCatching{context.packageManager.getPackageInfo(context.packageName,0).versionName}.getOrNull()?:"?"}
+ fun currentData()=AppData(profiles,logs,customs,foods,savedFoods,savedMeals,routines)
+ fun applyData(d:AppData,unit:String?){
+  profiles=d.profiles;saveProfiles(profiles);logs=d.workouts;saveLogs(logs);customs=d.customExercises;saveCustomExercises(customs)
+  foods=d.foods;saveFoods(foods);savedFoods=d.savedFoods;saveSavedFoods(savedFoods);savedMeals=d.savedMeals;saveSavedMeals(savedMeals)
+  routines=d.routines;saveRoutines(routines)
+  if(unit!=null)setWeightUnit(WeightUnit.of(unit))
+  if(profiles.none{it.id==selectedId}){selectedId=null}
+ }
+ fun restore(b:BackupBundle,replace:Boolean){
+  writeSafetySnapshot(currentData().toBackup(System.currentTimeMillis(),UnitPrefs.unit,appVersion))
+  if(replace)applyData(b.toAppData(),b.weightUnit) else applyData(currentData().mergedWith(b),null)
+  canUndo=true;pendingRestore=null
+  backupStatus=(if(replace)"Backup restored (replaced)." else "Backup merged.")+" A safety copy of your previous data was kept."
+  android.widget.Toast.makeText(context,backupStatus,android.widget.Toast.LENGTH_LONG).show()
+ }
+ val exportLauncher=rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")){uri->
+  if(uri!=null){
+   backupStatus=runCatching{
+    val b=currentData().toBackup(System.currentTimeMillis(),UnitPrefs.unit,appVersion)
+    context.contentResolver.openOutputStream(uri,"wt")?.use{it.write(backupJson(b).toByteArray())}?:error("no stream")
+    "Backup saved: ${b.summary().describe()}."
+   }.getOrElse{"Could not save the backup (${it.message})."}
+   android.widget.Toast.makeText(context,backupStatus,android.widget.Toast.LENGTH_LONG).show()
+  }
+ }
+ val importLauncher=rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()){uri->
+  if(uri!=null){
+   val b=runCatching{context.contentResolver.openInputStream(uri)?.use{it.readBytes().decodeToString()}}.getOrNull()?.let{parseBackup(it)}
+   val err=validateBackup(b)
+   if(err!=null){backupStatus=err;android.widget.Toast.makeText(context,err,android.widget.Toast.LENGTH_LONG).show()} else pendingRestore=b
+  }
+ }
+ val startExport={exportLauncher.launch("fitness-backup-${java.time.LocalDate.now()}.json")}
+ val startImport={importLauncher.launch(arrayOf("application/json","application/octet-stream","text/plain","*/*"))}
  val customInfos=remember(customs){customs.map{it.toExerciseInfo()}}
  val updateProfile:(FitnessProfile)->Unit={p->
   val old=profiles.firstOrNull{it.id==p.id}
@@ -71,7 +111,7 @@ class MainActivity:ComponentActivity(){
    val compactLayout = maxWidth < 700.dp || maxHeight > maxWidth
    AmbientBackground()
    if(profile==null){
-    HomeProfiles(profiles,onSelect={selectedId=it;tab=0},onAdd={showAdd=true})
+    HomeProfiles(profiles,onSelect={selectedId=it;tab=0},onAdd={showAdd=true},onBackup=startExport,onRestore=startImport)
    }else{
     Column(Modifier.fillMaxSize()){
      Row(Modifier.fillMaxWidth().padding(horizontal=14.dp,vertical=10.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)){
@@ -81,8 +121,14 @@ class MainActivity:ComponentActivity(){
      }
      Box(Modifier.weight(1f).fillMaxWidth().padding(horizontal=10.dp)){
       AnimatedContent(targetState=tab,label="screens"){t->when(t){
-       0->ProfileScreen(profile,ui!!.profileForm,ui.profileScroll,ui.profileSideScroll,compactLayout,onSave=updateProfile,onChoosePhoto={photoPicker.launch("image/*")},onTakePhoto={camera.launch(null)})
-       1->TrainingScreen(profile,logs,customs,ui!!.trainingForm,ui.trainingFormScroll,ui.trainingPageScroll,ui.historyListState,compactLayout,onSave={logs=listOf(it)+logs;saveLogs(logs)},onDelete={id->logs=logs.filterNot{it.id==id};saveLogs(logs)},onAddCustom={item->if(customs.none{it.name.equals(item.name,true)}&&ExerciseLibrary.find(item.name)==null){customs=customs+item;saveCustomExercises(customs)}},onUpdate={u->logs=logs.map{if(it.id==u.id)u else it};saveLogs(logs)})
+       0->ProfileScreen(profile,ui!!.profileForm,ui.profileScroll,ui.profileSideScroll,compactLayout,onSave=updateProfile,onChoosePhoto={photoPicker.launch("image/*")},onTakePhoto={camera.launch(null)}){
+        BackupPanel(backupStatus,canUndo,onExport=startExport,onImport=startImport,onUndo={latestSafetySnapshot()?.let{b->applyData(b.toAppData(),b.weightUnit);backupStatus="Restored your data from before the last restore."}})
+       }
+       1->TrainingTab(profile,logs,customs,routines,session,ui!!,compactLayout,
+        onSession={d->session=d;saveSessionDraft(d)},onRoutines={r->routines=r;saveRoutines(r)},onSaveLogs={n->logs=n+logs;saveLogs(logs)},
+        onSave={logs=listOf(it)+logs;saveLogs(logs)},onDelete={id->logs=logs.filterNot{it.id==id};saveLogs(logs)},
+        onAddCustom={item->if(customs.none{it.name.equals(item.name,true)}&&ExerciseLibrary.find(item.name)==null){customs=customs+item;saveCustomExercises(customs)}},
+        onUpdate={u->logs=logs.map{if(it.id==u.id)u else it};saveLogs(logs)})
        2->FoodScreen(profile,foods,savedFoods,savedMeals,logs,customInfos,ui!!,ui.foodScroll,compactLayout,onFoods={foods=it;saveFoods(it)},onSavedFoods={savedFoods=it;saveSavedFoods(it)},onSavedMeals={savedMeals=it;saveSavedMeals(it)})
        3->GoalsScreen(profile,logs,foods,customInfos,ui!!.goalForm,ui.goalScroll,compactLayout,onSave=updateProfile)
        else->ProgressScreen(profile,logs,foods,customInfos,ui!!,ui.progressScroll,compactLayout)
@@ -91,6 +137,7 @@ class MainActivity:ComponentActivity(){
      Row(Modifier.fillMaxWidth().background(Color(0xEE050C20)).padding(horizontal=8.dp,vertical=5.dp),horizontalArrangement=Arrangement.spacedBy(7.dp)){listOf("Profile","Train","Food","Goals","Progress").forEachIndexed{i,s->TabButton(s,tab==i,Modifier.weight(1f)){tab=i}}}
     }
    }
+   pendingRestore?.let{b->RestoreDialog(b,onMerge={restore(b,false)},onReplace={restore(b,true)},onCancel={pendingRestore=null})}
    if(showAdd) AddProfileDialog(onDismiss={showAdd=false},onCreate={fresh->
     profiles=profiles+fresh;saveProfiles(profiles);selectedId=fresh.id;tab=0;showAdd=false
    })
@@ -98,7 +145,7 @@ class MainActivity:ComponentActivity(){
  }
 }
 
-@Composable private fun HomeProfiles(profiles:List<FitnessProfile>,onSelect:(String)->Unit,onAdd:()->Unit){
+@Composable private fun HomeProfiles(profiles:List<FitnessProfile>,onSelect:(String)->Unit,onAdd:()->Unit,onBackup:()->Unit,onRestore:()->Unit){
  Column(Modifier.fillMaxSize().padding(horizontal=18.dp,vertical=12.dp)){
   Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)){
    androidx.compose.foundation.Image(painterResource(R.drawable.ic_fitness_logo),null,Modifier.size(54.dp))
@@ -120,6 +167,11 @@ class MainActivity:ComponentActivity(){
       Text("ADD",color=InkWhite,fontSize=11.sp,fontWeight=FontWeight.Bold)
       Text("PROFILE",color=AccentCyan,fontSize=9.sp,fontWeight=FontWeight.Bold)
      }
+    }
+    Spacer(Modifier.height(12.dp))
+    listOf("BACKUP" to onBackup,"RESTORE" to onRestore).forEach{(label,action)->
+     Text(label,color=AccentCyan,fontSize=10.sp,fontWeight=FontWeight.Bold,modifier=Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Color(0x1A38D5FF)).clickable(onClick=action).padding(vertical=10.dp),textAlign=androidx.compose.ui.text.style.TextAlign.Center)
+     Spacer(Modifier.height(8.dp))
     }
    }
   }

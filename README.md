@@ -18,6 +18,8 @@ An offline-first native Android fitness tracker built with Kotlin and Jetpack Co
 - **Progress feedback** based on food logs, calorie balance, weight trend, waist and strength trends. Statuses: on track / slower / not enough data / needs attention.
 - **Progress graphs**: one variable per graph (weight, intake, exercise calories with uncertainty band, deficit/surplus, duration, frequency, volume, distance, sets, reps, waist, plus per-exercise e1RM/load). Daily, weekly or monthly views over 7 days to all time.
 - **20 new avatars** added alongside the original six.
+- **Workout sessions**: start an empty workout or a routine and log each set with its own weight and reps. A rest timer vibrates and beeps when rest is over, and the session's real duration feeds the calorie estimate. Starting weights are pre-filled from your last session, an unfinished workout survives the app being closed, and any session can be saved as a routine. Three editable starter routines are included.
+- **Backup & restore**: export everything to one JSON file you choose, then restore it with Merge (keep what's on the phone, add what's new) or Replace. A safety copy is kept automatically so the last restore can be undone. Available from the home screen and the Profile tab.
 - **kg / lbs**: one global weight-unit setting (Profile → Units) applies to every screen. Every weight box also has its own kg/lbs selector, so either unit can be typed. Data is always stored and calculated in kilograms; switching units never changes your records.
 
 Full method and sources: [docs/CALORIE_METHODOLOGY.md](docs/CALORIE_METHODOLOGY.md).

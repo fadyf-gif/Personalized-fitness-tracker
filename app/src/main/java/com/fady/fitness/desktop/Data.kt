@@ -52,6 +52,30 @@ internal fun initUnitPreference(profiles:List<FitnessProfile>){
  UnitPrefs.unit = if(saved!=null) WeightUnit.of(saved) else if(profiles.any{WeightUnit.of(it.weightUnit)==WeightUnit.LB}) WeightUnit.LB else WeightUnit.KG
 }
 internal fun setWeightUnit(u:WeightUnit){UnitPrefs.unit=u;runCatching{settingsFile.writeText(gson.toJson(AppSettings(u.name)))}}
+// ---- Routines and the in-progress session (survives the app being closed mid-workout) ----
+private val routinesFile get()=File(appDirectory,"routines.json")
+private val sessionFile get()=File(appDirectory,"active-session.json")
+/** First run writes the starter templates; afterwards the user's own list (even if emptied) is kept. */
+internal fun loadRoutines():List<Routine>{
+ if(!routinesFile.exists()){saveRoutines(starterRoutines);return starterRoutines}
+ return readList<Routine>(routinesFile).filter{it.name!=null&&it.id!=null}.map{r->r.copy(items=(r.items?:emptyList()).filter{it.name!=null})}
+}
+internal fun saveRoutines(v:List<Routine>){routinesFile.writeText(gson.toJson(v))}
+internal fun loadSessionDraft():SessionDraft? = runCatching{if(!sessionFile.exists())null else gson.fromJson(sessionFile.readText(),SessionDraft::class.java)}.getOrNull()
+ ?.takeIf{it.profileId!=null}?.let{d->d.copy(exercises=(d.exercises?:emptyList()).filter{it.name!=null}.map{e->e.copy(unit=e.unit?:"kg",sets=(e.sets?:emptyList()).map{st->st.copy(weight=st.weight?:"",reps=st.reps?:"")},effort=e.effort?:ResistanceEffort.MODERATE)},style=d.style?:TrainingStyle.TRADITIONAL)}
+internal fun saveSessionDraft(d:SessionDraft?){runCatching{if(d==null)sessionFile.delete() else sessionFile.writeText(gson.toJson(d))}}
+
+// ---- Backup files ----
+internal fun backupJson(b:BackupBundle):String = gson.toJson(b)
+internal fun parseBackup(text:String):BackupBundle? = runCatching{gson.fromJson(text,BackupBundle::class.java)}.getOrNull()
+/** Before any restore, the current data is written to the app folder (last 3 kept) so a mistake can be undone. */
+internal fun writeSafetySnapshot(b:BackupBundle){
+ runCatching{
+  File(appDirectory,"pre-restore-${System.currentTimeMillis()}.json").writeText(gson.toJson(b))
+  appDirectory.listFiles{f->f.name.startsWith("pre-restore-")}?.sortedByDescending{it.name}?.drop(3)?.forEach{it.delete()}
+ }
+}
+internal fun latestSafetySnapshot():BackupBundle? = appDirectory.listFiles{f->f.name.startsWith("pre-restore-")}?.maxByOrNull{it.name}?.let{parseBackup(it.readText())}
 internal fun chooseProfilePhoto():String?=null
 internal fun captureWebcamPhoto():String?=null
 // ---------------------------------------------------------------------------------------------
@@ -158,6 +182,7 @@ internal class TrainingForm {
     var weightOriginalKg by mutableStateOf<Double?>(null)
     /** Id of the workout being edited, or null when logging a new one. */
     var editingId by mutableStateOf<String?>(null)
+    var perSetNote by mutableStateOf(false)
     val weightInput: WeightInput get() = WeightInput(weight, weightUnit, weightOriginalKg)
     var setsText by mutableStateOf("3")
     var repsPerSet by mutableStateOf(listOf("10", "10", "10"))
@@ -199,6 +224,7 @@ internal class TrainingForm {
         editingId = log.id
         dateText = java.time.Instant.ofEpochMilli(log.date).atZone(ZoneId.systemDefault()).toLocalDate().toString()
         if (log.sets > 0) {
+            perSetNote = log.loadsPerSetKg != null
             val opened = WeightInput.reopen(log.loadKg, UnitPrefs.unit)
             weight = if (log.loadKg <= 0.0) "0" else opened.text
             weightUnit = UnitPrefs.unit
@@ -220,7 +246,8 @@ internal class TrainingForm {
             val info = ExerciseLibrary.find(canonical)
             intensityIndex = info?.intensities?.indexOfFirst { it.label == log.intensityLabel }?.takeIf { it >= 0 } ?: 0
         }
-        status = "Editing ${log.activity} from ${dateText}. Save to update it, or Cancel."
+        status = "Editing ${log.activity} from ${dateText}. Save to update it, or Cancel." +
+            if (log.sets > 0 && log.loadsPerSetKg != null) " This entry used different weights per set; changing the weight or set count applies one weight to every set." else ""
     }
 
     fun cancelEdit() { editingId = null; weightOriginalKg = null; dateText = LocalDate.now().toString(); status = "Edit cancelled." }
@@ -236,6 +263,15 @@ internal class UiState(profile: FitnessProfile) {
     val historyListState = LazyListState()
     val progressScroll = ScrollState(0)
     var progressSelected by mutableStateOf("")
+    var trainingMode by mutableStateOf("Workout")
+    val sessionScroll = ScrollState(0)
+    var restEndsAt by mutableStateOf<Long?>(null)
+    var restTotalSeconds by mutableStateOf(0)
+    var restLabel by mutableStateOf("")
+    var editingRoutine by mutableStateOf<RoutineEdit?>(null)
+    var sessionLibraryOpen by mutableStateOf(false)
+    var routineName by mutableStateOf("")
+    var sessionStatus by mutableStateOf("")
     var progressRange by mutableStateOf("30D")
     var progressBucket by mutableStateOf("Daily")
     val foodScroll = ScrollState(0)
@@ -277,4 +313,26 @@ internal class GoalForm(p: FitnessProfile) {
     var arm by mutableStateOf("")
     var thigh by mutableStateOf("")
     var status by mutableStateOf("")
+}
+
+
+/** Editable copy of a routine (text fields until saved). */
+internal data class RoutineItemEdit(
+    val name: String, val sets: String, val target: String, val weight: String, val unit: WeightUnit, val rest: String, val originalKg: Double?
+)
+internal data class RoutineEdit(val id: String?, val name: String, val items: List<RoutineItemEdit>) {
+    companion object {
+        fun of(r: Routine?, unit: WeightUnit) = RoutineEdit(r?.id, r?.name.orEmpty(), r?.items.orEmpty().map {
+            RoutineItemEdit(it.name, it.sets.toString(), it.target.toString(), it.weightKg?.let { kg -> weightEditText(kg, unit) }.orEmpty(), unit, it.restSeconds.toString(), it.weightKg)
+        })
+    }
+    /** Converts to a stored routine (weights in kg), or returns an error message. */
+    fun build(): Pair<Routine?, String?> {
+        val items = items.map { e ->
+            val kg = if (e.weight.isBlank()) null else WeightInput(e.weight, e.unit, e.originalKg).toKgOrNull() ?: return null to "${e.name}: check the weight."
+            RoutineItem(e.name, e.sets.toIntOrNull() ?: 0, e.target.toIntOrNull() ?: 0, kg?.takeIf { it > 0 }, e.rest.toIntOrNull() ?: -1)
+        }
+        val r = Routine(id ?: java.util.UUID.randomUUID().toString(), name.trim(), items)
+        return validateRoutine(r)?.let { null to it } ?: (r to null)
+    }
 }

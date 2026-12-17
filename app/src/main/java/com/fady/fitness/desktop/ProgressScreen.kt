@@ -263,10 +263,10 @@ private fun ExerciseProgress(profile: FitnessProfile, logs: List<WorkoutLog>, cu
     val dates = series.map { it.date }
     val charts = mutableListOf<Pair<String, ChartSeries>>()
     if (isStrength) {
-        val e1rm = series.map { l -> epley1Rm(l.loadKg, l.repsPerSet.maxOrNull() ?: (l.reps / l.sets.coerceAtLeast(1)))?.let { showWeight(profile, it) } }
+        val e1rm = series.map { l -> bestE1rm(l)?.let { showWeight(profile, it) } }
         if (e1rm.any { it != null } && series.any { it.loadKg > 0 } && ExerciseLibrary.find(selectedName, custom)?.measure != "seconds")
             charts += "ESTIMATED 1-REP MAX ($unit) · Epley, best set" to ChartSeries("e1RM", unit, GoldPill, e1rm, trend = movingAverage(e1rm.filterNotNull()).let { if (e1rm.all { it != null }) it else null })
-        if (series.any { it.loadKg > 0 }) charts += "LOAD ($unit)" to ChartSeries("Load", unit, LoadBlue, series.map { showWeight(profile, it.loadKg) })
+        if (series.any { it.loadKg > 0 }) charts += "TOP-SET LOAD ($unit)" to ChartSeries("Load", unit, LoadBlue, series.map { showWeight(profile, it.loadKg) })
         charts += "TOTAL REPS PER SESSION" to ChartSeries("Reps", if (ExerciseLibrary.find(selectedName, custom)?.measure == "seconds") "s" else "reps", AccentCyan, series.map { it.reps.toDouble() })
         charts += "SETS PER SESSION" to ChartSeries("Sets", "sets", VolumePurple, series.map { it.sets.toDouble() }, bars = true)
         if (series.any { volumeKg(it) > 0 }) charts += "VOLUME PER SESSION ($unit)" to ChartSeries("Volume", unit, VolumePurple, series.map { showWeight(profile, volumeKg(it)) }, bars = true)
