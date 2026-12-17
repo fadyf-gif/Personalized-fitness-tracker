@@ -24,7 +24,7 @@ run_demo () {
   done
   adb logcat -d > "shots/${name}_logcat.txt"
   adb shell dumpsys gfxinfo com.fady.fitness > "shots/${name}_gfx.txt" || true
-  grep -E "FATAL|AndroidRuntime|Filament|libc +:" "shots/${name}_logcat.txt" | head -80 > "shots/${name}_errors.txt" || true
+  grep -E "FATAL|AndroidRuntime|Filament|Abort message|reason:" "shots/${name}_logcat.txt" | head -80 > "shots/${name}_errors.txt" || true
 }
 
 run_demo a_healthy_male healthy avatar_male_01 150
