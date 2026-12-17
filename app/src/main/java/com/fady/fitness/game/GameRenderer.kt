@@ -1,0 +1,589 @@
+package com.fady.fitness.game
+
+import android.content.Context
+import android.graphics.BitmapFactory
+import android.view.Surface
+import android.view.SurfaceView
+import com.fady.fitness.game.logic.Celebration
+import com.fady.fitness.game.logic.FoodCatalog
+import com.fady.fitness.game.logic.ItemHeight
+import com.fady.fitness.game.logic.RunState
+import com.fady.fitness.game.logic.Tuning
+import com.google.android.filament.Camera
+import com.google.android.filament.ColorGrading
+import com.google.android.filament.Colors
+import com.google.android.filament.Engine
+import com.google.android.filament.EntityManager
+import com.google.android.filament.Filament
+import com.google.android.filament.IndirectLight
+import com.google.android.filament.LightManager
+import com.google.android.filament.Renderer
+import com.google.android.filament.Scene
+import com.google.android.filament.Skybox
+import com.google.android.filament.SwapChain
+import com.google.android.filament.Texture
+import com.google.android.filament.TextureSampler
+import com.google.android.filament.ToneMapper
+import com.google.android.filament.View
+import com.google.android.filament.Viewport
+import com.google.android.filament.android.DisplayHelper
+import com.google.android.filament.android.TextureHelper
+import com.google.android.filament.android.UiHelper
+import com.google.android.filament.gltfio.AssetLoader
+import com.google.android.filament.gltfio.FilamentAsset
+import com.google.android.filament.gltfio.FilamentInstance
+import com.google.android.filament.gltfio.Gltfio
+import com.google.android.filament.gltfio.ResourceLoader
+import com.google.android.filament.gltfio.UbershaderProvider
+import kotlin.math.PI
+import kotlin.math.abs
+import kotlin.math.cos
+import kotlin.math.exp
+import kotlin.math.floor
+import kotlin.math.max
+import kotlin.math.min
+import kotlin.math.sin
+
+enum class GraphicsQuality { HIGH, LOW }
+
+enum class SceneMode { INTRO, RUNNING, FINISH }
+
+/**
+ * Filament renderer for Journey to Fitness. Owns all GPU resources; everything is created once and
+ * pooled, so the per-frame path does no allocation. Call [destroy] exactly once.
+ */
+class GameRenderer(private val context: Context, private val surfaceView: SurfaceView, quality: GraphicsQuality) {
+
+    companion object {
+        private var nativeReady = false
+        fun initNative() {
+            if (!nativeReady) { Filament.init(); Gltfio.init(); nativeReady = true }
+        }
+        private const val ROAD_SEG = 40f
+        private const val VIEW_AHEAD = 170f
+        private const val VIEW_BEHIND = 14f
+        private const val FOOD_SCALE = 1.55f
+    }
+
+    var quality = quality; private set
+    val engine: Engine
+    private val renderer: Renderer
+    private val scene: Scene
+    private val view: View
+    private val camera: Camera
+    private val cameraEntity: Int
+    private val uiHelper = UiHelper(UiHelper.ContextErrorPolicy.DONT_CHECK)
+    private val displayHelper = DisplayHelper(context)
+    private var swapChain: SwapChain? = null
+    private val materialProvider: UbershaderProvider
+    private val assetLoader: AssetLoader
+    private val resourceLoader: ResourceLoader
+    private val sun: Int
+    private var indirectLight: IndirectLight? = null
+    private var skybox: Skybox? = null
+    private val assets = mutableListOf<FilamentAsset>()
+    private val textures = mutableListOf<Texture>()
+
+    private val tm get() = engine.transformManager
+    private val rm get() = engine.renderableManager
+
+    // ------------------------------------------------------------------ pools
+    /** A set of instances of one GLB that can be shown/hidden and moved without allocation. */
+    private inner class Pool(path: String, count: Int, shadows: Boolean = true) {
+        val instances: Array<FilamentInstance>
+        private val renderables: Array<IntArray>
+        private val shown: BooleanArray
+        private var cursor = 0
+        init {
+            val arr = arrayOfNulls<FilamentInstance>(count)
+            val asset = assetLoader.createInstancedAsset(GameAssets.readBuffer(context, path), arr)
+                ?: error("Could not load $path")
+            resourceLoader.loadResources(asset)
+            asset.releaseSourceData()
+            assets += asset
+            @Suppress("UNCHECKED_CAST")
+            instances = arr as Array<FilamentInstance>
+            renderables = Array(count) { i ->
+                instances[i].entities.filter { rm.hasComponent(it) }.map { rm.getInstance(it) }.toIntArray()
+            }
+            shown = BooleanArray(count) { true }
+            instances.forEach { inst -> scene.addEntities(inst.entities) }
+            renderables.forEach { r -> r.forEach { ri -> rm.setCastShadows(ri, shadows); rm.setReceiveShadows(ri, true) } }
+            for (i in 0 until count) setVisible(i, false)
+        }
+        fun setVisible(i: Int, v: Boolean) {
+            if (shown[i] == v) return
+            shown[i] = v
+            renderables[i].forEach { rm.setLayerMask(it, 0xff, if (v) 0x01 else 0x00) }
+        }
+        fun begin() { cursor = 0 }
+        /** Places the next free instance; returns false when the pool is exhausted. */
+        fun place(x: Float, y: Float, z: Float, rotY: Float, scale: Float = 1f): Boolean {
+            if (cursor >= instances.size) return false
+            val i = cursor++
+            setTRS(instances[i].root, x, y, z, rotY, scale)
+            setVisible(i, true)
+            return true
+        }
+        fun end() { for (i in cursor until instances.size) setVisible(i, false) }
+        fun setShadows(v: Boolean) = renderables.forEach { r -> r.forEach { rm.setCastShadows(it, v) } }
+    }
+
+    private val mat = FloatArray(16)
+    private fun setTRS(entity: Int, x: Float, y: Float, z: Float, rotY: Float, s: Float, roll: Float = 0f) {
+        val cy = cos(rotY); val sy = sin(rotY); val cr = cos(roll); val sr = sin(roll)
+        // R = Ry * Rz(roll), column-major
+        mat[0] = cy * cr * s; mat[1] = sr * s; mat[2] = -sy * cr * s; mat[3] = 0f
+        mat[4] = -cy * sr * s; mat[5] = cr * s; mat[6] = sy * sr * s; mat[7] = 0f
+        mat[8] = sy * s; mat[9] = 0f; mat[10] = cy * s; mat[11] = 0f
+        mat[12] = x; mat[13] = y; mat[14] = z; mat[15] = 1f
+        tm.setTransform(tm.getInstance(entity), mat)
+    }
+
+    private val road: Pool
+    private val buildings: List<Pool>
+    private val trees: Pool
+    private val lamps: Pool
+    private val benches: Pool
+    private val planters: Pool
+    private val billboards: List<Pool>
+    private val finishArch: Pool
+    private val sky: Pool
+    private val foods: Map<String, Pool>
+    private val ringsHealthy: Pool
+    private val ringsUnhealthy: Pool
+    private val sparkHealthy: Pool
+    private val sparkUnhealthy: Pool
+
+    // -------------------------------------------------------------- characters
+    private inner class Character(path: String) {
+        val asset: FilamentAsset
+        val instance: FilamentInstance
+        val animator get() = instance.animator
+        val root: Int
+        val body: Int
+        val bodyRi: Int
+        val hair = HashMap<String, IntArray>()
+        val clips = HashMap<String, Int>()
+        val joints = HashMap<String, Int>()
+        val allRenderables: IntArray
+        var inScene = false
+        init {
+            asset = assetLoader.createAsset(GameAssets.readBuffer(context, path)) ?: error("Could not load $path")
+            resourceLoader.loadResources(asset)
+            asset.releaseSourceData()
+            assets += asset
+            instance = asset.instance
+            root = asset.root
+            body = asset.getFirstEntityByName("body")
+            bodyRi = rm.getInstance(body)
+            for (style in GameAssets.HAIR_STYLES) {
+                hair[style] = asset.getEntitiesByName("hair_$style").filter { rm.hasComponent(it) }.map { rm.getInstance(it) }.toIntArray()
+            }
+            for (i in 0 until animator.animationCount) clips[animator.getAnimationName(i)] = i
+            for (j in listOf("hips", "chest", "head", "upperarm_L", "upperarm_R", "forearm_L", "forearm_R")) joints[j] = asset.getFirstEntityByName(j)
+            allRenderables = asset.entities.filter { rm.hasComponent(it) }.map { rm.getInstance(it) }.toIntArray()
+            allRenderables.forEach { rm.setCastShadows(it, true); rm.setReceiveShadows(it, true) }
+        }
+        fun show(v: Boolean) {
+            if (v == inScene) return
+            inScene = v
+            if (v) scene.addEntities(asset.entities) else scene.removeEntities(asset.entities)
+        }
+        fun primitiveMaterial(entity: Int, index: Int) = rm.getMaterialInstanceAt(rm.getInstance(entity), index)
+    }
+
+    private val male: Character
+    private val female: Character
+    private var active: Character
+    private var look: AvatarLook? = null
+    private var faceTexture: Texture? = null
+    private val sampler = TextureSampler(TextureSampler.MinFilter.LINEAR_MIPMAP_LINEAR, TextureSampler.MagFilter.LINEAR, TextureSampler.WrapMode.CLAMP_TO_EDGE)
+
+    // --------------------------------------------------------------- animation
+    private var curClip = "idle"; private var curT = 0f
+    private var prevClip = "idle"; private var prevT = 0f
+    private var fadeDur = 0f; private var fadeT = 1f
+    private var collectT = -1f
+    private var lean = 0f
+    private val morph = FloatArray(3)
+
+    // ------------------------------------------------------------------ camera
+    private val eye = floatArrayOf(2.4f, 1.9f, 4.6f)
+    private val target = floatArrayOf(0f, 1.1f, 0f)
+    private var mode = SceneMode.INTRO
+    private var introAngle = 0f
+
+    // --------------------------------------------------------------- particles
+    private class Particle { var x = 0f; var y = 0f; var z = 0f; var vx = 0f; var vy = 0f; var vz = 0f; var life = -1f; var healthy = true }
+    private val particles = Array(60) { Particle() }
+
+    var width = 1; private set
+    var height = 1; private set
+
+    init {
+        initNative()
+        engine = Engine.create()
+        renderer = engine.createRenderer()
+        scene = engine.createScene()
+        view = engine.createView()
+        cameraEntity = EntityManager.get().create()
+        camera = engine.createCamera(cameraEntity)
+        view.scene = scene
+        view.camera = camera
+        camera.setExposure(1.0f)
+        view.colorGrading = ColorGrading.Builder().toneMapper(ToneMapper.Filmic()).saturation(1.12f).contrast(1.04f).build(engine)
+
+        materialProvider = UbershaderProvider(engine)
+        assetLoader = AssetLoader(engine, materialProvider, EntityManager.get())
+        resourceLoader = ResourceLoader(engine)
+
+        // Lighting: warm sun with shadows + soft sky ambient (1-band SH) + fog for depth.
+        sun = EntityManager.get().create()
+        LightManager.Builder(LightManager.Type.SUN)
+            .color(1.0f, 0.95f, 0.86f).intensity(3.4f).direction(-0.45f, -1.0f, 0.35f)
+            .sunAngularRadius(1.6f).castShadows(true)
+            .shadowOptions(LightManager.ShadowOptions().apply { mapSize = 2048; shadowCascades = 2; shadowFar = 70f; stable = false })
+            .build(engine, sun)
+        scene.addEntity(sun)
+        indirectLight = IndirectLight.Builder().irradiance(1, floatArrayOf(0.62f, 0.68f, 0.78f)).intensity(1.0f).build(engine)
+        scene.indirectLight = indirectLight
+        skybox = Skybox.Builder().color(0.72f, 0.82f, 0.95f, 1f).build(engine)
+        scene.skybox = skybox
+        view.fogOptions = View.FogOptions().apply {
+            enabled = true; distance = 40f; density = 0.006f; height = 0f; heightFalloff = 0.04f
+            color = floatArrayOf(0.86f, 0.84f, 0.86f); maximumOpacity = 0.85f
+        }
+
+        sky = Pool("game/env/sky.glb", 1, shadows = false)
+        road = Pool("game/env/road.glb", 7, shadows = false)
+        buildings = (0 until GameAssets.BUILDINGS).map { Pool("game/env/building_$it.glb", 9) }
+        trees = Pool("game/env/tree.glb", 34)
+        lamps = Pool("game/env/lamp.glb", 34)
+        benches = Pool("game/env/bench.glb", 12)
+        planters = Pool("game/env/planter.glb", 12)
+        billboards = (0 until GameAssets.BILLBOARDS).map { Pool("game/env/billboard_$it.glb", 3) }
+        finishArch = Pool("game/env/finish_arch.glb", 1)
+        foods = FoodCatalog.all.associate { it.key to Pool("game/foods/${it.key}.glb", 4) }
+        ringsHealthy = Pool("game/env/ring_healthy.glb", 24, shadows = false)
+        ringsUnhealthy = Pool("game/env/ring_unhealthy.glb", 24, shadows = false)
+        sparkHealthy = Pool("game/env/sparkle_healthy.glb", 30, shadows = false)
+        sparkUnhealthy = Pool("game/env/sparkle_unhealthy.glb", 30, shadows = false)
+        male = Character("game/characters/male.glb")
+        female = Character("game/characters/female.glb")
+        active = male
+        applyQuality(quality)
+
+        uiHelper.renderCallback = object : UiHelper.RendererCallback {
+            override fun onNativeWindowChanged(surface: Surface) {
+                swapChain?.let { engine.destroySwapChain(it) }
+                swapChain = engine.createSwapChain(surface)
+                surfaceView.display?.let { displayHelper.attach(renderer, it) }
+            }
+            override fun onDetachedFromSurface() {
+                displayHelper.detach()
+                swapChain?.let { engine.destroySwapChain(it); engine.flushAndWait() }
+                swapChain = null
+            }
+            override fun onResized(w: Int, h: Int) {
+                width = max(1, w); height = max(1, h)
+                view.viewport = Viewport(0, 0, width, height)
+                updateProjection()
+            }
+        }
+        uiHelper.attachTo(surfaceView)
+    }
+
+    private fun updateProjection() {
+        val aspect = width.toDouble() / height.toDouble()
+        val fov = if (aspect < 1.0) 62.0 else 48.0
+        camera.setProjection(fov, aspect, 0.2, 650.0, Camera.Fov.VERTICAL)
+    }
+
+    fun applyQuality(q: GraphicsQuality) {
+        quality = q
+        val high = q == GraphicsQuality.HIGH
+        view.isShadowingEnabled = high
+        view.antiAliasing = if (high) View.AntiAliasing.FXAA else View.AntiAliasing.NONE
+        view.multiSampleAntiAliasingOptions = View.MultiSampleAntiAliasingOptions().apply { enabled = high; sampleCount = 4 }
+        view.dynamicResolutionOptions = View.DynamicResolutionOptions().apply { enabled = !high; minScale = 0.6f; maxScale = 1.0f }
+        view.bloomOptions = View.BloomOptions().apply { enabled = high; strength = 0.12f; levels = 6 }
+        view.renderQuality = View.RenderQuality().apply { hdrColorBuffer = if (high) View.QualityLevel.MEDIUM else View.QualityLevel.LOW }
+    }
+
+    // ----------------------------------------------------------------- avatar
+    fun setAvatar(a: AvatarLook) {
+        if (look?.key == a.key) return
+        look = a
+        val c = if (a.female) female else male
+        if (c !== active) { active.show(false) }
+        active = c
+        active.show(true)
+        // hair style
+        for ((style, ris) in active.hair) ris.forEach { rm.setLayerMask(it, 0xff, if (style == a.hair) 0x01 else 0x00) }
+        // clothing / skin colours
+        GameAssets.BODY_ROLES.forEachIndexed { i, role -> color(active.primitiveMaterial(active.body, i), a.colors[role]) }
+        val head = active.asset.getFirstEntityByName("head")
+        color(active.primitiveMaterial(head, 1), a.colors["skin"])
+        for (side in listOf("L", "R")) {
+            color(active.primitiveMaterial(active.asset.getFirstEntityByName("hand_$side"), 0), a.colors["hand"])
+            color(active.primitiveMaterial(active.asset.getFirstEntityByName("wristband_$side"), 0), a.colors["accent"])
+            val shoe = active.asset.getFirstEntityByName("shoe_$side")
+            color(active.primitiveMaterial(shoe, 0), a.colors["shoe"])
+            color(active.primitiveMaterial(shoe, 1), a.colors["sole"])
+        }
+        active.hair[a.hair]?.let { ris -> ris.forEach { ri -> color(rm.getMaterialInstanceAt(ri, 0), a.colors["hair"]) } }
+        // face texture
+        val bmp = context.assets.open("game/${a.face}").use { BitmapFactory.decodeStream(it) }
+        val tex = Texture.Builder().width(bmp.width).height(bmp.height).levels(0xff).sampler(Texture.Sampler.SAMPLER_2D)
+            .format(Texture.InternalFormat.SRGB8_A8).build(engine)
+        TextureHelper.setBitmap(engine, tex, 0, bmp)
+        tex.generateMipmaps(engine)
+        active.primitiveMaterial(head, 0).setParameter("baseColorMap", tex, sampler)
+        faceTexture?.let { old -> engine.destroyTexture(old); textures.remove(old) }
+        faceTexture = tex; textures += tex
+        morph[0] = a.build; morph[1] = 0f; morph[2] = 0f
+        rm.setMorphWeights(active.bodyRi, morph, 0)
+    }
+
+    private fun color(mi: com.google.android.filament.MaterialInstance, rgb: List<Float>?) {
+        if (rgb == null || rgb.size < 3) return
+        mi.setParameter("baseColorFactor", Colors.RgbaType.SRGB, rgb[0], rgb[1], rgb[2], 1f)
+    }
+
+    // ------------------------------------------------------------- animation
+    private fun play(clip: String, fade: Float) {
+        if (clip == curClip) return
+        prevClip = curClip; prevT = curT; curClip = clip; curT = 0f; fadeDur = fade; fadeT = 0f
+    }
+
+    private fun clipIndex(name: String) = active.clips[name] ?: active.clips["idle"] ?: 0
+
+    private fun advanceAnimation(dt: Float, rate: Float) {
+        val anim = active.animator
+        val ci = clipIndex(curClip); val pi = clipIndex(prevClip)
+        val loopCur = curClip == "run" || curClip == "idle" || curClip.startsWith("dance")
+        val durC = anim.getAnimationDuration(ci); val durP = anim.getAnimationDuration(pi)
+        curT += dt * rate
+        if (loopCur) { if (durC > 0f) curT %= durC } else curT = min(curT, durC)
+        prevT = min(prevT + dt * rate, durP)
+        fadeT += dt
+        anim.applyAnimation(ci, curT)
+        if (fadeT < fadeDur) anim.applyCrossFade(pi, prevT, 1f - fadeT / fadeDur)
+        // procedural collect gesture layered on the arms
+        if (collectT >= 0f) {
+            collectT += dt
+            val k = if (collectT < 0.45f) sin(PI.toFloat() * collectT / 0.45f) else { collectT = -1f; 0f }
+            rotateJointX("upperarm_R", -1.9f * k)
+            rotateJointX("forearm_R", -0.7f * k)
+        }
+        anim.updateBoneMatrices()
+    }
+
+    private val jm = FloatArray(16)
+    private fun rotateJointX(name: String, angle: Float) {
+        val e = active.joints[name] ?: return
+        val ti = tm.getInstance(e)
+        tm.getTransform(ti, jm)
+        val c = cos(angle); val s = sin(angle)
+        // M = M * Rx(angle): update columns 1 and 2
+        for (r in 0..2) {
+            val c1 = jm[4 + r]; val c2 = jm[8 + r]
+            jm[4 + r] = c1 * c + c2 * s
+            jm[8 + r] = -c1 * s + c2 * c
+        }
+        tm.setTransform(ti, jm)
+    }
+
+    fun triggerCollect(healthy: Boolean, lane: Int, z: Float, y: Float) {
+        collectT = 0f
+        var n = 0
+        for (p in particles) {
+            if (p.life >= 0f) continue
+            p.life = 0f; p.healthy = healthy
+            p.x = -lane * Tuning.LANE_WIDTH; p.y = y; p.z = z
+            val a = n * 0.9f
+            p.vx = cos(a) * 2.6f; p.vz = sin(a) * 1.5f + 3f; p.vy = 2.5f + (n % 3)
+            if (++n >= 10) break
+        }
+    }
+
+    // ------------------------------------------------------------------ modes
+    fun showIntro() { mode = SceneMode.INTRO; play("idle", 0.3f) }
+    fun startRun() { mode = SceneMode.RUNNING; play("run", 0.25f) }
+    fun celebrate(c: Celebration) {
+        mode = SceneMode.FINISH
+        play(if (c == Celebration.FUNNY_FEMALE || c == Celebration.FUNNY_MALE) "dance_funny" else "dance_fit", 0.6f)
+    }
+
+    // ------------------------------------------------------------------ frame
+    private var lastNanos = 0L
+
+    /** Renders one frame. [run] may be null on the intro screen. */
+    fun frame(frameTimeNanos: Long, run: RunState?, paused: Boolean) {
+        val dt = if (lastNanos == 0L) 1f / 60f else ((frameTimeNanos - lastNanos) / 1e9f).coerceIn(0f, 0.05f)
+        lastNanos = frameTimeNanos
+        val step = if (paused) 0f else dt
+        val d = run?.distance ?: 0f
+        val px = -(run?.laneX ?: 0f)
+        val py = run?.y ?: 0f
+
+        // character pose
+        if (run != null && mode == SceneMode.RUNNING) {
+            when {
+                run.airborne -> play("jump", 0.12f)
+                run.sliding -> play("slide", 0.12f)
+                else -> play("run", 0.18f)
+            }
+        }
+        val rate = if (mode == SceneMode.RUNNING && curClip == "run") (run?.speed ?: Tuning.START_SPEED) / Tuning.START_SPEED else 1f
+        if (!paused) advanceAnimation(step, rate) else active.animator.updateBoneMatrices()
+        val targetLean = if (mode == SceneMode.RUNNING && run != null) ((-run.lane * Tuning.LANE_WIDTH) - px) * 0.09f else 0f
+        lean += (targetLean - lean) * min(1f, step * 10f)
+        val faceY = if (mode == SceneMode.INTRO) (PI.toFloat() + 0.35f * sin(introAngle)) else 0f
+        setTRS(active.root, px, py, d, if (mode == SceneMode.INTRO) faceY else 0f, 1f, lean)
+        if (run != null) {
+            val f = look?.female == true
+            morph[0] = run.athletic; morph[1] = if (f) 0f else run.fat; morph[2] = if (f) run.fat else 0f
+            rm.setMorphWeights(active.bodyRi, morph, 0)
+        }
+
+        // camera
+        when (mode) {
+            SceneMode.INTRO -> {
+                introAngle += step * 0.5f
+                follow(eye, 0f + 0.4f * sin(introAngle), 1.75f, -4.3f, step, 3f)
+                follow(target, 0f, 1.05f, 0f, step, 3f)
+            }
+            SceneMode.RUNNING -> {
+                follow(eye, px * 0.55f, 4.4f + py * 0.25f, d - 7.2f, step, 8f)
+                follow(target, px * 0.75f, 1.3f + py * 0.2f, d + 10f, step, 10f)
+            }
+            SceneMode.FINISH -> {
+                follow(eye, px - 2.4f, 1.8f, d + 4.6f, step, 1.6f)
+                follow(target, px, 1.05f, d, step, 2.2f)
+            }
+        }
+        camera.lookAt(eye[0].toDouble(), eye[1].toDouble(), eye[2].toDouble(), target[0].toDouble(), target[1].toDouble(), target[2].toDouble(), 0.0, 1.0, 0.0)
+
+        layoutWorld(d, run, frameTimeNanos)
+        updateParticles(step)
+
+        val sc = swapChain ?: return
+        if (!uiHelper.isReadyToRender) return
+        if (renderer.beginFrame(sc, frameTimeNanos)) {
+            renderer.render(view)
+            renderer.endFrame()
+        }
+    }
+
+    private fun follow(v: FloatArray, x: Float, y: Float, z: Float, dt: Float, rate: Float) {
+        val k = 1f - exp(-rate * max(dt, 1f / 120f))
+        v[0] += (x - v[0]) * k; v[1] += (y - v[1]) * k; v[2] += (z - v[2]) * k
+    }
+
+    private fun hash(i: Int): Int { var h = i * 374761393; h = (h xor (h ushr 13)) * 1274126177; return h xor (h ushr 16) }
+
+    private fun layoutWorld(d: Float, run: RunState?, nanos: Long) {
+        val z0 = d - VIEW_BEHIND; val z1 = d + VIEW_AHEAD
+        val len = run?.length ?: Tuning.TRACK_LENGTH
+        val high = quality == GraphicsQuality.HIGH
+        sky.begin(); sky.place(eye[0], 0f, eye[2], 0f); sky.end()
+
+        road.begin()
+        var k = floor(z0 / ROAD_SEG).toInt()
+        while (k * ROAD_SEG < z1 + ROAD_SEG && k * ROAD_SEG < len + 120f) { road.place(0f, 0f, k * ROAD_SEG, 0f); k++ }
+        road.end()
+
+        buildings.forEach { it.begin() }
+        for (side in intArrayOf(-1, 1)) {
+            var slot = floor(z0 / 13f).toInt()
+            while (slot * 13f < z1) {
+                val v = (abs(hash(slot * 2 + if (side > 0) 1 else 0)) % GameAssets.BUILDINGS)
+                val ok = buildings[v].place(side * 17.5f, 0f, slot * 13f + 6.5f, if (side > 0) PI.toFloat() else 0f)
+                if (!ok) buildings[(v + 1) % GameAssets.BUILDINGS].place(side * 17.5f, 0f, slot * 13f + 6.5f, if (side > 0) PI.toFloat() else 0f)
+                slot++
+            }
+        }
+        buildings.forEach { it.end() }
+
+        trees.begin(); lamps.begin(); benches.begin(); planters.begin()
+        var s = floor(z0 / 12f).toInt()
+        while (s * 12f < z1) {
+            for (side in intArrayOf(-1, 1)) {
+                val x = side * 6.9f
+                if ((s + if (side > 0) 1 else 0) % 2 == 0) trees.place(x, 0.18f, s * 12f, (hash(s) % 6).toFloat())
+                else lamps.place(x, 0.18f, s * 12f, if (side > 0) PI.toFloat() else 0f)
+                if (high && abs(hash(s * 5 + side)) % 5 == 0) benches.place(side * 5.6f, 0.18f, s * 12f + 6f, if (side > 0) -PI.toFloat() / 2 else PI.toFloat() / 2)
+                if (high && abs(hash(s * 7 + side)) % 6 == 0) planters.place(side * 5.8f, 0.18f, s * 12f + 3f, PI.toFloat() / 2)
+            }
+            s++
+        }
+        trees.end(); lamps.end(); benches.end(); planters.end()
+
+        billboards.forEach { it.begin() }
+        var b = floor(z0 / 150f).toInt()
+        while (b * 150f < z1) {
+            if (b > 0) billboards[abs(hash(b)) % GameAssets.BILLBOARDS].place(if (b % 2 == 0) 10.5f else -10.5f, 0f, b * 150f + 40f, PI.toFloat())
+            b++
+        }
+        billboards.forEach { it.end() }
+
+        finishArch.begin(); if (len in z0..(z1 + 200f)) finishArch.place(0f, 0f, len, 0f); finishArch.end()
+
+        // food items with their glow rings
+        foods.values.forEach { it.begin() }
+        ringsHealthy.begin(); ringsUnhealthy.begin()
+        if (run != null) {
+            val t = nanos / 1e9f
+            for (sp in run.spawns) {
+                if (sp.z < z0) continue
+                if (sp.z > z1) break
+                if (run.isTaken(sp.id)) continue
+                val x = -sp.lane * Tuning.LANE_WIDTH
+                val y = (if (sp.height == ItemHeight.HIGH) Tuning.HIGH_ITEM_Y else Tuning.GROUND_ITEM_Y) + 0.12f * sin(t * 2.6f + sp.id)
+                foods[sp.food.key]?.place(x, y, sp.z, t * 1.6f + sp.id, FOOD_SCALE)
+                (if (sp.food.healthy) ringsHealthy else ringsUnhealthy).place(x, 0.04f, sp.z, 0f, if (sp.height == ItemHeight.HIGH) 0.8f else 1.25f)
+            }
+        }
+        foods.values.forEach { it.end() }
+        ringsHealthy.end(); ringsUnhealthy.end()
+    }
+
+    private fun updateParticles(dt: Float) {
+        sparkHealthy.begin(); sparkUnhealthy.begin()
+        for (p in particles) {
+            if (p.life < 0f) continue
+            p.life += dt
+            if (p.life > 0.7f) { p.life = -1f; continue }
+            p.vy -= 9f * dt
+            p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt
+            val scale = 1.4f * (1f - p.life / 0.7f)
+            (if (p.healthy) sparkHealthy else sparkUnhealthy).place(p.x, p.y, p.z, p.life * 6f, scale)
+        }
+        sparkHealthy.end(); sparkUnhealthy.end()
+    }
+
+    fun resetFrameClock() { lastNanos = 0L }
+
+    fun destroy() {
+        uiHelper.detach()
+        swapChain?.let { engine.destroySwapChain(it) }
+        engine.flushAndWait()
+        assets.forEach { assetLoader.destroyAsset(it) }
+        textures.forEach { engine.destroyTexture(it) }
+        materialProvider.destroyMaterials()
+        materialProvider.destroy()
+        assetLoader.destroy()
+        resourceLoader.destroy()
+        engine.destroyEntity(sun)
+        indirectLight?.let { engine.destroyIndirectLight(it) }
+        skybox?.let { engine.destroySkybox(it) }
+        engine.destroyRenderer(renderer)
+        engine.destroyView(view)
+        engine.destroyScene(scene)
+        engine.destroyCameraComponent(cameraEntity)
+        EntityManager.get().destroy(cameraEntity)
+        engine.destroy()
+    }
+}

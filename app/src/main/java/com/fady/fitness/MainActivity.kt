@@ -21,6 +21,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -117,7 +118,7 @@ class MainActivity:ComponentActivity(){
      Row(Modifier.fillMaxWidth().padding(horizontal=14.dp,vertical=10.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)){
       IconButton(onClick={selectedId=null;tab=0}){Text("‹",fontSize=30.sp,color=AccentCyan)}
       Column(Modifier.weight(1f)){Text(listOf("ATHLETE PROFILE","TRAINING LOG","FOOD LOG","WEIGHT MANAGEMENT","PERFORMANCE ANALYTICS")[tab],color=AccentCyan,fontSize=10.sp,fontWeight=FontWeight.Bold);Text(profile.name, color=InkWhite,fontSize=21.sp,fontWeight=FontWeight.Bold)}
-      Text("FITNESS",color=MutedText,fontSize=10.sp,fontWeight=FontWeight.Bold)
+      Text("▶ PLAY",color=Color(0xFF031026),fontSize=11.sp,fontWeight=FontWeight.Black,modifier=Modifier.clip(RoundedCornerShape(12.dp)).background(Brush.horizontalGradient(listOf(Color(0xFF4CE38A),AccentCyan))).clickable{launchJourney(context,profile.avatarId)}.padding(horizontal=12.dp,vertical=8.dp))
      }
      Box(Modifier.weight(1f).fillMaxWidth().padding(horizontal=10.dp)){
       AnimatedContent(targetState=tab,label="screens"){t->when(t){
@@ -169,6 +170,9 @@ class MainActivity:ComponentActivity(){
      }
     }
     Spacer(Modifier.height(12.dp))
+    val ctx=LocalContext.current
+    Text("PLAY\nGAME",color=Color(0xFF031026),fontSize=10.sp,fontWeight=FontWeight.Black,lineHeight=12.sp,modifier=Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Brush.horizontalGradient(listOf(Color(0xFF4CE38A),AccentCyan))).clickable{launchJourney(ctx,null)}.padding(vertical=10.dp),textAlign=androidx.compose.ui.text.style.TextAlign.Center)
+    Spacer(Modifier.height(8.dp))
     listOf("BACKUP" to onBackup,"RESTORE" to onRestore).forEach{(label,action)->
      Text(label,color=AccentCyan,fontSize=10.sp,fontWeight=FontWeight.Bold,modifier=Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Color(0x1A38D5FF)).clickable(onClick=action).padding(vertical=10.dp),textAlign=androidx.compose.ui.text.style.TextAlign.Center)
      Spacer(Modifier.height(8.dp))
@@ -242,4 +246,9 @@ class MainActivity:ComponentActivity(){
  Box(modifier.clip(shape).background(if(selected)androidx.compose.ui.graphics.Brush.horizontalGradient(listOf(AccentBlue,AccentCyan.copy(alpha=.85f)))else androidx.compose.ui.graphics.Brush.horizontalGradient(listOf(Color(0x332B6BFF),Color(0x1A38D5FF)))).clickable(onClick=onClick).padding(vertical=11.dp),contentAlignment=Alignment.Center){
   Text(label,color=if(selected)Color(0xFF031026)else InkWhite,fontWeight=FontWeight.Bold,fontSize=12.sp,maxLines=1)
  }
+}
+
+/** Opens the Journey to Fitness mini-game. The game never reads or writes fitness records. */
+internal fun launchJourney(context:android.content.Context,avatar:String?){
+ context.startActivity(android.content.Intent(context,com.fady.fitness.game.JourneyActivity::class.java).apply{if(avatar!=null)putExtra("avatar",avatar)})
 }
