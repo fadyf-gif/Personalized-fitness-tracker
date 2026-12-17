@@ -535,7 +535,7 @@ def placeholder_face():
     return Image.new("RGB", (64, 64), (230, 180, 150))
 
 
-OUTLINE_W = 0.0085  # metres: ink line thickness for the cartoon look
+OUTLINE_W = 0.0125  # metres: ink line thickness for the cartoon look
 
 
 def hull(m, w):
@@ -543,7 +543,17 @@ def hull(m, w):
     faces show as a dark rim around the silhouette. Keeps skin weights and morph targets, so the line follows
     every animation and grows with the belly / curves morphs."""
     o = m.copy()
-    o.pos = o.pos + o.nrm * w
+    # open edges (waistbands, sleeve and neck openings) get no offset, so the shell never pokes out as a fringe
+    e = np.sort(np.concatenate([m.idx[:, [0, 1]], m.idx[:, [1, 2]], m.idx[:, [2, 0]]]), axis=1)
+    uniq, cnt = np.unique(e, axis=0, return_counts=True)
+    boundary = np.zeros(len(m.pos), bool)
+    boundary[uniq[cnt == 1].ravel()] = True
+    # also fade one ring in from the boundary for a smooth taper
+    near = np.zeros(len(m.pos), bool)
+    tri_b = boundary[m.idx].any(axis=1)
+    near[m.idx[tri_b].ravel()] = True
+    k = np.where(boundary, 0.0, np.where(near, 0.4, 1.0))[:, None]
+    o.pos = o.pos + o.nrm * w * k
     o.idx = o.idx[:, ::-1].copy()
     o.uv = None; o.col = None
     for t in o.targets:
