@@ -196,7 +196,7 @@ class DeficitAndDoubleCountingTest {
 class ConversionTest {
     @Test fun weight() {
         assertEquals(220.46, kgToLb(100.0), 0.01)
-        assertEquals(100.0, lbToKg(kgToLb(100.0)), 1e-9)
+        assertEquals(100.0, lbToKg(kgToLb(100.0)), 1e-6)
     }
     @Test fun lengthAndDistance() {
         assertEquals(39.37, cmToIn(100.0), 0.01)

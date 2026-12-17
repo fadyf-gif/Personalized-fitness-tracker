@@ -83,3 +83,12 @@ Calories come only from what the user enters: per serving × servings, per 100 g
 - **Sessions**: all resistance work on a day = 1 session; each duration activity = 1 session.
 - **Calories consumed** (weekly/monthly view) = average of *logged* days. Unlogged days are never counted as zero.
 - **Trend lines** are 5-point moving averages, drawn dashed and labelled "smoothed".
+
+## 9. Weight units (kg / lbs)
+
+- **Storage and calculation unit: kilograms only.** Every saved field (`weightKg`, `loadKg`, `goalWeightKg`, weigh-ins, `bodyWeightKg`) holds kg, and every calculation (BMR, TDEE, BMI, calorie estimates, projections, volume, e1RM) uses kg.
+- Conversion constants: 1 lb = 0.45359237 kg (exact by definition) and 1 kg = 2.2046226218 lb. Logic is in `shared/Units.kt`.
+- Input: every weight box has a kg/lbs selector beside it. Pounds are converted to kg when the value is saved. Changing the selector relabels the number you typed rather than converting it.
+- Reopening: a stored value is shown in the current display unit (rounded to 2 decimals). If that text is left unchanged, the original kg value is kept exactly, so re-saving never introduces rounding drift.
+- Display: the global preference (Profile → Units, also on the Goals tab) only affects how kg values are formatted. It is saved in `settings.json`; switching it never rewrites any record.
+- Lengths (waist, body measurements) and distance stay metric (cm / km).

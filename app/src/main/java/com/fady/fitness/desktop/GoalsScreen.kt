@@ -45,7 +45,7 @@ internal fun GoalsScreen(
     val mine = logs.filter { it.profileId == profile.id }
     val days = summarizeDays(profile, mine, foods, custom)
     val today = LocalDate.now().toEpochDay()
-    val feedback = remember(profile, mine, foods) { buildFeedback(profile, ctx, days, mine, today) }
+    val feedback = remember(profile, mine, foods, UnitPrefs.unit) { buildFeedback(profile, ctx, days, mine, today) }
 
     Column(Modifier.fillMaxSize().verticalScroll(scroll), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         feedback?.let { FeedbackCard(it) }
@@ -87,7 +87,8 @@ private fun buildFeedback(profile: FitnessProfile, ctx: EnergyContext, days: Map
             weights = weighIns(profile).map { epochDayOf(it.date) to it.weightKg },
             waists = (profile.measurements ?: emptyList()).mapNotNull { mm -> mm.waistCm?.let { epochDayOf(mm.date) to it } },
             strengthTrendUp = up,
-            strengthTrendTracked = tracked
+            strengthTrendTracked = tracked,
+            unit = UnitPrefs.unit
         )
     )
 }
@@ -119,26 +120,28 @@ private fun FeedbackCard(f: Feedback) {
 
 @Composable
 private fun PlanPanel(profile: FitnessProfile, ctx: EnergyContext, form: GoalForm, onSave: (FitnessProfile) -> Unit) {
-    val unit = weightUnit(profile)
+    // When the display unit changes, an untouched goal box re-opens in the new unit (stored kg unchanged).
+    androidx.compose.runtime.LaunchedEffect(UnitPrefs.unit) {
+        val o = form.goalOriginalKg
+        if (o != null && form.goalUnit != UnitPrefs.unit && form.goalWeight == weightEditText(o, form.goalUnit)) {
+            form.goalWeight = weightEditText(o, UnitPrefs.unit); form.goalUnit = UnitPrefs.unit
+        }
+        if (form.weighIn.isBlank()) form.weighInUnit = UnitPrefs.unit
+    }
     GlassPanel(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             SectionLabel("YOUR PLAN")
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text("Units", color = MutedText, fontSize = 11.sp)
-                listOf("kg", "lb").forEach { u ->
-                    SelectChip(u, unit == u) {
-                        if (u != unit) {
-                            form.goalWeight.toDoubleOrNull()?.let { v -> form.goalWeight = formatNumber(Math.round((if (u == "lb") kgToLb(v) else lbToKg(v)) * 10) / 10.0) }
-                            onSave(profile.copy(weightUnit = u))
-                        }
-                    }
-                }
-            }
-            NeonField(form.goalWeight, { form.goalWeight = it.filter { c -> c.isDigit() || c == '.' } }, "Goal weight ($unit)", Modifier.fillMaxWidth(),
-                supporting = "Current: ${fmtWeight(profile, ctx.weightKg)}")
-            Text("PLANNED RATE (KG PER WEEK)", color = MutedText, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+            UnitPreferenceSelector()
+            WeightField(
+                form.goalWeight, form.goalUnit, { form.goalWeight = it }, { form.goalUnit = it }, "Goal weight", Modifier.fillMaxWidth(),
+                supporting = "Current: ${fmtWeight(ctx.weightKg)}"
+            )
+            Text("PLANNED RATE (${UnitPrefs.unit.symbol.uppercase()} PER WEEK)", color = MutedText, fontSize = 10.sp, fontWeight = FontWeight.Bold)
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                listOf("0.25", "0.5", "0.75", "1").forEach { r -> SelectChip("$r kg", form.weeklyRate == r || form.weeklyRate == formatNumber(r.toDouble())) { form.weeklyRate = r } }
+                // Rates are kg values underneath; labels follow the display unit.
+                listOf("0.25", "0.5", "0.75", "1").forEach { r ->
+                    SelectChip(fmtWeight(r.toDouble(), 2), form.weeklyRate == r || form.weeklyRate == formatNumber(r.toDouble())) { form.weeklyRate = r }
+                }
             }
             Text("ACTIVITY LEVEL", color = MutedText, fontSize = 10.sp, fontWeight = FontWeight.Bold)
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -156,13 +159,15 @@ private fun PlanPanel(profile: FitnessProfile, ctx: EnergyContext, form: GoalFor
                 color = MutedText, fontSize = 11.sp
             )
             GlowButton("Save plan", Modifier.fillMaxWidth()) {
-                val gw = form.goalWeight.toDoubleOrNull()?.let { if (unit == "lb") lbToKg(it) else it }
+                // Converted to kg on save; kg is what the profile stores.
+                val gw = WeightInput(form.goalWeight, form.goalUnit, form.goalOriginalKg).toKgOrNull()
                 val rate = form.weeklyRate.toDoubleOrNull()
                 when {
-                    form.goalWeight.isNotBlank() && (gw == null || gw !in 30.0..350.0) -> form.status = "Enter a goal weight between ${if (unit == "lb") "66–770 lb" else "30–350 kg"}."
-                    rate == null || rate !in 0.0..1.0 -> form.status = "Choose a weekly rate up to 1 kg."
+                    form.goalWeight.isNotBlank() && (gw == null || gw !in 30.0..350.0) -> form.status = "Enter a goal weight between ${weightRangeMessage(30.0, 350.0, form.goalUnit)}."
+                    rate == null || rate !in 0.0..1.0 -> form.status = "Choose a weekly rate up to ${fmtWeight(1.0, 2)}."
                     else -> {
                         onSave(profile.copy(goalWeightKg = gw, weeklyGoalKg = rate, activityLevel = form.activity, energyMethod = form.method))
+                        form.goalOriginalKg = gw
                         form.status = "Plan saved."
                     }
                 }
@@ -181,7 +186,7 @@ private fun PlanPanel(profile: FitnessProfile, ctx: EnergyContext, form: GoalFor
                     { mod -> MetricTile("TDEE (ACTIVITY)", "$tdee kcal", "BMR × ${ctx.level.factor}", modifier = mod) },
                     { mod -> MetricTile("MAINTENANCE USED", "${m.maintenance} kcal", m.basis, modifier = mod) },
                     { mod -> MetricTile("DAILY TARGET", "${plan.dailyTarget} kcal", "Recommended intake", color = AccentCyan, modifier = mod) },
-                    { mod -> MetricTile("DAILY DEFICIT", "${plan.plannedDailyDeficit} kcal", "${formatNumber(plan.weeklyLossKg)} kg/week × 7,700 ÷ 7", modifier = mod) },
+                    { mod -> MetricTile("DAILY DEFICIT", "${plan.plannedDailyDeficit} kcal", "${fmtWeight(plan.weeklyLossKg, 2)}/week (${formatNumber(plan.weeklyLossKg)} kg × 7,700 ÷ 7)", modifier = mod) },
                     { mod ->
                         MetricTile(
                             "TIME TO GOAL", plan.daysToGoal?.let { "~${(it / 7.0).let { w -> Math.round(w * 10) / 10.0 }} weeks" } ?: "—",
@@ -219,7 +224,7 @@ private fun WeekPanel(profile: FitnessProfile, ctx: EnergyContext, days: Map<Lon
                     },
                     { mod ->
                         MetricTile("CUMULATIVE BALANCE", if (foodDays.isEmpty()) "—" else "${signedRange(cumulative)} kcal",
-                            if (foodDays.isEmpty()) "Log food to see this" else "≈ ${formatNumber(Math.round(kgFromDeficit(cumulative.mid.toDouble()) * 100) / 100.0)} kg (planning estimate)",
+                            if (foodDays.isEmpty()) "Log food to see this" else "≈ ${fmtWeight(kgFromDeficit(cumulative.mid.toDouble()), 2)} (planning estimate)",
                             color = if (cumulative.mid >= 0) GoodGreen else AmberSoft, modifier = mod)
                     }
                 ), 2
@@ -241,15 +246,14 @@ private fun WeekPanel(profile: FitnessProfile, ctx: EnergyContext, days: Map<Lon
 
 @Composable
 private fun MeasurementPanel(profile: FitnessProfile, form: GoalForm, onSave: (FitnessProfile) -> Unit) {
-    val unit = weightUnit(profile)
     GlassPanel(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             SectionLabel("WEIGH-IN & BODY MEASUREMENTS")
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                NeonField(form.weighIn, { form.weighIn = it.filter { c -> c.isDigit() || c == '.' } }, "Today's weight ($unit)", Modifier.weight(1f))
+                WeightField(form.weighIn, form.weighInUnit, { form.weighIn = it }, { form.weighInUnit = it }, "Today's weight", Modifier.weight(1f))
                 GlowButton("Log", primary = false) {
-                    val v = form.weighIn.toDoubleOrNull()?.let { if (unit == "lb") lbToKg(it) else it }
-                    if (v == null || v !in 25.0..350.0) { form.status = "Enter a realistic body weight."; return@GlowButton }
+                    val v = WeightInput(form.weighIn, form.weighInUnit).toKgOrNull()
+                    if (v == null || v !in 25.0..350.0) { form.status = "Enter a body weight between ${weightRangeMessage(25.0, 350.0, form.weighInUnit)}."; return@GlowButton }
                     val today = LocalDate.now().toEpochDay()
                     val history = (profile.weightHistory ?: emptyList()).filterNot { epochDayOf(it.date) == today } + WeightEntry(System.currentTimeMillis(), v)
                     onSave(profile.copy(weightKg = v, weightHistory = history.sortedBy { it.date }))
@@ -322,7 +326,7 @@ private fun GuidePanel() {
             }
             listOf(
                 "The 7,700 kcal/kg rule is a planning approximation, not a guaranteed conversion. Real loss usually slows over time because a smaller body uses less energy and the body adapts (metabolic adaptation).",
-                "Day-to-day scale changes are mostly water — salt, carbohydrate, hormones and a hard workout can shift it by 1–2 kg. Look at the trend over several weeks.",
+                "Day-to-day scale changes are mostly water — salt, carbohydrate, hormones and a hard workout can shift it by 1–2 kg (about 2–4 lbs). Look at the trend over several weeks.",
                 "Food intake is usually the biggest lever. Activity helps health, fitness and muscle retention; it is not something to 'earn' food with, and extra exercise to cancel out eating isn't recommended.",
                 "Your daily target is not raised when you exercise. Exercise calories are estimates with real uncertainty, so eating them all back can erase the deficit. If you feel unusually hungry or tired, a slower rate is a sensible choice.",
                 "Strength training while losing weight helps preserve muscle. Body composition can change even when weight barely moves — that's why the app also tracks waist, strength and consistency.",

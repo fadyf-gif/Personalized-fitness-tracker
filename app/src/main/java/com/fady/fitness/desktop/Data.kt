@@ -41,6 +41,17 @@ internal fun loadSavedFoods():List<SavedFood> = readList<SavedFood>(savedFoodsFi
 internal fun saveSavedFoods(v:List<SavedFood>){savedFoodsFile.writeText(gson.toJson(v))}
 internal fun loadSavedMeals():List<SavedMeal> = readList<SavedMeal>(savedMealsFile).filter{it.name!=null}.map{it.copy(items=it.items?:emptyList())}
 internal fun saveSavedMeals(v:List<SavedMeal>){savedMealsFile.writeText(gson.toJson(v))}
+// ---- Global display unit (settings.json). Display only: stored data stays in kg. ----
+internal object UnitPrefs { var unit by mutableStateOf(WeightUnit.KG) }
+internal data class AppSettings(val weightUnit: String? = null)
+private val settingsFile get()=File(appDirectory,"settings.json")
+internal fun loadSettings():AppSettings = runCatching{if(!settingsFile.exists())AppSettings() else gson.fromJson(settingsFile.readText(),AppSettings::class.java)?:AppSettings()}.getOrDefault(AppSettings())
+/** Reads the saved preference; with none saved, honours an "lb" choice made on a profile in an earlier build. */
+internal fun initUnitPreference(profiles:List<FitnessProfile>){
+ val saved=loadSettings().weightUnit
+ UnitPrefs.unit = if(saved!=null) WeightUnit.of(saved) else if(profiles.any{WeightUnit.of(it.weightUnit)==WeightUnit.LB}) WeightUnit.LB else WeightUnit.KG
+}
+internal fun setWeightUnit(u:WeightUnit){UnitPrefs.unit=u;runCatching{settingsFile.writeText(gson.toJson(AppSettings(u.name)))}}
 internal fun chooseProfilePhoto():String?=null
 internal fun captureWebcamPhoto():String?=null
 // ---------------------------------------------------------------------------------------------
@@ -126,7 +137,11 @@ internal class ProfileForm(p: FitnessProfile) {
     var age by mutableStateOf(if (p.age > 0) p.age.toString() else "")
     var sex by mutableStateOf(p.sex)
     var height by mutableStateOf(formatInput(p.heightCm))
-    var weight by mutableStateOf(formatInput(p.weightKg))
+    var weightUnit by mutableStateOf(UnitPrefs.unit)
+    var weightOriginalKg by mutableStateOf(p.weightKg.takeIf { it > 0 })
+    var weight by mutableStateOf(weightEditText(p.weightKg, UnitPrefs.unit))
+    /** Body weight typed in the form, converted to kg (null if blank/invalid). */
+    val weightKg: Double? get() = WeightInput(weight, weightUnit, weightOriginalKg).toKgOrNull()
     var activeCalories by mutableStateOf(p.averageDailyActiveCalories?.toString().orEmpty())
     var message by mutableStateOf("Profile information is stored on this PC.")
 }
@@ -137,6 +152,13 @@ internal class TrainingForm {
     var dropdown by mutableStateOf(false)
     var dateText by mutableStateOf(LocalDate.now().toString())
     var weight by mutableStateOf("20")
+    /** Unit chosen beside the weight-lifted box; defaults to the global display unit. */
+    var weightUnit by mutableStateOf(UnitPrefs.unit)
+    /** Exact kg of a reopened workout, kept if its weight text is left unchanged. */
+    var weightOriginalKg by mutableStateOf<Double?>(null)
+    /** Id of the workout being edited, or null when logging a new one. */
+    var editingId by mutableStateOf<String?>(null)
+    val weightInput: WeightInput get() = WeightInput(weight, weightUnit, weightOriginalKg)
     var setsText by mutableStateOf("3")
     var repsPerSet by mutableStateOf(listOf("10", "10", "10"))
     var duration by mutableStateOf("30")
@@ -166,8 +188,42 @@ internal class TrainingForm {
         resistance = ""; cadence = ""; avgHeartRate = ""
         intensityIndex = 0; strengthMinutes = ""
         val info = ExerciseLibrary.find(name)
+        weightOriginalKg = null
         if (info != null && info.isResistance && !info.weighted) weight = "0"
     }
+
+    /** Reopens a saved workout for editing; its load is shown in the current display unit. */
+    fun loadForEdit(log: WorkoutLog, canonical: String) {
+        select(canonical)
+        search = canonical
+        editingId = log.id
+        dateText = java.time.Instant.ofEpochMilli(log.date).atZone(ZoneId.systemDefault()).toLocalDate().toString()
+        if (log.sets > 0) {
+            val opened = WeightInput.reopen(log.loadKg, UnitPrefs.unit)
+            weight = if (log.loadKg <= 0.0) "0" else opened.text
+            weightUnit = UnitPrefs.unit
+            weightOriginalKg = log.loadKg
+            setsText = log.sets.toString()
+            repsPerSet = log.repsPerSet.map { it.toString() }.ifEmpty { List(log.sets) { (log.reps / log.sets.coerceAtLeast(1)).toString() } }
+            restSeconds = (log.restSeconds ?: 90).toString()
+            strengthMinutes = log.minutes.takeIf { it > 0 }?.toString().orEmpty()
+            effort = log.intensityLabel ?: ResistanceEffort.MODERATE
+            style = log.trainingStyle ?: TrainingStyle.TRADITIONAL
+        } else {
+            duration = log.minutes.toString()
+            distance = log.distanceKm.takeIf { it > 0 }?.let { formatNumber(it) }.orEmpty()
+            speed = log.speedKph?.let { formatNumber(it) }.orEmpty()
+            incline = log.inclinePercent?.let { formatNumber(it) }.orEmpty()
+            resistance = log.resistanceLevel?.let { formatNumber(it) }.orEmpty()
+            cadence = log.cadencePerMin?.let { formatNumber(it) }.orEmpty()
+            avgHeartRate = log.averageHeartRateBpm?.toString().orEmpty()
+            val info = ExerciseLibrary.find(canonical)
+            intensityIndex = info?.intensities?.indexOfFirst { it.label == log.intensityLabel }?.takeIf { it >= 0 } ?: 0
+        }
+        status = "Editing ${log.activity} from ${dateText}. Save to update it, or Cancel."
+    }
+
+    fun cancelEdit() { editingId = null; weightOriginalKg = null; dateText = LocalDate.now().toString(); status = "Edit cancelled." }
 }
 
 internal class UiState(profile: FitnessProfile) {
@@ -207,7 +263,10 @@ internal class FoodForm {
 }
 
 internal class GoalForm(p: FitnessProfile) {
-    var goalWeight by mutableStateOf(p.goalWeightKg?.let { formatNumber(it) }.orEmpty())
+    var goalUnit by mutableStateOf(UnitPrefs.unit)
+    var goalOriginalKg by mutableStateOf(p.goalWeightKg)
+    var goalWeight by mutableStateOf(p.goalWeightKg?.let { weightEditText(it, UnitPrefs.unit) }.orEmpty())
+    var weighInUnit by mutableStateOf(UnitPrefs.unit)
     var weeklyRate by mutableStateOf(formatNumber(p.weeklyGoalKg ?: 0.5))
     var activity by mutableStateOf(ActivityLevel.of(p.activityLevel).name)
     var method by mutableStateOf(EnergyMethod.of(p.energyMethod).name)

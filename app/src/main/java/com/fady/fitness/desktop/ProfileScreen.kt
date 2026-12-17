@@ -18,6 +18,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -35,6 +36,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.fady.fitness.shared.FitnessProfile
+import com.fady.fitness.shared.weightEditText
+import com.fady.fitness.shared.weightRangeMessage
 import android.graphics.BitmapFactory
 
 private class ProfileMetrics(val bmi: Double?, val bmr: Int?, val active: Int?, val daily: Int?)
@@ -51,9 +54,20 @@ internal fun ProfileScreen(
     onTakePhoto: () -> Unit = {}
 ) {
     var editing by remember(profile.id) { mutableStateOf(false) }
+    // When the global unit changes, an untouched weight box re-opens in the new unit (stored kg unchanged).
+    // A weigh-in logged elsewhere also refreshes an untouched box.
+    LaunchedEffect(UnitPrefs.unit, profile.weightKg) {
+        val orig = form.weightOriginalKg
+        val untouched = orig == null || form.weight == weightEditText(orig, form.weightUnit)
+        if (untouched && profile.weightKg > 0 && (orig != profile.weightKg || form.weightUnit != UnitPrefs.unit)) {
+            form.weightOriginalKg = profile.weightKg
+            form.weight = weightEditText(profile.weightKg, UnitPrefs.unit); form.weightUnit = UnitPrefs.unit
+        }
+    }
     val age = form.age.toIntOrNull() ?: 0
     val height = form.height.toDoubleOrNull() ?: 0.0
-    val weight = form.weight.toDoubleOrNull() ?: 0.0
+    // Calculations always use kilograms, whatever unit the box is in.
+    val weight = form.weightKg ?: 0.0
     val bmr = basalMetabolicRate(age, form.sex, weight, height)
     val active = form.activeCalories.toIntOrNull()
     val metrics = ProfileMetrics(
@@ -85,6 +99,7 @@ internal fun ProfileScreen(
                 AvatarPanel(avatarKey, form.message, choosePhoto, takePhoto, pickAvatar)
                 EditPanel(form, profile, true, onSave)
             }
+            UnitsPanel()
             Explainer()
         }
     } else {
@@ -105,6 +120,7 @@ internal fun ProfileScreen(
                     AvatarPanel(avatarKey, form.message, choosePhoto, takePhoto, pickAvatar)
                     EditPanel(form, profile, false, onSave)
                 }
+                UnitsPanel()
                 Explainer()
             }
         }
@@ -143,7 +159,7 @@ private fun HeroCard(form: ProfileForm, photo: ImageBitmap?, avatarKey: String, 
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     InfoChip("Height", if (form.height.isBlank()) "—" else "${form.height} cm")
-                    InfoChip("Weight", if (form.weight.isBlank()) "—" else "${form.weight} kg")
+                    InfoChip("Weight", form.weightKg?.takeIf { it > 0 }?.let { fmtWeight(it) } ?: "—")
                 }
             }
         }
@@ -286,7 +302,7 @@ private fun EditPanel(form: ProfileForm, profile: FitnessProfile, portrait: Bool
                 NeonField(form.height, { form.height = it.filter { c -> c.isDigit() || c == '.' } }, "Height (cm)", mod)
             }
             val weightField: @Composable (Modifier) -> Unit = { mod ->
-                NeonField(form.weight, { form.weight = it.filter { c -> c.isDigit() || c == '.' } }, "Weight (kg)", mod)
+                WeightField(form.weight, form.weightUnit, { form.weight = it }, { form.weightUnit = it }, "Body weight", mod)
             }
             if (portrait) {
                 ageField(Modifier.fillMaxWidth()); heightField(Modifier.fillMaxWidth()); weightField(Modifier.fillMaxWidth())
@@ -303,13 +319,13 @@ private fun EditPanel(form: ProfileForm, profile: FitnessProfile, portrait: Bool
             GlowButton("Save profile", Modifier.fillMaxWidth()) {
                 val pAge = form.age.toIntOrNull() ?: 0
                 val pHeight = form.height.toDoubleOrNull() ?: 0.0
-                val pWeight = form.weight.toDoubleOrNull() ?: 0.0
+                val pWeight = form.weightKg ?: 0.0
                 val pActive = form.activeCalories.toIntOrNull()
                 if (form.name.isBlank() || form.sex !in listOf("Male", "Female") || pAge !in 18..110 ||
                     pHeight !in 100.0..250.0 || pWeight !in 25.0..350.0 ||
                     (form.activeCalories.isNotBlank() && (pActive == null || pActive !in 0..10000))
                 ) {
-                    form.message = "Check the name, age, height, weight, and active-calorie average."
+                    form.message = "Check the name, age (18–110), height (100–250 cm), weight (${weightRangeMessage(25.0, 350.0, form.weightUnit)}) and active-calorie average."
                 } else {
                     onSave(
                         profile.copy(
@@ -318,10 +334,26 @@ private fun EditPanel(form: ProfileForm, profile: FitnessProfile, portrait: Bool
                             averageDailyActiveCalories = pActive
                         )
                     )
+                    form.weightOriginalKg = pWeight
                     form.message = "Profile saved."
                 }
             }
             Text(form.message, color = MutedText, fontSize = 11.sp)
+        }
+    }
+}
+
+@Composable
+private fun UnitsPanel() {
+    GlassPanel(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            SectionLabel("UNITS")
+            UnitPreferenceSelector()
+            Text(
+                "Applies to every screen: body weight, goals, lifts, history and graphs. Values are always stored in kilograms, " +
+                    "so switching never changes your records or calculations. You can still type any weight in either unit using the selector beside each box.",
+                color = MutedText, fontSize = 11.sp
+            )
         }
     }
 }
@@ -332,7 +364,7 @@ private fun Explainer() {
         Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             SectionLabel("HOW THE ESTIMATES WORK")
             Text(
-                "BMI = weight (kg) ÷ height (m)². Adult BMI categories are screening ranges, not a body-fat measurement.",
+                "BMI = weight (kg) ÷ height (m)²; a weight entered in pounds is converted to kg first (1 lb = 0.45359237 kg). Adult BMI categories are screening ranges, not a body-fat measurement.",
                 color = MutedText, fontSize = 12.sp
             )
             Text(

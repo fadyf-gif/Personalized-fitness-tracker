@@ -58,9 +58,17 @@ internal fun TrainingScreen(
     portrait: Boolean,
     onSave: (WorkoutLog) -> Unit,
     onDelete: (String) -> Unit,
-    onAddCustom: (TrainingTemplate) -> Unit
+    onAddCustom: (TrainingTemplate) -> Unit,
+    onUpdate: (WorkoutLog) -> Unit = {}
 ) {
     val custom = remember(customExercises) { customExercises.map { it.toExerciseInfo() } }
+    // Follow the global unit unless the user is mid-entry with a different unit chosen on purpose.
+    androidx.compose.runtime.LaunchedEffect(UnitPrefs.unit) {
+        val o = form.weightOriginalKg
+        if (o != null && form.weight == weightEditText(o, form.weightUnit)) {
+            form.weight = weightEditText(o, UnitPrefs.unit); form.weightUnit = UnitPrefs.unit
+        } else if (o == null && form.editingId == null && form.weight in listOf("", "0", "20")) form.weightUnit = UnitPrefs.unit
+    }
     val selected = ExerciseLibrary.find(form.selectedName, custom) ?: ExerciseLibrary.all.first()
     val myLogs = logs.filter { it.profileId == profile.id }
     val visibleLogs = myLogs.filter { canonicalName(it.activity, custom) == selected.name }
@@ -74,15 +82,15 @@ internal fun TrainingScreen(
 
     if (portrait) {
         Column(Modifier.fillMaxSize().verticalScroll(pageScroll), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            EntryPanel(profile, custom, selected, form, true, onSave, onAddCustom, Modifier.fillMaxWidth())
-            HistoryPanel(profile, selected.name, visibleLogs, myLogs, custom, onDelete, null, Modifier.fillMaxWidth())
+            EntryPanel(profile, custom, selected, form, true, onSave, onUpdate, myLogs, onAddCustom, Modifier.fillMaxWidth())
+            HistoryPanel(profile, selected.name, visibleLogs, myLogs, custom, onDelete, { form.loadForEdit(it, canonicalName(it.activity, custom)) }, null, Modifier.fillMaxWidth())
         }
     } else {
         Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             Column(Modifier.weight(1f).fillMaxHeight().verticalScroll(formScroll)) {
-                EntryPanel(profile, custom, selected, form, false, onSave, onAddCustom, Modifier.fillMaxWidth())
+                EntryPanel(profile, custom, selected, form, false, onSave, onUpdate, myLogs, onAddCustom, Modifier.fillMaxWidth())
             }
-            HistoryPanel(profile, selected.name, visibleLogs, myLogs, custom, onDelete, listState, Modifier.weight(1.05f).fillMaxHeight())
+            HistoryPanel(profile, selected.name, visibleLogs, myLogs, custom, onDelete, { form.loadForEdit(it, canonicalName(it.activity, custom)) }, listState, Modifier.weight(1.05f).fillMaxHeight())
         }
     }
 }
@@ -95,6 +103,8 @@ private fun EntryPanel(
     form: TrainingForm,
     portrait: Boolean,
     onSave: (WorkoutLog) -> Unit,
+    onUpdate: (WorkoutLog) -> Unit,
+    myLogs: List<WorkoutLog>,
     onAddCustom: (TrainingTemplate) -> Unit,
     modifier: Modifier
 ) {
@@ -104,7 +114,7 @@ private fun EntryPanel(
 
     GlassPanel(modifier) {
         Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            SectionLabel("NEW SESSION")
+            SectionLabel(if (form.editingId != null) "EDIT SESSION" else "NEW SESSION")
             NeonField(
                 form.dateText, { form.dateText = it }, "Training date (YYYY-MM-DD)", Modifier.fillMaxWidth(),
                 supporting = "Defaults to today. Change it to backdate a session."
@@ -155,8 +165,12 @@ private fun EntryPanel(
                 CardioEstimatePreview(profile, selected, form)
             }
 
-            GlowButton("Save training entry", Modifier.fillMaxWidth()) {
-                saveEntry(profile, selected, form, setCount, onSave)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                GlowButton(if (form.editingId != null) "Update training entry" else "Save training entry", Modifier.weight(1f)) {
+                    val original = myLogs.firstOrNull { it.id == form.editingId }
+                    saveEntry(profile, selected, form, setCount, original) { log -> if (original != null) onUpdate(log) else onSave(log) }
+                }
+                if (form.editingId != null) GlowButton("Cancel", primary = false) { form.cancelEdit() }
             }
             Text(form.status, color = MutedText, fontSize = 11.sp)
 
@@ -215,9 +229,11 @@ private fun CustomExerciseForm(form: TrainingForm, onAddCustom: (TrainingTemplat
 private fun StrengthFields(form: TrainingForm, info: ExerciseInfo, setCount: Int, totalReps: Int, portrait: Boolean) {
     val seconds = info.measure == "seconds"
     val weightField: @Composable (Modifier) -> Unit = { mod ->
-        NeonField(
-            form.weight, { form.weight = it.filter { c -> c.isDigit() || c == '.' } },
-            if (info.weighted) "Weight lifted (kg)" else "Added load (kg, 0 = bodyweight)", mod
+        WeightField(
+            form.weight, form.weightUnit, { form.weight = it }, { form.weightUnit = it },
+            if (info.weighted) "Weight lifted" else "Added load (0 = bodyweight)", mod,
+            supporting = form.weightInput.toKgOrNull()?.takeIf { it > 0 && form.weightUnit != UnitPrefs.unit }
+                ?.let { "= ${fmtWeight(it, 2)}" }
         )
     }
     val setsField: @Composable (Modifier) -> Unit = { mod ->
@@ -292,7 +308,7 @@ private fun CardioEstimatePreview(profile: FitnessProfile, info: ExerciseInfo, f
         "ESTIMATED CALORIES (GROSS)", est?.gross,
         if (est == null) listOf(if (kg <= 0) "Add your weight in Profile to estimate calories." else "")
         else listOf(
-            "Net above resting: ${est.net.label()} · ${formatNumber(met!!.first.let { Math.round(it * 10) / 10.0 })} MET via ${met.second} · ${formatNumber(kg)} kg",
+            "Net above resting: ${est.net.label()} · ${formatNumber(met!!.first.let { Math.round(it * 10) / 10.0 })} MET via ${met.second} · ${fmtWeight(kg)}",
             "Shown as a range because MET values describe an average person; your real cost can differ by about ±15%."
         )
     )
@@ -365,14 +381,17 @@ private fun CardioFieldsBlock(form: TrainingForm, selected: ExerciseInfo, portra
     )
 }
 
-private fun saveEntry(profile: FitnessProfile, selected: ExerciseInfo, form: TrainingForm, setCount: Int, onSave: (WorkoutLog) -> Unit) {
+private fun saveEntry(profile: FitnessProfile, selected: ExerciseInfo, form: TrainingForm, setCount: Int, original: WorkoutLog?, onSave: (WorkoutLog) -> Unit) {
     val parsedDate = runCatching { LocalDate.parse(form.dateText.trim()) }.getOrNull()
     if (parsedDate == null) { form.status = "Date must use YYYY-MM-DD."; return }
     if (parsedDate.isAfter(LocalDate.now())) { form.status = "The date cannot be in the future."; return }
     val timestamp = parsedDate.atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
-    val kgBody = bodyWeightOn(profile, timestamp).takeIf { it > 0 }
+    // Body weight recorded on the original log is kept when editing; new logs use the weigh-in history.
+    val kgBody = (original?.bodyWeightKg ?: bodyWeightOn(profile, timestamp)).takeIf { it > 0 }
+    val baseId = original?.id ?: java.util.UUID.randomUUID().toString()
     if (selected.isResistance) {
-        val kg = form.weight.ifBlank { "0" }.toDoubleOrNull()
+        // Converted to kilograms here; kg is the only unit ever stored.
+        val kg = if (form.weight.isBlank()) 0.0 else form.weightInput.toKgOrNull()
         val reps = form.repsPerSet.map { it.toIntOrNull() ?: 0 }
         val rest = form.restSeconds.ifBlank { "90" }.toIntOrNull()
         val minutes = form.strengthMinutes.ifBlank { "0" }.toIntOrNull()
@@ -386,14 +405,15 @@ private fun saveEntry(profile: FitnessProfile, selected: ExerciseInfo, form: Tra
         val est = kgBody?.let { estimateResistanceSession(listOf(block), it) }
         onSave(
             WorkoutLog(
-                profileId = profile.id, activity = selected.name, category = selected.category,
+                id = baseId, profileId = profile.id, notes = original?.notes ?: "", skips = original?.skips ?: 0, activity = selected.name, category = selected.category,
                 date = timestamp, minutes = minutes, calories = est?.estimate?.gross?.mid ?: 0, loadKg = kg!!,
                 sets = setCount, reps = reps.sum(), repsPerSet = reps,
                 intensityLabel = form.effort, restSeconds = rest, trainingStyle = form.style, bodyWeightKg = kgBody,
                 caloriesLow = est?.estimate?.gross?.low, caloriesHigh = est?.estimate?.gross?.high
             )
         )
-        form.status = "Saved: ${selected.name} · ${reps.sum()} total ${if (selected.measure == "seconds") "seconds" else "reps"}."
+        form.status = "${if (original != null) "Updated" else "Saved"}: ${selected.name} · ${if (kg!! > 0) fmtWeight(kg, 2) + " · " else ""}${reps.sum()} total ${if (selected.measure == "seconds") "seconds" else "reps"}."
+        form.editingId = null; form.weightOriginalKg = null
     } else {
         val mins = form.duration.toIntOrNull()
         val speedValue = form.speed.toDoubleOrNull()
@@ -417,7 +437,7 @@ private fun saveEntry(profile: FitnessProfile, selected: ExerciseInfo, form: Tra
         val est = if (met != null && kgBody != null) estimateFromMet(met, kgBody, mins.toDouble()) else null
         onSave(
             WorkoutLog(
-                profileId = profile.id, activity = selected.name, category = selected.category,
+                id = baseId, profileId = profile.id, notes = original?.notes ?: "", skips = original?.skips ?: 0, activity = selected.name, category = selected.category,
                 date = timestamp, minutes = mins, calories = est?.gross?.mid ?: 0,
                 distanceKm = distanceParsed ?: 0.0,
                 speedKph = speedValue, inclinePercent = inclineValue,
@@ -427,7 +447,8 @@ private fun saveEntry(profile: FitnessProfile, selected: ExerciseInfo, form: Tra
                 caloriesLow = est?.gross?.low, caloriesHigh = est?.gross?.high
             )
         )
-        form.status = "Saved: ${selected.name} · $mins minutes${est?.let { " · ${it.gross.label()} (estimate)" }.orEmpty()}."
+        form.status = "${if (original != null) "Updated" else "Saved"}: ${selected.name} · $mins minutes${est?.let { " · ${it.gross.label()} (estimate)" }.orEmpty()}."
+        form.editingId = null
     }
 }
 
@@ -439,6 +460,7 @@ private fun HistoryPanel(
     allMine: List<WorkoutLog>,
     custom: List<ExerciseInfo>,
     onDelete: (String) -> Unit,
+    onEdit: (WorkoutLog) -> Unit,
     listState: LazyListState?,
     modifier: Modifier
 ) {
@@ -452,11 +474,11 @@ private fun HistoryPanel(
                 Text("No sessions recorded for $selectedName yet.", color = MutedText, modifier = Modifier.padding(top = 12.dp))
             } else if (listState != null) {
                 LazyColumn(state = listState, verticalArrangement = Arrangement.spacedBy(9.dp)) {
-                    items(logs, key = { it.id }) { log -> HistoryItem(log, profile, byDay, custom, onDelete) }
+                    items(logs, key = { it.id }) { log -> HistoryItem(log, profile, byDay, custom, onDelete, onEdit) }
                 }
             } else {
                 Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
-                    logs.forEach { log -> HistoryItem(log, profile, byDay, custom, onDelete) }
+                    logs.forEach { log -> HistoryItem(log, profile, byDay, custom, onDelete, onEdit) }
                 }
             }
         }
@@ -464,7 +486,7 @@ private fun HistoryPanel(
 }
 
 @Composable
-private fun HistoryItem(log: WorkoutLog, profile: FitnessProfile, byDay: Map<Long, List<WorkoutLog>>, custom: List<ExerciseInfo>, onDelete: (String) -> Unit) {
+private fun HistoryItem(log: WorkoutLog, profile: FitnessProfile, byDay: Map<Long, List<WorkoutLog>>, custom: List<ExerciseInfo>, onDelete: (String) -> Unit, onEdit: (WorkoutLog) -> Unit) {
     val shape = RoundedCornerShape(14.dp)
     val calorieLine = if (log.sets > 0) {
         estimateResistanceDay(byDay[epochDayOf(log.date)].orEmpty(), profile, custom)?.let {
@@ -481,7 +503,7 @@ private fun HistoryItem(log: WorkoutLog, profile: FitnessProfile, byDay: Map<Lon
             Text(log.activity, color = InkWhite, fontWeight = FontWeight.SemiBold)
             Text(formatIsoDate(log.date), color = MutedText, fontSize = 10.sp)
             Text(
-                if (log.sets > 0) "${formatNumber(log.loadKg)} kg · ${log.sets} sets · ${log.reps} ${if (ExerciseLibrary.find(log.activity, custom)?.measure == "seconds") "s" else "reps"}"
+                if (log.sets > 0) "${if (log.loadKg > 0) fmtWeight(log.loadKg) else "Bodyweight"} · ${log.sets} sets · ${log.reps} ${if (ExerciseLibrary.find(log.activity, custom)?.measure == "seconds") "s" else "reps"}"
                 else buildString {
                     append("${log.minutes} min")
                     if (log.distanceKm > 0) append(" · ${formatNumber(log.distanceKm)} km")
@@ -497,6 +519,9 @@ private fun HistoryItem(log: WorkoutLog, profile: FitnessProfile, byDay: Map<Lon
             if (log.repsPerSet.isNotEmpty()) Text("Set breakdown: ${log.repsPerSet.joinToString(" / ")}", color = MutedText, fontSize = 10.sp)
             calorieLine?.let { Text(it, color = GoldPill, fontSize = 10.sp) }
         }
-        GlowButton("Delete", primary = false, danger = true) { onDelete(log.id) }
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            GlowButton("Edit", primary = false) { onEdit(log) }
+            GlowButton("Delete", primary = false, danger = true) { onDelete(log.id) }
+        }
     }
 }

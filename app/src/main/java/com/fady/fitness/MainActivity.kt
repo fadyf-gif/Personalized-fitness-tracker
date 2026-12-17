@@ -39,7 +39,7 @@ class MainActivity:ComponentActivity(){
 
 @Composable fun FitnessApp(){
  val context=LocalContext.current
- var profiles by remember{mutableStateOf(loadProfiles())}
+ var profiles by remember{mutableStateOf(loadProfiles().also{initUnitPreference(it)})}
  var selectedId by remember{mutableStateOf<String?>(null)}
  val profile=profiles.firstOrNull{it.id==selectedId}
  var logs by remember{mutableStateOf(loadLogs())}
@@ -82,7 +82,7 @@ class MainActivity:ComponentActivity(){
      Box(Modifier.weight(1f).fillMaxWidth().padding(horizontal=10.dp)){
       AnimatedContent(targetState=tab,label="screens"){t->when(t){
        0->ProfileScreen(profile,ui!!.profileForm,ui.profileScroll,ui.profileSideScroll,compactLayout,onSave=updateProfile,onChoosePhoto={photoPicker.launch("image/*")},onTakePhoto={camera.launch(null)})
-       1->TrainingScreen(profile,logs,customs,ui!!.trainingForm,ui.trainingFormScroll,ui.trainingPageScroll,ui.historyListState,compactLayout,onSave={logs=listOf(it)+logs;saveLogs(logs)},onDelete={id->logs=logs.filterNot{it.id==id};saveLogs(logs)},onAddCustom={item->if(customs.none{it.name.equals(item.name,true)}&&ExerciseLibrary.find(item.name)==null){customs=customs+item;saveCustomExercises(customs)}})
+       1->TrainingScreen(profile,logs,customs,ui!!.trainingForm,ui.trainingFormScroll,ui.trainingPageScroll,ui.historyListState,compactLayout,onSave={logs=listOf(it)+logs;saveLogs(logs)},onDelete={id->logs=logs.filterNot{it.id==id};saveLogs(logs)},onAddCustom={item->if(customs.none{it.name.equals(item.name,true)}&&ExerciseLibrary.find(item.name)==null){customs=customs+item;saveCustomExercises(customs)}},onUpdate={u->logs=logs.map{if(it.id==u.id)u else it};saveLogs(logs)})
        2->FoodScreen(profile,foods,savedFoods,savedMeals,logs,customInfos,ui!!,ui.foodScroll,compactLayout,onFoods={foods=it;saveFoods(it)},onSavedFoods={savedFoods=it;saveSavedFoods(it)},onSavedMeals={savedMeals=it;saveSavedMeals(it)})
        3->GoalsScreen(profile,logs,foods,customInfos,ui!!.goalForm,ui.goalScroll,compactLayout,onSave=updateProfile)
        else->ProgressScreen(profile,logs,foods,customInfos,ui!!,ui.progressScroll,compactLayout)
@@ -144,6 +144,7 @@ class MainActivity:ComponentActivity(){
  var sex by remember{mutableStateOf("Female")}
  var height by remember{mutableStateOf("")}
  var weight by remember{mutableStateOf("")}
+ var weightUnit by remember{mutableStateOf(UnitPrefs.unit)}
  var activeCalories by remember{mutableStateOf("")}
  var avatarId by remember{mutableStateOf("female_runner")}
  var error by remember{mutableStateOf("")}
@@ -161,8 +162,8 @@ class MainActivity:ComponentActivity(){
     }
     Row(horizontalArrangement=Arrangement.spacedBy(10.dp)){
      OutlinedTextField(value=height,onValueChange={height=it.filter{c->c.isDigit()||c=='.'}},label={Text("Height (cm)")},singleLine=true,modifier=Modifier.weight(1f))
-     OutlinedTextField(value=weight,onValueChange={weight=it.filter{c->c.isDigit()||c=='.'}},label={Text("Weight (kg)")},singleLine=true,modifier=Modifier.weight(1f))
     }
+    WeightField(weight,weightUnit,{weight=it},{weightUnit=it},"Body weight",Modifier.fillMaxWidth())
     OutlinedTextField(value=activeCalories,onValueChange={activeCalories=it.filter(Char::isDigit)},label={Text("Average daily active calories (optional)")},singleLine=true,modifier=Modifier.fillMaxWidth())
     Text("CHOOSE AN AVATAR",color=MutedText,fontSize=10.sp,fontWeight=FontWeight.Bold,letterSpacing=1.sp)
     AvatarPicker(avatarId){avatarId=it}
@@ -170,9 +171,9 @@ class MainActivity:ComponentActivity(){
     Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.End,verticalAlignment=Alignment.CenterVertically){
      TextButton(onClick=onDismiss){Text("Cancel")}
      Button(onClick={
-      val a=age.toIntOrNull();val h=height.toDoubleOrNull();val w=weight.toDoubleOrNull();val active=activeCalories.toIntOrNull()
+      val a=age.toIntOrNull();val h=height.toDoubleOrNull();val w=WeightInput(weight,weightUnit).toKgOrNull();val active=activeCalories.toIntOrNull()
       if(name.isBlank()||a == null || a !in 18..110||h==null||h !in 100.0..250.0||w==null||w !in 25.0..350.0||(activeCalories.isNotBlank()&&(active==null||active !in 0..10000))){
-       error="Enter a name, age 18–110, height 100–250 cm, weight 25–350 kg, and a valid active-calorie value."
+       error="Enter a name, age 18–110, height 100–250 cm, weight ${weightRangeMessage(25.0,350.0,weightUnit)}, and a valid active-calorie value."
       }else{
        onCreate(FitnessProfile(name=name.trim(),age=a!!,sex=sex,heightCm=h,weightKg=w,avatarId=avatarId,averageDailyActiveCalories=active,weightHistory=listOf(WeightEntry(System.currentTimeMillis(),w))))
       }

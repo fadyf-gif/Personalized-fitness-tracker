@@ -18,6 +18,7 @@ An offline-first native Android fitness tracker built with Kotlin and Jetpack Co
 - **Progress feedback** based on food logs, calorie balance, weight trend, waist and strength trends. Statuses: on track / slower / not enough data / needs attention.
 - **Progress graphs**: one variable per graph (weight, intake, exercise calories with uncertainty band, deficit/surplus, duration, frequency, volume, distance, sets, reps, waist, plus per-exercise e1RM/load). Daily, weekly or monthly views over 7 days to all time.
 - **20 new avatars** added alongside the original six.
+- **kg / lbs**: one global weight-unit setting (Profile → Units) applies to every screen. Every weight box also has its own kg/lbs selector, so either unit can be typed. Data is always stored and calculated in kilograms; switching units never changes your records.
 
 Full method and sources: [docs/CALORIE_METHODOLOGY.md](docs/CALORIE_METHODOLOGY.md).
 

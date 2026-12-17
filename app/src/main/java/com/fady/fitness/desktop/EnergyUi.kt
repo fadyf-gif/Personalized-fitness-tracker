@@ -3,6 +3,14 @@ package com.fady.fitness.desktop
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -43,13 +51,55 @@ internal fun energyContext(profile: FitnessProfile): EnergyContext {
     val bmr = mifflinStJeor(profile.age, profile.sex ?: "", weight, profile.heightCm)
         ?: return EnergyContext(weight, null, null, null, method, level)
     val m = maintenanceFor(bmr, method, level, profile.averageDailyActiveCalories)
-    val plan = buildGoalPlan(m.maintenance, bmr, profile.sex, weight, profile.goalWeightKg, profile.weeklyGoalKg)
+    val plan = buildGoalPlan(m.maintenance, bmr, profile.sex, weight, profile.goalWeightKg, profile.weeklyGoalKg, UnitPrefs.unit)
     return EnergyContext(weight, bmr, m, plan, method, level)
 }
 
-internal fun weightUnit(profile: FitnessProfile) = if (profile.weightUnit == "lb") "lb" else "kg"
-internal fun showWeight(profile: FitnessProfile, kg: Double) = if (weightUnit(profile) == "lb") kgToLb(kg) else kg
-internal fun fmtWeight(profile: FitnessProfile, kg: Double) = "${formatNumber(Math.round(showWeight(profile, kg) * 10) / 10.0)} ${weightUnit(profile)}"
+// Display helpers. They read the GLOBAL unit preference; the profile parameter is kept so existing
+// call sites stay unchanged. Values passed in are always kilograms.
+internal fun weightUnit(@Suppress("UNUSED_PARAMETER") profile: FitnessProfile? = null) = UnitPrefs.unit.symbol
+internal fun showWeight(@Suppress("UNUSED_PARAMETER") profile: FitnessProfile?, kg: Double) = fromKg(kg, UnitPrefs.unit)
+internal fun fmtWeight(@Suppress("UNUSED_PARAMETER") profile: FitnessProfile?, kg: Double, decimals: Int = 1) = formatWeight(kg, UnitPrefs.unit, decimals)
+internal fun fmtWeight(kg: Double, decimals: Int = 1) = formatWeight(kg, UnitPrefs.unit, decimals)
+
+/** Weight box with a kg/lbs selector beside it: "Weight lifted [100] [lbs ▾]". */
+@Composable
+internal fun WeightField(
+    value: String,
+    unit: WeightUnit,
+    onValue: (String) -> Unit,
+    onUnit: (WeightUnit) -> Unit,
+    label: String,
+    modifier: Modifier = Modifier,
+    supporting: String? = null
+) {
+    var open by remember { mutableStateOf(false) }
+    Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        NeonField(value, { onValue(it.filter { c -> c.isDigit() || c == '.' }) }, label, Modifier.weight(1f), supporting)
+        Box {
+            Text(
+                "${unit.symbol} ▾", color = InkWhite, fontWeight = FontWeight.Bold, fontSize = 13.sp,
+                modifier = Modifier.clip(RoundedCornerShape(12.dp)).background(Color(0x332B6BFF))
+                    .border(1.dp, AccentCyan.copy(alpha = 0.5f), RoundedCornerShape(12.dp))
+                    .clickable { open = true }.padding(horizontal = 12.dp, vertical = 14.dp)
+            )
+            DropdownMenu(open, { open = false }, Modifier.background(MenuSurface)) {
+                WeightUnit.entries.forEach { u ->
+                    DropdownMenuItem(text = { Text(u.label, color = if (u == unit) AccentCyan else InkWhite) }, onClick = { onUnit(u); open = false })
+                }
+            }
+        }
+    }
+}
+
+/** Global preference chips (kg / lbs). Changing it only affects display. */
+@Composable
+internal fun UnitPreferenceSelector(modifier: Modifier = Modifier) {
+    Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text("Weight unit", color = MutedText, fontSize = 11.sp)
+        WeightUnit.entries.forEach { u -> SelectChip(u.label, UnitPrefs.unit == u) { if (UnitPrefs.unit != u) setWeightUnit(u) } }
+    }
+}
 internal fun signedRange(r: CalorieRange): String = if (r.low == r.high) "${r.low}" else "${r.low} to ${r.high}"
 
 /** Animated horizontal progress bar. */

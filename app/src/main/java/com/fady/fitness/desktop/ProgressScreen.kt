@@ -169,9 +169,9 @@ internal fun ProgressScreen(
             ChartSeries("Volume", unit, VolumePurple, vP.values, { v -> v.toInt().toString() }, bars = true)
         }
         // 9. Distance
-        val dist = days.values.filter { it.distanceKm > 0 }.map { it.epochDay to (if (unit == "lb") kmToMiles(it.distanceKm) else it.distanceKm) }
+        val dist = days.values.filter { it.distanceKm > 0 }.map { it.epochDay to it.distanceKm }
         val distP = plotOf(dist, bucket) { it.sum() }
-        val dUnit = if (unit == "lb") "mi" else "km"
+        val dUnit = "km"
         add("DISTANCE ($dUnit $bucketWord)", "", distP) { ChartSeries("Distance", dUnit, WeightGreen, distP.values, bars = true) }
         // 10. Sets and reps — separate graphs
         val setsP = plotOf(days.values.filter { it.sets > 0 }.map { it.epochDay to it.sets.toDouble() }, bucket) { it.sum() }
@@ -179,9 +179,9 @@ internal fun ProgressScreen(
         val repsP = plotOf(days.values.filter { it.reps > 0 }.map { it.epochDay to it.reps.toDouble() }, bucket) { it.sum() }
         add("REPETITIONS ($bucketWord)", "Includes seconds for timed holds.", repsP) { ChartSeries("Reps", "reps", LoadBlue, repsP.values, { v -> v.toInt().toString() }, bars = true) }
         // 11. Waist
-        val waist = (profile.measurements ?: emptyList()).mapNotNull { m -> m.waistCm?.let { epochDayOf(m.date) to (if (unit == "lb") cmToIn(it) else it) } }.filter { it.first in from..today }
+        val waist = (profile.measurements ?: emptyList()).mapNotNull { m -> m.waistCm?.let { epochDayOf(m.date) to it } }.filter { it.first in from..today }
         val wtP = plotOf(waist, bucket) { it.average() }
-        val lUnit = if (unit == "lb") "in" else "cm"
+        val lUnit = "cm"
         add("WAIST ($lUnit)", "", wtP) { ChartSeries("Waist", lUnit, FoodPink, wtP.values) }
 
         if (graphs.isEmpty()) {

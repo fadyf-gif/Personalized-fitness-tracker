@@ -137,11 +137,11 @@ private fun Dashboard(profile: FitnessProfile, ctx: EnergyContext, intake: DayIn
                             color = if (bal.deficit.mid >= 0) GoodGreen else AmberSoft, modifier = mod
                         )
                     },
-                    { mod -> MetricTile("PLANNED DEFICIT", "${plan.plannedDailyDeficit} kcal/day", "${formatNumber(plan.weeklyLossKg)} kg/week plan", modifier = mod) },
+                    { mod -> MetricTile("PLANNED DEFICIT", "${plan.plannedDailyDeficit} kcal/day", "${fmtWeight(plan.weeklyLossKg, 2)}/week plan", modifier = mod) },
                     { mod ->
                         val goal = profile.goalWeightKg
                         MetricTile("GOAL", if (goal == null) "Not set" else fmtWeight(profile, goal),
-                            if (goal == null) "Set one in Goals" else "${formatNumber(Math.round(plan.kgToGo * 10) / 10.0)} kg to go", modifier = mod)
+                            if (goal == null) "Set one in Goals" else "${fmtWeight(plan.kgToGo)} to go", modifier = mod)
                     }
                 ), per
             )

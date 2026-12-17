@@ -133,7 +133,9 @@ data class FeedbackInputs(
     val weights: List<Pair<Long, Double>>,    // epochDay → kg
     val waists: List<Pair<Long, Double>>,     // epochDay → cm
     val strengthTrendUp: Int,                // exercises with rising e1RM
-    val strengthTrendTracked: Int
+    val strengthTrendTracked: Int,
+    /** Display unit for messages only; every input above is in kg. */
+    val unit: WeightUnit = WeightUnit.KG
 )
 
 /** Least-squares slope in kg/week over the given points (needs ≥3 points spanning ≥10 days). */
@@ -236,7 +238,7 @@ fun evaluateProgress(i: FeedbackInputs): Feedback {
 
     val trendingWell = !i.goalIsLoss || (slope != null && slope <= -0.1) || withinTarget
     return if (trendingWell && (celebrate.isNotEmpty() || (slope != null && slope <= -0.1))) {
-        if (slope != null && slope <= -0.1 && i.goalIsLoss) details.add(0, "Your weight trend is about ${"%.2f".format(abs(slope))} kg per week downward over recent weigh-ins.")
+        if (slope != null && slope <= -0.1 && i.goalIsLoss) details.add(0, "Your weight trend is about ${weightNumber(abs(slope), i.unit, 2)} ${i.unit.symbol} per week downward over recent weigh-ins.")
         Feedback(ProgressStatus.ON_TRACK, "On track", celebrate + details, celebrate.isNotEmpty())
     } else {
         Feedback(ProgressStatus.INSUFFICIENT, "Keep going — the picture is still forming",

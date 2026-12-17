@@ -24,7 +24,7 @@ data class FitnessProfile(
     /** One of [EnergyMethod] names. */
     val energyMethod: String? = null,
     val measurements: List<BodyMeasurement>? = null,
-    /** "kg" or "lb" for display. Data is always stored in kg / cm / km. */
+    /** Legacy per-profile unit from an earlier build; only read once to seed the global setting. Data is always stored in kg. */
     val weightUnit: String? = null
 )
 

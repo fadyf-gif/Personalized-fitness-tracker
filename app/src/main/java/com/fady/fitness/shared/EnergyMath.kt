@@ -16,7 +16,7 @@ const val CM_PER_INCH = 2.54
 const val KM_PER_MILE = 1.609344
 
 fun kgToLb(kg: Double) = kg * LB_PER_KG
-fun lbToKg(lb: Double) = lb / LB_PER_KG
+fun lbToKg(lb: Double) = lb * KG_PER_LB
 fun cmToIn(cm: Double) = cm / CM_PER_INCH
 fun inToCm(inch: Double) = inch * CM_PER_INCH
 fun kmToMiles(km: Double) = km / KM_PER_MILE
@@ -345,14 +345,14 @@ fun maxWeeklyLossKg(weightKg: Double) = min(weightKg * 0.01, 1.0)
  * exercise adds to the deficit rather than to the food allowance, so users are not prompted to eat
  * back every estimated exercise calorie.
  */
-fun buildGoalPlan(maintenance: Int, bmr: Int, sex: String, weightKg: Double, goalWeightKg: Double?, weeklyGoalKg: Double?): GoalPlan {
+fun buildGoalPlan(maintenance: Int, bmr: Int, sex: String, weightKg: Double, goalWeightKg: Double?, weeklyGoalKg: Double?, unit: WeightUnit = WeightUnit.KG): GoalPlan {
     val notes = mutableListOf<String>()
     val kgToGo = if (goalWeightKg != null && goalWeightKg > 0) max(weightKg - goalWeightKg, 0.0) else 0.0
     val requested = if (kgToGo > 0) (weeklyGoalKg ?: 0.5).coerceAtLeast(0.0) else 0.0
     val cap = maxWeeklyLossKg(weightKg)
     val weekly = min(requested, cap)
     val capped = requested > cap + 1e-9
-    if (capped) notes += "Your requested rate was reduced to ${"%.2f".format(weekly)} kg/week (about 1% of body weight or 1 kg, whichever is lower)."
+    if (capped) notes += "Your requested rate was reduced to ${weightNumber(weekly, unit, 2)} ${unit.symbol}/week (about 1% of body weight or ${formatWeight(1.0, unit, 1)}, whichever is lower)."
     var deficit = (weekly * KCAL_PER_KG / 7.0).roundToInt()
     val floor = max(minimumIntake(sex), 0)
     var target = maintenance - deficit
