@@ -175,13 +175,13 @@ class GameRenderer(private val context: Context, private val surfaceView: Surfac
             assets += asset
             instance = asset.instance
             root = asset.root
-            body = asset.getFirstEntityByName("body")
+            body = asset.getEntitiesByName("body").first { rm.hasComponent(it) }
             bodyRi = rm.getInstance(body)
             for (style in GameAssets.HAIR_STYLES) {
                 hair[style] = asset.getEntitiesByName("hair_$style").filter { rm.hasComponent(it) }.map { rm.getInstance(it) }.toIntArray()
             }
             for (i in 0 until animator.animationCount) clips[animator.getAnimationName(i)] = i
-            for (j in listOf("hips", "chest", "head", "upperarm_L", "upperarm_R", "forearm_L", "forearm_R")) joints[j] = asset.getFirstEntityByName(j)
+            for (j in listOf("hips", "chest", "head", "upperarm_L", "upperarm_R", "forearm_L", "forearm_R")) joints[j] = asset.getEntitiesByName(j).firstOrNull { !rm.hasComponent(it) } ?: asset.getFirstEntityByName(j)
             allRenderables = asset.entities.filter { rm.hasComponent(it) }.map { rm.getInstance(it) }.toIntArray()
             allRenderables.forEach { rm.setCastShadows(it, true); rm.setReceiveShadows(it, true) }
         }
@@ -190,7 +190,13 @@ class GameRenderer(private val context: Context, private val surfaceView: Surfac
             inScene = v
             if (v) scene.addEntities(asset.entities) else scene.removeEntities(asset.entities)
         }
-        fun primitiveMaterial(entity: Int, index: Int) = rm.getMaterialInstanceAt(rm.getInstance(entity), index)
+        /** Mesh entity by node name (joints share some names, e.g. "head", so skip non-renderables). */
+        fun mesh(name: String): Int = asset.getEntitiesByName(name).firstOrNull { rm.hasComponent(it) } ?: 0
+        fun primitiveMaterial(entity: Int, index: Int): com.google.android.filament.MaterialInstance? {
+            if (entity == 0 || !rm.hasComponent(entity)) return null
+            val ri = rm.getInstance(entity)
+            return if (index < rm.getPrimitiveCount(ri)) rm.getMaterialInstanceAt(ri, index) else null
+        }
     }
 
     private val male: Character
@@ -323,12 +329,12 @@ class GameRenderer(private val context: Context, private val surfaceView: Surfac
         for ((style, ris) in active.hair) ris.forEach { rm.setLayerMask(it, 0xff, if (style == a.hair) 0x01 else 0x00) }
         // clothing / skin colours
         GameAssets.BODY_ROLES.forEachIndexed { i, role -> color(active.primitiveMaterial(active.body, i), a.colors[role]) }
-        val head = active.asset.getFirstEntityByName("head")
+        val head = active.mesh("head")
         color(active.primitiveMaterial(head, 1), a.colors["skin"])
         for (side in listOf("L", "R")) {
-            color(active.primitiveMaterial(active.asset.getFirstEntityByName("hand_$side"), 0), a.colors["hand"])
-            color(active.primitiveMaterial(active.asset.getFirstEntityByName("wristband_$side"), 0), a.colors["accent"])
-            val shoe = active.asset.getFirstEntityByName("shoe_$side")
+            color(active.primitiveMaterial(active.mesh("hand_$side"), 0), a.colors["hand"])
+            color(active.primitiveMaterial(active.mesh("wristband_$side"), 0), a.colors["accent"])
+            val shoe = active.mesh("shoe_$side")
             color(active.primitiveMaterial(shoe, 0), a.colors["shoe"])
             color(active.primitiveMaterial(shoe, 1), a.colors["sole"])
         }
@@ -339,14 +345,15 @@ class GameRenderer(private val context: Context, private val surfaceView: Surfac
             .format(Texture.InternalFormat.SRGB8_A8).build(engine)
         TextureHelper.setBitmap(engine, tex, 0, bmp)
         tex.generateMipmaps(engine)
-        active.primitiveMaterial(head, 0).setParameter("baseColorMap", tex, sampler)
+        active.primitiveMaterial(head, 0)?.setParameter("baseColorMap", tex, sampler)
         faceTexture?.let { old -> engine.destroyTexture(old); textures.remove(old) }
         faceTexture = tex; textures += tex
         morph[0] = a.build; morph[1] = 0f; morph[2] = 0f
         rm.setMorphWeights(active.bodyRi, morph, 0)
     }
 
-    private fun color(mi: com.google.android.filament.MaterialInstance, rgb: List<Float>?) {
+    private fun color(mi: com.google.android.filament.MaterialInstance?, rgb: List<Float>?) {
+        if (mi == null) return
         if (rgb == null || rgb.size < 3) return
         mi.setParameter("baseColorFactor", Colors.RgbaType.SRGB, rgb[0], rgb[1], rgb[2], 1f)
     }
