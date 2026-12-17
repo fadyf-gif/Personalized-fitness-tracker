@@ -48,13 +48,13 @@ BASE = dict(sh_add=0, chest_add=0, waist_add=0, hip_add=0, waist_d=0, pec=0.012,
             arm=1.0, forearm=1.0, thigh=1.0, calf=1.0, neck=1.0, thigh_top=1.0)
 MALE_TARGETS = {
     "athletic": dict(sh_add=0.045, chest_add=0.03, waist_add=-0.014, pec=0.04, abs=0.013, arm=1.42, forearm=1.22, thigh=1.12, calf=1.12, neck=1.25),
-    "belly": dict(chest_add=0.02, waist_add=0.065, hip_add=0.03, waist_d=0.04, belly=0.15, pec=0.02, arm=1.14, forearm=1.08, thigh=1.18, neck=1.22),
+    "belly": dict(chest_add=0.025, waist_add=0.09, hip_add=0.035, waist_d=0.05, belly=0.16, pec=0.02, arm=1.14, forearm=1.08, thigh=1.18, neck=1.22),
     "hips": dict(),
 }
 FEMALE_TARGETS = {
     "athletic": dict(sh_add=0.02, waist_add=-0.012, abs=0.008, arm=1.2, forearm=1.1, thigh=1.08, calf=1.08, neck=1.08, glute=0.02),
     "belly": dict(),
-    "hips": dict(hip_add=0.085, glute=0.13, thigh_top=1.45, thigh=1.12),
+    "hips": dict(hip_add=0.11, glute=0.12, thigh_top=1.55, thigh=1.15),
 }
 
 
@@ -87,10 +87,13 @@ def torso_grid(P, table, rings=30, seg=36, n=2.4):
         back = np.clip(-s, 0, 1) ** 1.5
         bump = P["pec"] * (g1(x, 0.08, 0.05) + g1(x, -0.08, 0.05)) * g1(h, 1.34, 0.05) \
             + P["bust"] * (g1(x, 0.072, 0.045) + g1(x, -0.072, 0.045)) * g1(h, 1.27, 0.05) \
-            + P["belly"] * g1(h, 1.08, 0.11) * np.clip(1 - (x / (w + 1e-6)) ** 2, 0, 1) ** 0.7
+            + P["belly"] * g1(h, 1.06, 0.17) ** 0.55 * np.clip(1 - (x / (w + 1e-6)) ** 2, 0, 1) ** 0.5
         abs_ = sum(P["abs"] * g1(x, sx_, 0.022) * g1(h, hy, 0.022) for sx_ in (-0.042, 0.042) for hy in (1.03, 1.11, 1.19))
-        z = z + front * (bump + abs_)
-        z = z - back * P["glute"] * (g1(x, 0.07, 0.06) + g1(x, -0.07, 0.06)) * g1(h, 0.93, 0.06)
+        roundf = np.clip(s, 0, 1) ** 0.8          # broad, rounded front for the belly
+        z = z + front * (bump - P["belly"] * g1(h, 1.06, 0.17) ** 0.55 * np.clip(1 - (x / (w + 1e-6)) ** 2, 0, 1) ** 0.5 + abs_) \
+            + roundf * P["belly"] * g1(h, 1.06, 0.17) ** 0.55 * np.clip(1 - (x / (w + 1e-6)) ** 2, 0, 1) ** 0.5
+        backr = np.clip(-s, 0, 1) ** 0.9
+        z = z - backr * P["glute"] * (g1(x, 0.075, 0.085) + g1(x, -0.075, 0.085)) ** 0.8 * g1(h, 0.985, 0.075)
         G[i, :, 0] = x; G[i, :, 1] = h; G[i, :, 2] = z
     return G
 

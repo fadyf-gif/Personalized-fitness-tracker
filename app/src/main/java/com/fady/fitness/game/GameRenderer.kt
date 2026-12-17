@@ -481,8 +481,9 @@ class GameRenderer(private val context: Context, private val surfaceView: Surfac
         when (mode) {
             SceneMode.INTRO -> {
                 introAngle += step * 0.5f
-                follow(eye, 0f + 0.4f * sin(introAngle), 1.75f, -4.3f, camStep, 3f)
-                follow(target, 0f, 1.05f, 0f, camStep, 3f)
+                // Frame the avatar in the upper half, between the title and the start panel.
+                follow(eye, 0f + 0.4f * sin(introAngle), 1.3f, -5.6f, camStep, 3f)
+                follow(target, 0f, -0.45f, 0f, camStep, 3f)
             }
             SceneMode.RUNNING -> {
                 follow(eye, px * 0.55f, 4.4f + py * 0.25f, d - 7.2f, camStep, 8f)
