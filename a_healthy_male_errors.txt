@@ -1,0 +1,22 @@
+12-17 20:56:52.775  3452  3452 I Filament: FEngine (64 bits) created at 0x77e94b6e1500 (threading is enabled)
+12-17 20:56:52.778  3452  3564 I Filament: FEngine resolved backend: OpenGL
+12-17 20:56:53.012  3452  3564 I Filament: [Google (Google Inc. (Google))], [Android Emulator OpenGL ES Translator (ANGLE (Google, Vulkan 1.2.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver-5.0.0))], [OpenGL ES 3.1 (OpenGL ES 3.1.0 (ANGLE 2.1.17841 git hash: 5fa2e61da947))], [OpenGL ES GLSL ES 3.10]
+12-17 20:56:53.015  3452  3564 I Filament: Feature level: 1
+12-17 20:56:53.015  3452  3564 I Filament: Active workarounds: 
+12-17 20:56:53.027  3452  3452 I Filament: Backend feature level: 1
+12-17 20:56:53.027  3452  3452 I Filament: FEngine feature level: 1
+12-17 20:56:54.075  1302  3316 I ChimeraConfigurator: Starting update, reason: 4 urgentFeatures: 
+12-17 20:56:56.207  1629  2024 I SP.AiAi : Pausing download manifests:kg_collections_table-21051103, reason: PREEMPTED
+12-17 20:56:56.230  1629  2024 I SP.AiAi : Pausing download manifests:text-classifier-annotator-1687347939, reason: PREEMPTED
+12-17 20:56:56.230  1629  2024 I SP.AiAi : Pausing download manifests:text-classifier-langid-1941001461, reason: PREEMPTED
+12-17 20:56:56.230  1629  2024 I SP.AiAi : Pausing download manifests:actions-ranking-table-211005, reason: PREEMPTED
+12-17 20:56:56.230  1629  2024 I SP.AiAi : Pausing download manifests:text-classifier-actions-1140547708, reason: PREEMPTED
+12-17 20:57:47.696   479  1698 I ActivityManager: Background started FGS: Allowed [callingPackage: com.google.android.apps.messaging; callingUid: 10112; uidState: TRNB; intent: Intent { cmp=com.google.android.apps.messaging/com.google.apps.tiktok.concurrent.InternalForegroundService (has extras) }; code:BACKGROUND_FGS_PERMISSION; tempAllowListReason:<broadcast:1000:android.intent.action.BOOT_COMPLETED,reason:,reasonCode:BOOT_COMPLETED,duration:20000,callingUid:1000>; targetSdkVersion:33; callerTargetSdkVersion:33; startForegroundCount:0; bindFromPackage:null]
+12-17 20:57:56.751  1302  4195 I ChimeraConfigurator: Starting update, reason: 4 urgentFeatures: tflite_dynamite:-1
+12-17 20:58:06.660   479   824 I ActivityManager: Background started FGS: Allowed [callingPackage: com.google.android.apps.wellbeing; callingUid: 10115; uidState: BFGS; intent: Intent { cmp=com.google.android.apps.wellbeing/com.google.apps.tiktok.concurrent.InternalForegroundService (has extras) }; code:BACKGROUND_ACTIVITY_PERMISSION; tempAllowListReason:<broadcast:1000:android.intent.action.BOOT_COMPLETED,reason:,reasonCode:BOOT_COMPLETED,duration:20000,callingUid:1000>; targetSdkVersion:33; callerTargetSdkVersion:33; startForegroundCount:0; bindFromPackage:null]
+12-17 20:58:57.230  1302  4195 I ChimeraConfigurator: Starting update, reason: 4 urgentFeatures: vision.ocr:-1
+12-17 20:59:57.834  1302  5514 I ChimeraConfigurator: Starting update, reason: 1 urgentFeatures: 
+12-17 21:00:07.925  1302  4195 I ChimeraConfigurator: Starting update, reason: 4 urgentFeatures: maps_core:-1
+12-17 21:01:08.017  1302  5717 I ChimeraConfigurator: Starting update, reason: 4 urgentFeatures: tflite_dynamite:-1, vision.ocr:-1, mlkit.ocr.common:1, maps_core:-1, mlkit.barcode.ui:0
+12-17 21:01:35.107  1629  2522 I AiAiCaptions: Would disable com.google.android.apps.miphone.aiai.captions.tulip.audiosource.impl.CIS (reason: Captions for calls is disabled in device config) but already disabled
+12-17 21:02:08.297  1302  4195 I ChimeraConfigurator: Starting update, reason: 4 urgentFeatures: mlkit.barcode.ui:0

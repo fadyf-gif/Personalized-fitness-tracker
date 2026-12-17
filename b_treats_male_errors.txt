@@ -1,0 +1,80 @@
+12-17 21:02:40.561   479   511 I PackageWatchdog: Syncing state, reason: observing new packages
+12-17 21:02:40.677  6259  6259 I Filament: FEngine (64 bits) created at 0x77e94b707830 (threading is enabled)
+12-17 21:02:40.678  6259  6350 I Filament: FEngine resolved backend: OpenGL
+12-17 21:02:40.856   479   920 I PackageWatchdog: Syncing state, reason: updated health check supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-17 21:02:40.924   479   511 I PackageWatchdog: Syncing state, reason: updated observers
+12-17 21:02:41.066  6259  6350 I Filament: [Google (Google Inc. (Google))], [Android Emulator OpenGL ES Translator (ANGLE (Google, Vulkan 1.2.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver-5.0.0))], [OpenGL ES 3.1 (OpenGL ES 3.1.0 (ANGLE 2.1.17841 git hash: 5fa2e61da947))], [OpenGL ES GLSL ES 3.10]
+12-17 21:02:41.158  6259  6350 I Filament: Feature level: 1
+12-17 21:02:41.159  6259  6350 I Filament: Active workarounds: 
+12-17 21:02:41.203  6259  6259 I Filament: Backend feature level: 1
+12-17 21:02:41.203  6259  6259 I Filament: FEngine feature level: 1
+12-17 21:02:41.214   479   511 I PackageWatchdog: Syncing state, reason: observing new packages
+12-17 21:02:41.214   479   511 I PackageWatchdog: Syncing state, reason: updated observers
+12-17 21:02:41.223   479  1063 I PackageWatchdog: Syncing state, reason: updated health check supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-17 21:02:41.238   479   511 I PackageWatchdog: Syncing state, reason: observing new packages
+12-17 21:02:41.239   479   511 I PackageWatchdog: Syncing state, reason: updated observers
+12-17 21:02:41.246   479  1063 I PackageWatchdog: Syncing state, reason: updated health check supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-17 21:02:41.261  1629  2285 I AiAiCaptions: Disable com.google.android.apps.miphone.aiai.captions.settingsui.settingsactivity.CaptionsSettingsActivity (reason: Captions is disabled in device config)
+12-17 21:02:41.262  1629  2285 I AiAiCaptions: Disable com.google.android.apps.miphone.aiai.captions.CaptionsSettingsActivity (reason: Captions is disabled in device config)
+12-17 21:02:41.263  1629  2285 I AiAiCaptions: Disable com.google.android.apps.miphone.aiai.captions.downloadservice.CaptionsDownloadService (reason: Captions is disabled in device config)
+12-17 21:02:41.265  1629  2522 I AiAiCaptions: Disable com.google.android.apps.miphone.aiai.captions.CaptionsForegroundService (reason: Captions is disabled in device config)
+12-17 21:02:41.283  1629  2522 I AiAiCaptions: Would disable com.google.android.apps.miphone.aiai.captions.tulip.audiosource.impl.CIS (reason: Captions is disabled in device config) but already disabled
+12-17 21:02:41.295  1629  2522 I AiAiCaptions: Disable com.google.android.apps.miphone.aiai.captions.CaptionsOnboardingService (reason: Captions is disabled in device config)
+12-17 21:02:41.312  1629  2522 I AiAiCaptions: Disable com.google.android.apps.miphone.aiai.captions.notificationbroadcastreceiver.CaptionsNotificationBroadcastReceiver (reason: Captions is disabled in device config)
+12-17 21:02:41.335  1629  2522 I AiAiCaptions: Disable com.google.android.apps.miphone.aiai.captions.quicksetting.CaptionsTileService (reason: Captions is disabled in device config)
+12-17 21:02:41.420   479   511 I PackageWatchdog: Syncing state, reason: observing new packages
+12-17 21:02:41.478   479   511 I PackageWatchdog: Syncing state, reason: updated observers
+12-17 21:02:41.547   479   925 I PackageWatchdog: Syncing state, reason: updated health check supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-17 21:02:41.549   479   511 I PackageWatchdog: Syncing state, reason: observing new packages
+12-17 21:02:41.573   479   511 I PackageWatchdog: Syncing state, reason: updated observers
+12-17 21:02:41.590   479   925 I PackageWatchdog: Syncing state, reason: updated health check supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-17 21:02:41.617   479  1063 I PackageWatchdog: Syncing state, reason: health check passed for com.google.android.networkstack
+12-17 21:02:41.776   479   511 I PackageWatchdog: Syncing state, reason: observing new packages
+12-17 21:02:41.785   479   511 I PackageWatchdog: Syncing state, reason: updated observers
+12-17 21:02:42.364   479   511 I PackageWatchdog: Syncing state, reason: observing new packages
+12-17 21:02:42.367   479   511 I PackageWatchdog: Syncing state, reason: updated observers
+12-17 21:02:42.910   479   511 I PackageWatchdog: Syncing state, reason: observing new packages
+12-17 21:02:42.910   479   511 I PackageWatchdog: Syncing state, reason: updated observers
+12-17 21:02:42.925   479  1730 I PackageWatchdog: Syncing state, reason: updated health check supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-17 21:02:43.111   479   511 I PackageWatchdog: Syncing state, reason: observing new packages
+12-17 21:02:43.111   479   511 I PackageWatchdog: Syncing state, reason: updated observers
+12-17 21:02:43.125   479   925 I PackageWatchdog: Syncing state, reason: updated health check supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-17 21:02:43.806   479   511 I PackageWatchdog: Syncing state, reason: observing new packages
+12-17 21:02:43.806   479   511 I PackageWatchdog: Syncing state, reason: updated observers
+12-17 21:02:44.146  4594  4594 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-17 21:02:44.464   479   511 I PackageWatchdog: Syncing state, reason: observing new packages
+12-17 21:02:44.464   479   511 I PackageWatchdog: Syncing state, reason: updated observers
+12-17 21:02:44.716   479   511 I PackageWatchdog: Syncing state, reason: observing new packages
+12-17 21:02:44.716   479   511 I PackageWatchdog: Syncing state, reason: updated observers
+12-17 21:02:44.730  6401  6401 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-17 21:02:44.910   479   511 I PackageWatchdog: Syncing state, reason: observing new packages
+12-17 21:02:44.910   479   511 I PackageWatchdog: Syncing state, reason: updated observers
+12-17 21:02:44.979   479  2064 I PackageWatchdog: Syncing state, reason: updated health check supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-17 21:02:45.480  6432  6432 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-17 21:02:45.486   479   511 I PackageWatchdog: Syncing state, reason: observing new packages
+12-17 21:02:45.486   479   511 I PackageWatchdog: Syncing state, reason: updated observers
+12-17 21:02:45.532   479   511 I PackageWatchdog: Syncing state, reason: observing new packages
+12-17 21:02:45.533   479   511 I PackageWatchdog: Syncing state, reason: updated observers
+12-17 21:02:45.657   479   511 I PackageWatchdog: Syncing state, reason: observing new packages
+12-17 21:02:45.658   479   511 I PackageWatchdog: Syncing state, reason: updated observers
+12-17 21:02:45.873  6450  6450 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-17 21:02:45.961   479   511 I PackageWatchdog: Syncing state, reason: observing new packages
+12-17 21:02:45.961   479   511 I PackageWatchdog: Syncing state, reason: updated observers
+12-17 21:02:46.385  6512  6512 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-17 21:02:46.746   479   511 I PackageWatchdog: Syncing state, reason: observing new packages
+12-17 21:02:46.746   479   511 I PackageWatchdog: Syncing state, reason: updated observers
+12-17 21:02:47.090  6531  6531 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-17 21:02:47.565   479   511 I PackageWatchdog: Syncing state, reason: observing new packages
+12-17 21:02:47.565   479   511 I PackageWatchdog: Syncing state, reason: updated observers
+12-17 21:02:47.740   479   511 I PackageWatchdog: Syncing state, reason: observing new packages
+12-17 21:02:47.740   479   511 I PackageWatchdog: Syncing state, reason: updated observers
+12-17 21:02:47.862  6549  6549 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-17 21:02:48.099   479   511 I PackageWatchdog: Syncing state, reason: observing new packages
+12-17 21:02:48.099   479   511 I PackageWatchdog: Syncing state, reason: updated observers
+12-17 21:02:48.346   479   511 I PackageWatchdog: Syncing state, reason: observing new packages
+12-17 21:02:48.346   479   511 I PackageWatchdog: Syncing state, reason: updated observers
+12-17 21:02:48.751  6566  6566 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-17 21:02:48.875   479   511 I PackageWatchdog: Syncing state, reason: observing new packages
+12-17 21:02:48.875   479   511 I PackageWatchdog: Syncing state, reason: updated observers
+12-17 21:02:49.554  6592  6592 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-17 21:02:49.825  6609  6609 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
