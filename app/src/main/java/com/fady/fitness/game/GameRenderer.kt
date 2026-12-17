@@ -342,6 +342,7 @@ class GameRenderer(private val context: Context, private val surfaceView: Surfac
         // face texture
         val bmp = context.assets.open("game/${a.face}").use { BitmapFactory.decodeStream(it) }
         val tex = Texture.Builder().width(bmp.width).height(bmp.height).levels(0xff).sampler(Texture.Sampler.SAMPLER_2D)
+            .usage(Texture.Usage.DEFAULT or Texture.Usage.GEN_MIPMAPPABLE)
             .format(Texture.InternalFormat.SRGB8_A8).build(engine)
         TextureHelper.setBitmap(engine, tex, 0, bmp)
         tex.generateMipmaps(engine)
@@ -376,6 +377,8 @@ class GameRenderer(private val context: Context, private val surfaceView: Surfac
         prevT = min(prevT + dt * rate, durP)
         fadeT += dt
         anim.applyAnimation(ci, curT)
+        // Female locomotion: blend runway catwalk -> power catwalk (same beat and phase) by fitness level.
+        if (curClip == "run") blendAthleticRun(anim, ci, curT)
         if (fadeT < fadeDur) anim.applyCrossFade(pi, prevT, 1f - fadeT / fadeDur)
         // procedural collect gesture layered on the arms
         if (collectT >= 0f) {
@@ -385,6 +388,19 @@ class GameRenderer(private val context: Context, private val surfaceView: Surfac
             rotateJointX("forearm_R", -0.7f * k)
         }
         anim.updateBoneMatrices()
+    }
+
+    /** 0 = relaxed runway walk, 1 = athletic power catwalk. Set each frame from the run's athletic level. */
+    private var runAthletic = 0f
+
+    private fun blendAthleticRun(anim: com.google.android.filament.gltfio.Animator, runIdx: Int, t: Float) {
+        val athIdx = active.clips["run_athletic"] ?: return
+        val w = runAthletic.coerceIn(0f, 1f).let { it * it * (3f - 2f * it) }
+        if (w <= 0.001f) return
+        val dur = anim.getAnimationDuration(athIdx)
+        anim.applyAnimation(athIdx, if (dur > 0f) t % dur else t)
+        // applyCrossFade mixes the current pose toward runIdx by alpha: alpha = 1 - w keeps w of the power walk
+        if (w < 0.999f) anim.applyCrossFade(runIdx, t, 1f - w)
     }
 
     private val jm = FloatArray(16)
@@ -443,7 +459,11 @@ class GameRenderer(private val context: Context, private val surfaceView: Surfac
                 else -> play("run", 0.18f)
             }
         }
-        val rate = if (mode == SceneMode.RUNNING && curClip == "run") (run?.speed ?: Tuning.START_SPEED) / Tuning.START_SPEED else 1f
+        val female = look?.female == true
+        // Catwalk keeps a runway cadence at speed (stride carries the rest); the male jog scales freely.
+        val speedRatio = (run?.speed ?: Tuning.START_SPEED) / Tuning.START_SPEED
+        val rate = if (mode == SceneMode.RUNNING && curClip == "run") (if (female) min(speedRatio, 1.4f) else speedRatio) else 1f
+        runAthletic = run?.athletic ?: (look?.build ?: 0f)
         if (!paused) advanceAnimation(step, rate) else active.animator.updateBoneMatrices()
         val targetLean = if (mode == SceneMode.RUNNING && run != null) ((-run.lane * Tuning.LANE_WIDTH) - px) * 0.09f else 0f
         lean += (targetLean - lean) * min(1f, step * 10f)

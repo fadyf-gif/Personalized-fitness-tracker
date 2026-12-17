@@ -414,18 +414,29 @@ def pose_jog(t, female=False):
     return p, (0, 0.04 * abs(c2) - 0.03, 0)
 
 
-def pose_catwalk(t):
+def pose_catwalk(t, power=0.0):
+    """Female runway walk, a dedicated cycle (not the male jog). Feet cross toward the centre line,
+    hips sway over the stance leg, shoulders back, chin level. power=0: relaxed runway strut;
+    power=1: athletic power-catwalk (longer stride, knee lift, driving arms) on the same beat and
+    phase, so the renderer can blend the two continuously as fitness grows."""
     c = S(t)
+    fL, fR = max(0.0, c), max(0.0, -c)          # which leg is swinging forward
+    liftL, liftR = max(0.0, S(t, 1, 0.25)), max(0.0, -S(t, 1, 0.25))
+    stride = 30 + 7 * power
+    sway = 9 * (1 - 0.3 * power)
     p = {
-        "hips": (0, -10 * c, 7 * c), "spine": (-2, 5 * c, -5 * c), "chest": (-3, -6 * c, -3 * c), "head": (2, 6 * c, 2 * c),
-        "thigh_L": (-30 * c - 4, 0, -6 - 4 * max(0, -c)), "thigh_R": (30 * c - 4, 0, 6 + 4 * max(0, c)),
-        "shin_L": (25 + 25 * max(0, -S(t, 1, 0.25)), 0, 0), "shin_R": (25 + 25 * max(0, S(t, 1, 0.25)), 0, 0),
-        "foot_L": (-8 * c, 0, 0), "foot_R": (8 * c, 0, 0),
-        "upperarm_L": (25 * c, 0, 12), "upperarm_R": (-25 * c, 0, -12),
-        "forearm_L": (-25 + 10 * c, 0, 0), "forearm_R": (-25 - 10 * c, 0, 0),
-        "hand_L": (0, 0, 10), "hand_R": (0, 0, -10),
+        "hips": (0, -10 * c, sway * c), "spine": (-3 - 2 * power, 5 * c, -0.6 * sway * c),
+        "chest": (-5 - 2 * power, -7 * c, -0.35 * sway * c), "head": (3 - 2 * power, 5 * c, 0.25 * sway * c),
+        # cross-over: the forward-swinging thigh adducts toward the midline
+        "thigh_L": (-stride * c - 4 - 14 * power * fL, 0, -5 - 7 * fL), "thigh_R": (stride * c - 4 - 14 * power * fR, 0, 5 + 7 * fR),
+        "shin_L": (16 + (30 + 35 * power) * liftR, 0, 0), "shin_R": (16 + (30 + 35 * power) * liftL, 0, 0),
+        "foot_L": (-10 * c + 8 * fL, 0, 0), "foot_R": (10 * c + 8 * fR, 0, 0),
+        # arms: loose runway swing that turns into a bent-elbow drive with power
+        "upperarm_L": ((22 + 18 * power) * c, 0, 10), "upperarm_R": (-(22 + 18 * power) * c, 0, -10),
+        "forearm_L": (-22 - 55 * power + 10 * c, 0, 0), "forearm_R": (-22 - 55 * power - 10 * c, 0, 0),
+        "hand_L": (0, 0, 12 * (1 - power)), "hand_R": (0, 0, -12 * (1 - power)),
     }
-    return p, (0.02 * c, 0.02 * abs(S(t, 2)) - 0.015, 0)
+    return p, ((0.028 - 0.01 * power) * c, (0.018 + 0.02 * power) * abs(S(t, 2)) - 0.015, 0)
 
 
 def pose_jump(t):
@@ -508,7 +519,8 @@ def blend_in(pose_fn, dur, fade=0.35):
 CLIPS_MALE = [("idle", 2.0, pose_idle, True), ("run", 0.66, lambda t: pose_jog(t / 0.66), True), ("jump", 0.7, lambda t: pose_jump(t / 0.7), False),
               ("slide", 0.8, lambda t: pose_slide(t / 0.8), False), ("collect", 0.4, lambda t: pose_collect(t / 0.4), False),
               ("dance_fit", 4.0, blend_in(pose_victory, 4.0), True), ("dance_funny", 4.0, blend_in(lambda t: pose_twerk(t, True), 4.0), True)]
-CLIPS_FEMALE = [("idle", 2.0, pose_idle, True), ("run", 0.8, lambda t: pose_catwalk(t / 0.8), True), ("jump", 0.7, lambda t: pose_jump(t / 0.7), False),
+CLIPS_FEMALE = [("idle", 2.0, pose_idle, True), ("run", 0.8, lambda t: pose_catwalk(t / 0.8), True),
+                ("run_athletic", 0.8, lambda t: pose_catwalk(t / 0.8, 1.0), True), ("jump", 0.7, lambda t: pose_jump(t / 0.7), False),
                 ("slide", 0.8, lambda t: pose_slide(t / 0.8), False), ("collect", 0.4, lambda t: pose_collect(t / 0.4), False),
                 ("dance_fit", 4.0, blend_in(pose_style, 4.0), True), ("dance_funny", 4.0, blend_in(lambda t: pose_twerk(t, False), 4.0), True)]
 

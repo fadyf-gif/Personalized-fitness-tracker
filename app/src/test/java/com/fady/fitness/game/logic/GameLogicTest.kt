@@ -177,4 +177,20 @@ class RulesTest {
         assertEquals(0.5f, RunState.approach(0.4f, 0.5f, 0.2f))
         assertEquals(0.2f, RunState.approach(0f, 0.5f, 0.2f))
     }
+
+    private fun clipNames(glb: File): List<String> {
+        val b = glb.readBytes()
+        val len = java.nio.ByteBuffer.wrap(b, 12, 4).order(java.nio.ByteOrder.LITTLE_ENDIAN).int
+        val json = String(b, 20, len)
+        val root = Gson().fromJson(json, Map::class.java)
+        return (root["animations"] as List<*>).map { (it as Map<*, *>)["name"] as String }
+    }
+
+    @Test fun femaleCharactersHaveDedicatedCatwalkNotTheMaleJog() {
+        val dir = listOf(File("src/main/assets/game/characters"), File("app/src/main/assets/game/characters")).first { it.exists() }
+        val female = clipNames(File(dir, "female.glb")); val male = clipNames(File(dir, "male.glb"))
+        for (c in listOf("idle", "run", "run_athletic", "jump", "slide", "collect", "dance_fit", "dance_funny")) assertTrue("female missing $c", c in female)
+        for (c in listOf("idle", "run", "jump", "slide", "collect", "dance_fit", "dance_funny")) assertTrue("male missing $c", c in male)
+        assertTrue("power catwalk is female-only", "run_athletic" !in male)
+    }
 }
