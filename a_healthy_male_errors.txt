@@ -1,0 +1,80 @@
+12-17 20:56:53.923  1639  2924 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.google.android.gms], userId:[0], reason:[package is updated.].
+12-17 20:56:55.103  1639  3668 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.google.android.googlesdksetup], userId:[0], reason:[package is updated.].
+12-17 20:56:55.228  1639  3669 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.android.carrierdefaultapp], userId:[0], reason:[package is updated.].
+12-17 20:56:56.247  4317  4430 I Bugle   : TelephonySyncManager: Starting full sync, reason: 7
+12-17 20:56:56.697  4317  4453 I Bugle   : TelephonySyncManager: Starting full sync, reason: 2
+12-17 20:56:56.768  4237  4237 I Filament: FEngine (64 bits) created at 0x74cccfe8b910 (threading is enabled)
+12-17 20:56:56.768  4237  4496 I Filament: FEngine resolved backend: OpenGL
+12-17 20:56:57.016  4237  4496 I Filament: [Google (Google Inc.)], [Android Emulator OpenGL ES Translator (Google SwiftShader)], [OpenGL ES 3.0 (OpenGL ES 3.0 SwiftShader 4.0.0.1)], [OpenGL ES GLSL ES 3.00]
+12-17 20:56:57.023  4237  4496 I Filament: Feature level: 1
+12-17 20:56:57.023  4237  4496 I Filament: Active workarounds: 
+12-17 20:56:57.033  4237  4237 I Filament: Backend feature level: 1
+12-17 20:56:57.033  4237  4237 I Filament: FEngine feature level: 1
+12-17 20:56:58.113  1639  2452 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.google.android.apps.youtube.music], userId:[0], reason:[package is updated.].
+12-17 20:57:00.438  1639  2924 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.google.android.cellbroadcastreceiver], userId:[0], reason:[package is updated.].
+12-17 20:57:01.658  1639  3668 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.google.android.inputmethod.latin], userId:[0], reason:[package is updated.].
+12-17 20:57:02.150  1639  3669 I AiAiEcho: AppFetcherImplV2 updateApps package:[android], userId:[0], reason:[package is updated.].
+12-17 20:57:02.677  1639  2452 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.android.systemui], userId:[0], reason:[package is updated.].
+12-17 20:57:07.230  4237  4496 E Filament: Link error in "base_lit_opaque":
+12-17 20:57:07.230  4237  4496 E Filament:  - glError=0
+12-17 20:57:07.230  4237  4496 E Filament:  - LogInfo="Vertex shader active uniforms exceed GL_MAX_VERTEX_UNIFORM_VECTORS (256)
+12-17 20:57:07.230  4237  4496 E Filament: "
+12-17 20:57:07.240  4237  4496 E libc++abi: reason: OpenGL program base_lit_opaque failed to link or compile
+12-17 20:57:09.703  1639  2924 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.google.android.googlequicksearchbox], userId:[0], reason:[package is updated.].
+12-17 20:57:09.784  4716  4716 F DEBUG   : Abort message: 'terminating due to uncaught exception of type utils::PostconditionPanic: Postcondition
+12-17 20:57:09.784  4716  4716 F DEBUG   : reason: OpenGL program base_lit_opaque failed to link or compile'
+12-17 20:57:10.842  1639  3668 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.google.android.gm], userId:[0], reason:[package is updated.].
+12-17 20:57:10.972  1639  3669 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.google.android.apps.wellbeing], userId:[0], reason:[package is updated.].
+12-17 20:57:11.667  1639  2452 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.google.android.dialer], userId:[0], reason:[package is updated.].
+12-17 20:57:12.857  1639  2924 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.google.android.contacts], userId:[0], reason:[package is updated.].
+12-17 20:57:12.859  1639  2452 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.google.android.gms], userId:[0], reason:[package is updated.].
+12-17 20:57:12.867  1639  3669 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.google.android.tts], userId:[0], reason:[package is updated.].
+12-17 20:57:13.055  1639  3668 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.google.android.partnersetup], userId:[0], reason:[package is updated.].
+12-17 20:57:13.144  1639  2924 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.android.settings], userId:[0], reason:[package is updated.].
+12-17 20:57:13.341  1639  3669 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.google.android.apps.youtube.music], userId:[0], reason:[package is updated.].
+12-17 20:57:13.451  1639  1639 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.fady.fitness], userId:[0], reason:[package is added.].
+12-17 20:57:13.513  1639  2924 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.android.intentresolver], userId:[0], reason:[package is updated.].
+12-17 20:57:13.677  1639  3669 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.fady.fitness], userId:[0], reason:[package is updated.].
+12-17 20:57:13.983  1639  2452 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.google.android.gm], userId:[0], reason:[package is updated.].
+12-17 20:57:14.284  1639  3668 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.google.android.settings.intelligence], userId:[0], reason:[package is updated.].
+12-17 20:57:14.448  1639  2924 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.google.android.googlequicksearchbox], userId:[0], reason:[package is updated.].
+12-17 20:57:14.466  1639  3669 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.android.camera2], userId:[0], reason:[package is updated.].
+12-17 20:57:14.606  1639  2924 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.google.android.gm], userId:[0], reason:[package is updated.].
+12-17 20:57:14.718  1639  3668 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.google.android.apps.wellbeing], userId:[0], reason:[package is updated.].
+12-17 20:57:14.898  1639  2452 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.google.android.devicelockcontroller], userId:[0], reason:[package is updated.].
+12-17 20:57:15.062  1639  3669 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.google.android.rkpdapp], userId:[0], reason:[package is updated.].
+12-17 20:57:15.099  1639  2452 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.google.android.gms], userId:[0], reason:[package is updated.].
+12-17 20:57:15.152  1639  3668 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.android.settings], userId:[0], reason:[package is updated.].
+12-17 20:57:15.346  1639  2924 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.google.android.settings.intelligence], userId:[0], reason:[package is updated.].
+12-17 20:57:15.368  1639  3668 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.google.android.projection.gearhead], userId:[0], reason:[package is updated.].
+12-17 20:57:25.909  1639  2452 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.google.android.googlequicksearchbox], userId:[0], reason:[package is updated.].
+12-17 20:57:26.039  1639  3669 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.google.android.apps.messaging], userId:[0], reason:[package is updated.].
+12-17 20:57:26.100  1639  2924 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.google.android.gms], userId:[0], reason:[package is updated.].
+12-17 20:57:26.452  1639  3668 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.google.android.apps.messaging], userId:[0], reason:[package is updated.].
+12-17 20:57:26.553  1639  2452 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.google.android.contacts], userId:[0], reason:[package is updated.].
+12-17 20:57:26.639  1639  3669 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.google.android.gms], userId:[0], reason:[package is updated.].
+12-17 20:57:26.675  1639  2924 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.google.android.as], userId:[0], reason:[package is updated.].
+12-17 20:57:26.757  1639  3668 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.google.android.contacts], userId:[0], reason:[package is updated.].
+12-17 20:57:27.187  1639  2452 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.google.android.apps.messaging], userId:[0], reason:[package is updated.].
+12-17 20:57:28.170  1639  3669 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.google.android.youtube], userId:[0], reason:[package is updated.].
+12-17 20:57:28.618  1639  2924 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.android.vending], userId:[0], reason:[package is updated.].
+12-17 20:57:29.048  1639  3668 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.google.android.apps.maps], userId:[0], reason:[package is updated.].
+12-17 20:57:29.118  1639  2452 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.google.android.gms], userId:[0], reason:[package is updated.].
+12-17 20:57:29.212  1639  3669 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.google.android.gms], userId:[0], reason:[package is updated.].
+12-17 20:57:29.843   520   547 I PackageWatchdog: Syncing state, reason: observing new packages
+12-17 20:57:29.843   520   547 I PackageWatchdog: Syncing state, reason: updated observers
+12-17 20:57:29.886   520   597 I PackageWatchdog: Syncing state, reason: updated health check supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-17 20:57:31.574  1639  2452 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.google.android.settings.intelligence], userId:[0], reason:[package is updated.].
+12-17 20:57:32.091   520   547 I PackageWatchdog: Syncing state, reason: observing new packages
+12-17 20:57:32.091   520   547 I PackageWatchdog: Syncing state, reason: updated observers
+12-17 20:57:32.236   520   547 I PackageWatchdog: Syncing state, reason: observing new packages
+12-17 20:57:32.236   520   547 I PackageWatchdog: Syncing state, reason: updated observers
+12-17 20:57:32.265   520  2446 I PackageWatchdog: Syncing state, reason: updated health check supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-17 20:57:32.376   520   547 I PackageWatchdog: Syncing state, reason: observing new packages
+12-17 20:57:32.376   520   547 I PackageWatchdog: Syncing state, reason: updated observers
+12-17 20:57:32.405   520   535 I PackageWatchdog: Syncing state, reason: updated health check supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-17 20:57:32.417   520   895 I PackageWatchdog: Syncing state, reason: health check passed for com.google.android.networkstack
+12-17 20:57:32.504   520   547 I PackageWatchdog: Syncing state, reason: observing new packages
+12-17 20:57:32.504   520   547 I PackageWatchdog: Syncing state, reason: updated observers
+12-17 20:57:32.515   520   535 I PackageWatchdog: Syncing state, reason: updated health check supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-17 20:57:33.218   520   547 I PackageWatchdog: Syncing state, reason: observing new packages

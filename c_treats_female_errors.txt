@@ -1,0 +1,25 @@
+12-17 21:02:27.101  6595  6595 I Filament: FEngine (64 bits) created at 0x74cccfe8b910 (threading is enabled)
+12-17 21:02:27.101  6595  6650 I Filament: FEngine resolved backend: OpenGL
+12-17 21:02:27.158  6595  6650 I Filament: [Google (Google Inc.)], [Android Emulator OpenGL ES Translator (Google SwiftShader)], [OpenGL ES 3.0 (OpenGL ES 3.0 SwiftShader 4.0.0.1)], [OpenGL ES GLSL ES 3.00]
+12-17 21:02:27.164  6595  6650 I Filament: Feature level: 1
+12-17 21:02:27.164  6595  6650 I Filament: Active workarounds: 
+12-17 21:02:27.169  6595  6595 I Filament: Backend feature level: 1
+12-17 21:02:27.169  6595  6595 I Filament: FEngine feature level: 1
+12-17 21:02:29.302   520   547 I PackageWatchdog: Syncing state, reason: observing new packages
+12-17 21:02:29.303   520   547 I PackageWatchdog: Syncing state, reason: updated observers
+12-17 21:02:29.650   520   547 I PackageWatchdog: Syncing state, reason: observing new packages
+12-17 21:02:29.653   520   547 I PackageWatchdog: Syncing state, reason: updated observers
+12-17 21:02:30.621  6595  6650 E Filament: Link error in "base_lit_opaque":
+12-17 21:02:30.621  6595  6650 E Filament:  - glError=0
+12-17 21:02:30.621  6595  6650 E Filament:  - LogInfo="Vertex shader active uniforms exceed GL_MAX_VERTEX_UNIFORM_VECTORS (256)
+12-17 21:02:30.621  6595  6650 E Filament: "
+12-17 21:02:30.621  6595  6650 E libc++abi: reason: OpenGL program base_lit_opaque failed to link or compile
+12-17 21:02:30.949  5464  6745 I ChimeraConfigurator: Starting update, reason: 4 urgentFeatures: vision.ocr:-1
+12-17 21:02:31.063  6766  6766 F DEBUG   : Abort message: 'terminating due to uncaught exception of type utils::PostconditionPanic: Postcondition
+12-17 21:02:31.063  6766  6766 F DEBUG   : reason: OpenGL program base_lit_opaque failed to link or compile'
+12-17 21:02:31.457  1724  2344 W A       : Fetch failed. Renderable stream failure reason: USER_SIGNED_OUT
+12-17 21:02:33.360  1639  6648 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.google.android.contacts], userId:[0], reason:[package is updated.].
+12-17 21:02:43.319  1639  6798 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.google.android.contacts], userId:[0], reason:[package is updated.].
+12-17 21:02:48.538  5464  6820 I ChimeraConfigurator: Starting update, reason: 4 urgentFeatures: vision.ocr:-1
+12-17 21:03:23.584  5464  6860 I ChimeraConfigurator: Starting update, reason: 4 urgentFeatures: vision.ocr:-1
+12-17 21:04:33.664  5464  6927 I ChimeraConfigurator: Starting update, reason: 4 urgentFeatures: vision.ocr:-1

@@ -1,0 +1,80 @@
+12-17 20:59:42.897  6255  6255 I Filament: FEngine (64 bits) created at 0x74cccfe8b910 (threading is enabled)
+12-17 20:59:42.911  6255  6314 I Filament: FEngine resolved backend: OpenGL
+12-17 20:59:42.985  6255  6314 I Filament: [Google (Google Inc.)], [Android Emulator OpenGL ES Translator (Google SwiftShader)], [OpenGL ES 3.0 (OpenGL ES 3.0 SwiftShader 4.0.0.1)], [OpenGL ES GLSL ES 3.00]
+12-17 20:59:42.991  6255  6314 I Filament: Feature level: 1
+12-17 20:59:42.991  6255  6314 I Filament: Active workarounds: 
+12-17 20:59:42.998  6255  6255 I Filament: Backend feature level: 1
+12-17 20:59:42.998  6255  6255 I Filament: FEngine feature level: 1
+12-17 20:59:45.842  6255  6314 E Filament: Link error in "base_lit_opaque":
+12-17 20:59:45.842  6255  6314 E Filament:  - glError=0
+12-17 20:59:45.842  6255  6314 E Filament:  - LogInfo="Vertex shader active uniforms exceed GL_MAX_VERTEX_UNIFORM_VECTORS (256)
+12-17 20:59:45.842  6255  6314 E Filament: "
+12-17 20:59:45.842  6255  6314 E libc++abi: reason: OpenGL program base_lit_opaque failed to link or compile
+12-17 20:59:46.080  6340  6340 F DEBUG   : Abort message: 'terminating due to uncaught exception of type utils::PostconditionPanic: Postcondition
+12-17 20:59:46.080  6340  6340 F DEBUG   : reason: OpenGL program base_lit_opaque failed to link or compile'
+12-17 20:59:47.515  1724  2347 W A       : Fetch failed. Renderable stream failure reason: USER_SIGNED_OUT
+12-17 21:00:45.350  5464  6429 I ChimeraConfigurator: Starting update, reason: 4 urgentFeatures: vision.ocr:-1
+12-17 21:01:16.384   520   547 I PackageWatchdog: Syncing state, reason: observing new packages
+12-17 21:01:16.392   520  2354 I PackageWatchdog: Syncing state, reason: updated health check supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-17 21:01:16.398   520   547 I PackageWatchdog: Syncing state, reason: updated observers
+12-17 21:01:16.415   520   547 I PackageWatchdog: Syncing state, reason: observing new packages
+12-17 21:01:16.416   520   547 I PackageWatchdog: Syncing state, reason: updated observers
+12-17 21:01:16.418   520   547 I PackageWatchdog: Syncing state, reason: observing new packages
+12-17 21:01:16.418   520   547 I PackageWatchdog: Syncing state, reason: updated observers
+12-17 21:01:16.423   520   547 I PackageWatchdog: Syncing state, reason: observing new packages
+12-17 21:01:16.423   520   547 I PackageWatchdog: Syncing state, reason: updated observers
+12-17 21:01:16.445   520   547 I PackageWatchdog: Syncing state, reason: observing new packages
+12-17 21:01:16.446   520   547 I PackageWatchdog: Syncing state, reason: updated observers
+12-17 21:01:16.452   520   547 I PackageWatchdog: Syncing state, reason: observing new packages
+12-17 21:01:16.453   520   547 I PackageWatchdog: Syncing state, reason: updated observers
+12-17 21:01:16.463   520   547 I PackageWatchdog: Syncing state, reason: observing new packages
+12-17 21:01:16.463   520   547 I PackageWatchdog: Syncing state, reason: updated observers
+12-17 21:01:16.472   520   547 I PackageWatchdog: Syncing state, reason: observing new packages
+12-17 21:01:16.472   520   547 I PackageWatchdog: Syncing state, reason: updated observers
+12-17 21:01:16.481   520   547 I PackageWatchdog: Syncing state, reason: observing new packages
+12-17 21:01:16.481   520   547 I PackageWatchdog: Syncing state, reason: updated observers
+12-17 21:01:16.492   520   547 I PackageWatchdog: Syncing state, reason: observing new packages
+12-17 21:01:16.492   520   547 I PackageWatchdog: Syncing state, reason: updated observers
+12-17 21:01:16.513   520   547 I PackageWatchdog: Syncing state, reason: observing new packages
+12-17 21:01:16.513   520   547 I PackageWatchdog: Syncing state, reason: updated observers
+12-17 21:01:16.526   520   547 I PackageWatchdog: Syncing state, reason: observing new packages
+12-17 21:01:16.526   520   547 I PackageWatchdog: Syncing state, reason: updated observers
+12-17 21:01:16.534   520   547 I PackageWatchdog: Syncing state, reason: observing new packages
+12-17 21:01:16.534   520   547 I PackageWatchdog: Syncing state, reason: updated observers
+12-17 21:01:16.547   520   547 I PackageWatchdog: Syncing state, reason: observing new packages
+12-17 21:01:16.547   520   547 I PackageWatchdog: Syncing state, reason: updated observers
+12-17 21:01:16.550   520   547 I PackageWatchdog: Syncing state, reason: observing new packages
+12-17 21:01:16.551   520   547 I PackageWatchdog: Syncing state, reason: updated observers
+12-17 21:01:16.553   520   547 I PackageWatchdog: Syncing state, reason: observing new packages
+12-17 21:01:16.556   520   547 I PackageWatchdog: Syncing state, reason: updated observers
+12-17 21:01:16.585   520   547 I PackageWatchdog: Syncing state, reason: observing new packages
+12-17 21:01:16.586   520   547 I PackageWatchdog: Syncing state, reason: updated observers
+12-17 21:01:16.604   520   547 I PackageWatchdog: Syncing state, reason: observing new packages
+12-17 21:01:16.605   520   547 I PackageWatchdog: Syncing state, reason: updated observers
+12-17 21:01:16.619   520   547 I PackageWatchdog: Syncing state, reason: observing new packages
+12-17 21:01:16.619   520   547 I PackageWatchdog: Syncing state, reason: updated observers
+12-17 21:01:16.642   520   547 I PackageWatchdog: Syncing state, reason: observing new packages
+12-17 21:01:16.642   520   547 I PackageWatchdog: Syncing state, reason: updated observers
+12-17 21:01:16.659   520   547 I PackageWatchdog: Syncing state, reason: observing new packages
+12-17 21:01:16.659   520   547 I PackageWatchdog: Syncing state, reason: updated observers
+12-17 21:01:16.707   520   547 I PackageWatchdog: Syncing state, reason: observing new packages
+12-17 21:01:16.708   520   547 I PackageWatchdog: Syncing state, reason: updated observers
+12-17 21:01:16.722   520   547 I PackageWatchdog: Syncing state, reason: observing new packages
+12-17 21:01:16.722   520   547 I PackageWatchdog: Syncing state, reason: updated observers
+12-17 21:01:16.747   520   547 I PackageWatchdog: Syncing state, reason: observing new packages
+12-17 21:01:16.747   520   547 I PackageWatchdog: Syncing state, reason: updated observers
+12-17 21:01:16.754   520   547 I PackageWatchdog: Syncing state, reason: observing new packages
+12-17 21:01:16.754   520   547 I PackageWatchdog: Syncing state, reason: updated observers
+12-17 21:01:16.760   520   547 I PackageWatchdog: Syncing state, reason: observing new packages
+12-17 21:01:16.760   520   547 I PackageWatchdog: Syncing state, reason: updated observers
+12-17 21:01:16.775   520   547 I PackageWatchdog: Syncing state, reason: observing new packages
+12-17 21:01:16.775   520   547 I PackageWatchdog: Syncing state, reason: updated observers
+12-17 21:01:16.784   520   547 I PackageWatchdog: Syncing state, reason: observing new packages
+12-17 21:01:16.784   520   547 I PackageWatchdog: Syncing state, reason: updated observers
+12-17 21:01:16.790   520   547 I PackageWatchdog: Syncing state, reason: observing new packages
+12-17 21:01:16.791   520   547 I PackageWatchdog: Syncing state, reason: updated observers
+12-17 21:01:16.803   520   547 I PackageWatchdog: Syncing state, reason: observing new packages
+12-17 21:01:16.803   520   547 I PackageWatchdog: Syncing state, reason: updated observers
+12-17 21:01:16.813   520   547 I PackageWatchdog: Syncing state, reason: observing new packages
+12-17 21:01:16.813   520   547 I PackageWatchdog: Syncing state, reason: updated observers
+12-17 21:01:16.820   520   547 I PackageWatchdog: Syncing state, reason: observing new packages
