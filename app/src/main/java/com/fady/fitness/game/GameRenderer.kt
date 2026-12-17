@@ -444,7 +444,9 @@ class GameRenderer(private val context: Context, private val surfaceView: Surfac
 
     /** Renders one frame. [run] may be null on the intro screen. */
     fun frame(frameTimeNanos: Long, run: RunState?, paused: Boolean) {
-        val dt = if (lastNanos == 0L) 1f / 60f else ((frameTimeNanos - lastNanos) / 1e9f).coerceIn(0f, 0.05f)
+        val realDt = if (lastNanos == 0L) 1f / 60f else ((frameTimeNanos - lastNanos) / 1e9f).coerceIn(0f, 0.5f)
+        val dt = min(realDt, 0.05f)          // animation step (smooth even after a hitch)
+        val camStep = if (paused) 0f else realDt  // camera easing uses real time so it settles at any frame rate
         lastNanos = frameTimeNanos
         val step = if (paused) 0f else dt
         val d = run?.distance ?: 0f
@@ -479,16 +481,16 @@ class GameRenderer(private val context: Context, private val surfaceView: Surfac
         when (mode) {
             SceneMode.INTRO -> {
                 introAngle += step * 0.5f
-                follow(eye, 0f + 0.4f * sin(introAngle), 1.75f, -4.3f, step, 3f)
-                follow(target, 0f, 1.05f, 0f, step, 3f)
+                follow(eye, 0f + 0.4f * sin(introAngle), 1.75f, -4.3f, camStep, 3f)
+                follow(target, 0f, 1.05f, 0f, camStep, 3f)
             }
             SceneMode.RUNNING -> {
-                follow(eye, px * 0.55f, 4.4f + py * 0.25f, d - 7.2f, step, 8f)
-                follow(target, px * 0.75f, 1.3f + py * 0.2f, d + 10f, step, 10f)
+                follow(eye, px * 0.55f, 4.4f + py * 0.25f, d - 7.2f, camStep, 8f)
+                follow(target, px * 0.75f, 1.3f + py * 0.2f, d + 10f, camStep, 10f)
             }
             SceneMode.FINISH -> {
-                follow(eye, px - 2.4f, 1.8f, d + 4.6f, step, 1.6f)
-                follow(target, px, 1.05f, d, step, 2.2f)
+                follow(eye, px - 2.4f, 1.8f, d + 4.6f, camStep, 1.6f)
+                follow(target, px, 1.05f, d, camStep, 2.2f)
             }
         }
         camera.lookAt(eye[0].toDouble(), eye[1].toDouble(), eye[2].toDouble(), target[0].toDouble(), target[1].toDouble(), target[2].toDouble(), 0.0, 1.0, 0.0)
