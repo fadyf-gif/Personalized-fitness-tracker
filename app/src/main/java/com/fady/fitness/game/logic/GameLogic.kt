@@ -336,7 +336,9 @@ data class GameSave(
     val muted: Boolean? = false,
     val musicOn: Boolean? = true,
     val quality: String? = "High",
-    val showControls: Boolean? = true
+    val showControls: Boolean? = true,
+    val musicVolume: Float? = 0.7f,
+    val sfxVolume: Float? = 0.9f
 ) {
     fun withResult(r: GameResult): GameSave = copy(
         bestScore = max(bestScore ?: 0, r.score), lastResult = r, history = (listOf(r) + (history ?: emptyList())).take(20)

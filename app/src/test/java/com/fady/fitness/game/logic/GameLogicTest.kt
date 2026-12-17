@@ -193,4 +193,22 @@ class RulesTest {
         for (c in listOf("idle", "run", "jump", "slide", "collect", "dance_fit", "dance_funny")) assertTrue("male missing $c", c in male)
         assertTrue("power catwalk is female-only", "run_athletic" !in male)
     }
+
+    @Test fun everyBundledMusicFileIsLicenceVerifiedAndOffline() {
+        val dir = listOf(File("src/main/assets/game"), File("app/src/main/assets/game")).first { it.exists() }
+        val entries: List<Map<String, Any>> = Gson().fromJson(File(dir, "music/tracks.json").readText(), object : TypeToken<List<Map<String, Any>>>() {}.type)
+        val listed = entries.map { File(dir, it["file"] as String).canonicalPath }.toSet()
+        for (e in entries) {
+            assertEquals("Pixabay Content License", e["license"])
+            assertTrue((e["source"] as String).startsWith("https://pixabay.com/music/"))
+            assertTrue((e["verified"] as String).isNotBlank())
+        }
+        assertTrue("needs a celebration track entry", entries.any { it["role"] == "celebration" })
+        val bundled = File(dir, "music").listFiles()!!.filter { it.extension in setOf("ogg", "mp3", "wav", "m4a") }
+        for (f in bundled) assertTrue("unlisted (unverified) music file: ${f.name}", f.canonicalPath in listed)
+        // generated fallbacks must exist so the game always has music offline
+        for (n in listOf("music.ogg", "celebration.ogg", "streak_1.ogg", "unhealthy_boing.ogg", "slide.ogg")) assertTrue(n, File(dir, "sounds/$n").exists())
+        val src = listOf(File("src/main/java/com/fady/fitness/game/GameAudio.kt"), File("app/src/main/java/com/fady/fitness/game/GameAudio.kt")).first { it.exists() }.readText()
+        assertFalse("music must never stream", src.contains("http://") || src.contains("https://") || src.contains("setDataSource(context, android.net.Uri"))
+    }
 }

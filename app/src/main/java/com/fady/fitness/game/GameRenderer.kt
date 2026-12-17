@@ -252,7 +252,7 @@ class GameRenderer(private val context: Context, private val surfaceView: Surfac
             .shadowOptions(LightManager.ShadowOptions().apply { mapSize = 2048; shadowCascades = 2; shadowFar = 70f; stable = false })
             .build(engine, sun)
         scene.addEntity(sun)
-        indirectLight = IndirectLight.Builder().irradiance(1, floatArrayOf(0.62f, 0.68f, 0.78f)).intensity(1.0f).build(engine)
+        indirectLight = IndirectLight.Builder().irradiance(1, floatArrayOf(0.62f, 0.68f, 0.78f)).intensity(1.4f).build(engine)
         scene.indirectLight = indirectLight
         skybox = Skybox.Builder().color(0.72f, 0.82f, 0.95f, 1f).build(engine)
         scene.skybox = skybox

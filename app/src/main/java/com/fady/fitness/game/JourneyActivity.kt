@@ -35,11 +35,15 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -129,6 +133,8 @@ class JourneyActivity : ComponentActivity(), Choreographer.FrameCallback {
         }
         audio.muted = save.muted == true || demo != null
         audio.musicOn = save.musicOn != false
+        audio.musicVolume = save.musicVolume ?: 0.7f
+        audio.sfxVolume = save.sfxVolume ?: 0.9f
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
                 when (screen) {
@@ -145,14 +151,15 @@ class JourneyActivity : ComponentActivity(), Choreographer.FrameCallback {
     override fun onResume() {
         super.onResume()
         startLoop()
-        if (screen == GameScreen.INTRO || screen == GameScreen.RUNNING) audio.startMusic()
+        // Resume where we were; a paused run stays paused (music ducked) until the player taps Resume.
+        audio.resumeAll()
     }
 
     override fun onPause() {
         super.onPause()
         if (screen == GameScreen.RUNNING) pause()
         stopLoop()
-        audio.pauseMusic()
+        audio.pauseAll()
     }
 
     override fun onDestroy() {
@@ -177,7 +184,7 @@ class JourneyActivity : ComponentActivity(), Choreographer.FrameCallback {
         }
         screen = GameScreen.INTRO
         if (demo != null) demoStart = System.nanoTime()
-        audio.startMusic()
+        audio.menuMusic()
     }
 
     // ------------------------------------------------------------- game flow
@@ -188,15 +195,16 @@ class JourneyActivity : ComponentActivity(), Choreographer.FrameCallback {
         renderer?.setAvatar(look); renderer?.startRun()
         save = save.copy(selectedAvatar = avatarKey); GameStore.save(this, save)
         screen = GameScreen.RUNNING
-        audio.startMusic()
+        audio.startGameplay()
     }
 
-    private fun pause() { if (screen == GameScreen.RUNNING) { screen = GameScreen.PAUSED; audio.pauseMusic() } }
-    private fun resume() { if (screen == GameScreen.PAUSED) { screen = GameScreen.RUNNING; lastNanos = 0L; audio.startMusic() } }
+    private fun pause() { if (screen == GameScreen.RUNNING) { screen = GameScreen.PAUSED; audio.duck(true) } }
+    private fun resume() { if (screen == GameScreen.PAUSED) { screen = GameScreen.RUNNING; lastNanos = 0L; audio.duck(false) } }
     private fun toIntro() {
         run = null; result = null; messages.clear()
         renderer?.setAvatar(GameAssets.avatar(this, avatarKey)); renderer?.showIntro()
         screen = GameScreen.INTRO
+        audio.menuMusic()
     }
 
     private fun selectAvatar(key: String) {
@@ -208,6 +216,7 @@ class JourneyActivity : ComponentActivity(), Choreographer.FrameCallback {
     private fun updateSettings(s: GameSave) {
         save = s; GameStore.save(this, s)
         audio.muted = s.muted == true; audio.musicOn = s.musicOn != false
+        audio.musicVolume = s.musicVolume ?: 0.7f; audio.sfxVolume = s.sfxVolume ?: 0.9f
         renderer?.applyQuality(if (s.quality == "Low") GraphicsQuality.LOW else GraphicsQuality.HIGH)
     }
 
@@ -229,7 +238,7 @@ class JourneyActivity : ComponentActivity(), Choreographer.FrameCallback {
                 result = res
                 save = save.withResult(res); GameStore.save(this, save)
                 r.celebrate(celebrationFor(state.female, state.fat, state.athletic))
-                audio.play("finish")
+                audio.startCelebration()
             }
             if (finishedAt != 0L && frameTimeNanos - finishedAt > 1_800_000_000L) screen = GameScreen.RESULTS
         }
@@ -248,12 +257,13 @@ class JourneyActivity : ComponentActivity(), Choreographer.FrameCallback {
             when (val e = s.events.removeFirst()) {
                 is GameEvent.Collected -> {
                     renderer?.triggerCollect(e.food.healthy, e.lane, s.distance + 0.5f, Tuning.GROUND_ITEM_Y + s.y)
-                    if (e.food.healthy) { audio.play("collect_healthy"); say("+ Athletic Progress", HealthyGreen) }
-                    else { audio.play("collect_unhealthy"); say("Physique Changed", TreatPink) }
+                    if (e.food.healthy) { audio.healthyPickup(e.streak); say("+ Athletic Progress", HealthyGreen) }
+                    else { audio.treatPickup(); say("Physique Changed", TreatPink) }
                 }
                 is GameEvent.Combo -> { audio.play("combo"); say("Combo x${e.streak}! +${e.bonus}", Gold) }
                 is GameEvent.Jump -> audio.play("jump", 0.6f)
-                is GameEvent.LaneChange, is GameEvent.Slide -> audio.play("swipe", 0.45f)
+                is GameEvent.LaneChange -> audio.play("swipe", 0.45f)
+                is GameEvent.Slide -> audio.play("slide", 0.55f)
                 else -> Unit
             }
         }
@@ -353,6 +363,11 @@ class JourneyActivity : ComponentActivity(), Choreographer.FrameCallback {
                     SelectChip("Graphics: ${save.quality ?: "High"}", true) { updateSettings(save.copy(quality = if (save.quality == "Low") "High" else "Low")) }
                     SelectChip(if (save.showControls != false) "Buttons on" else "Buttons off", save.showControls != false) { updateSettings(save.copy(showControls = save.showControls == false)) }
                 }
+                AudioSliders()
+                if (audio.usingLicensedMusic) Text(
+                    "Music: " + audio.tracks.joinToString(" · ") { "${it.title} by ${it.artist}" } + " (Pixabay Content License)",
+                    color = MutedText, fontSize = 9.sp, lineHeight = 11.sp
+                )
                 GlowButton("START RUN", Modifier.fillMaxWidth()) { startRun() }
             }
         }
@@ -449,12 +464,34 @@ class JourneyActivity : ComponentActivity(), Choreographer.FrameCallback {
         }
     }
 
+    /** Separate music and sound-effect volumes; applied live, saved when the finger lifts. */
+    @Composable private fun AudioSliders() {
+        var music by remember { mutableFloatStateOf(save.musicVolume ?: 0.7f) }
+        var sfx by remember { mutableFloatStateOf(save.sfxVolume ?: 0.9f) }
+        val colors = SliderDefaults.colors(thumbColor = AccentCyan, activeTrackColor = AccentCyan, inactiveTrackColor = Color(0x33FFFFFF))
+        Column {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("Music", color = InkWhite, fontSize = 11.sp, modifier = Modifier.width(54.dp))
+                Slider(music, { music = it; audio.musicVolume = it }, Modifier.weight(1f).height(28.dp), colors = colors,
+                    onValueChangeFinished = { updateSettings(save.copy(musicVolume = music)) })
+                Text("${(music * 100).roundToInt()}%", color = MutedText, fontSize = 10.sp, modifier = Modifier.width(34.dp), textAlign = TextAlign.End)
+            }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("Effects", color = InkWhite, fontSize = 11.sp, modifier = Modifier.width(54.dp))
+                Slider(sfx, { sfx = it; audio.sfxVolume = it }, Modifier.weight(1f).height(28.dp), colors = colors,
+                    onValueChangeFinished = { updateSettings(save.copy(sfxVolume = sfx)); audio.play("collect_healthy") })
+                Text("${(sfx * 100).roundToInt()}%", color = MutedText, fontSize = 10.sp, modifier = Modifier.width(34.dp), textAlign = TextAlign.End)
+            }
+        }
+    }
+
     @Composable private fun PauseMenu() {
         Box(Modifier.fillMaxSize().background(Color(0x99000000)), contentAlignment = Alignment.Center) {
             Column(Modifier.width(280.dp).clip(RoundedCornerShape(22.dp)).background(Panel).padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp),
                 horizontalAlignment = Alignment.CenterHorizontally) {
                 Text("PAUSED", color = InkWhite, fontSize = 24.sp, fontWeight = FontWeight.Black)
                 GlowButton("Resume", Modifier.fillMaxWidth()) { resume() }
+                AudioSliders()
                 GlowButton("Restart run", Modifier.fillMaxWidth(), primary = false) { startRun() }
                 GlowButton("Change character", Modifier.fillMaxWidth(), primary = false) { toIntro() }
                 GlowButton("Back to fitness tracker", Modifier.fillMaxWidth(), primary = false) { finish() }

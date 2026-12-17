@@ -16,10 +16,10 @@ run_demo () {
   local name=$1 demo=$2 avatar=$3 seconds=$4
   adb shell am force-stop com.fady.fitness
   adb logcat -c
-  adb shell am start -n com.fady.fitness/.game.JourneyActivity --es demo "$demo" --es avatar "$avatar" --es backend "${BACKEND:-default}" --ef length 320
+  adb shell am start -n com.fady.fitness/.game.JourneyActivity --es demo "$demo" --es avatar "$avatar" --es backend "${BACKEND:-default}" --ef length 170
   local t=0 i=0
   while [ $t -lt "$seconds" ]; do
-    sleep 5; t=$((t+5)); i=$((i+1))
+    sleep 6; t=$((t+6)); i=$((i+1))
     adb exec-out screencap -p > "shots/${name}_$(printf %02d $i).png"
   done
   adb logcat -d > "shots/${name}_logcat.txt"
@@ -27,8 +27,8 @@ run_demo () {
   grep -E "FATAL|AndroidRuntime|Filament|Abort message|reason:|Vulkan|vk" "shots/${name}_logcat.txt" | head -80 > "shots/${name}_errors.txt" || true
 }
 
-run_demo a_healthy_male healthy avatar_male_01 150
-run_demo b_treats_male unhealthy avatar_male_05 150
-run_demo c_treats_female unhealthy avatar_female_10 150
-run_demo d_healthy_female healthy avatar_female_03 150
+run_demo a_healthy_male healthy avatar_male_01 230
+run_demo b_treats_male unhealthy avatar_male_05 230
+run_demo c_treats_female unhealthy avatar_female_10 230
+run_demo d_healthy_female healthy avatar_female_03 230
 ls -la shots

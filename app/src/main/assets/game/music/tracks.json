@@ -1,0 +1,23 @@
+[
+  {"id": "mobile_casual", "title": "Mobile Casual Video Game Music", "artist": "Ivan_Luzan", "role": "gameplay",
+   "file": "music/mobile_casual.ogg", "source": "https://pixabay.com/music/upbeat-mobile-casual-video-game-music-158301/",
+   "license": "Pixabay Content License", "licenseUrl": "https://pixabay.com/service/license-summary/",
+   "contentIdRegistered": true, "aiGenerated": false, "verified": "2026-12-17"},
+  {"id": "groovequake", "title": "Groovequake", "artist": "Psychronic", "role": "gameplay",
+   "file": "music/groovequake.ogg", "source": "https://pixabay.com/music/video-games-groovequake-267565/",
+   "license": "Pixabay Content License", "licenseUrl": "https://pixabay.com/service/license-summary/",
+   "contentIdRegistered": false, "aiGenerated": true, "verified": "2026-12-17"},
+  {"id": "robot_game", "title": "Robot Game", "artist": "Keyframe_Audio", "role": "gameplay",
+   "file": "music/robot_game.ogg", "source": "https://pixabay.com/music/dance-robot-game-134743/",
+   "license": "Pixabay Content License", "licenseUrl": "https://pixabay.com/service/license-summary/",
+   "contentIdRegistered": true, "aiGenerated": false, "verified": "2026-12-17"},
+  {"id": "uplifting_momentum", "title": "Upbeat Music Loop No.2 - Uplifting Momentum", "artist": "Sonican", "role": "gameplay",
+   "file": "music/uplifting_momentum.ogg", "source": "https://pixabay.com/music/funk-upbeat-music-loop-no2-uplifting-momentum-507958/",
+   "license": "Pixabay Content License", "licenseUrl": "https://pixabay.com/service/license-summary/",
+   "contentIdRegistered": true, "aiGenerated": false, "verified": "2026-12-17",
+   "note": "Replacement for 'Upbeat Energy' by Sonican, which could not be found on Pixabay."},
+  {"id": "arcade_celebration", "title": "Music for Arcade Style Game", "artist": "lucadialessandro", "role": "celebration",
+   "file": "music/arcade_celebration.ogg", "source": "https://pixabay.com/music/video-games-music-for-arcade-style-game-146875/",
+   "license": "Pixabay Content License", "licenseUrl": "https://pixabay.com/service/license-summary/",
+   "contentIdRegistered": false, "aiGenerated": false, "verified": "2026-12-17"}
+]
