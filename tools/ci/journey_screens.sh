@@ -13,10 +13,10 @@ sleep 8
 adb exec-out screencap -p > shots/00_home.png
 
 run_demo () {
-  local name=$1 demo=$2 avatar=$3 seconds=$4
+  local name=$1 demo=$2 avatar=$3 seconds=$4 length=${5:-170}
   adb shell am force-stop com.fady.fitness
   adb logcat -c
-  adb shell am start -n com.fady.fitness/.game.JourneyActivity --es demo "$demo" --es avatar "$avatar" --es backend "${BACKEND:-default}" --ef length 170
+  adb shell am start -n com.fady.fitness/.game.JourneyActivity --es demo "$demo" --es avatar "$avatar" --es backend "${BACKEND:-default}" --ef length "$length"
   local t=0 i=0
   while [ $t -lt "$seconds" ]; do
     sleep 6; t=$((t+6)); i=$((i+1))
@@ -28,7 +28,7 @@ run_demo () {
 }
 
 run_demo a_healthy_male healthy avatar_male_01 230
-run_demo b_treats_male unhealthy avatar_male_05 230
-run_demo c_treats_female unhealthy avatar_female_10 230
+run_demo b_treats_male unhealthy avatar_male_05 290 230
+run_demo c_treats_female unhealthy avatar_female_10 290 230
 run_demo d_healthy_female healthy avatar_female_03 230
 ls -la shots
