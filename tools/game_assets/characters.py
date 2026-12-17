@@ -38,10 +38,10 @@ ROLES = ["torso_shoulder", "torso_upper", "torso_mid", "torso_lower", "sleeve", 
 TARGETS = ["athletic", "belly", "hips"]
 
 MALE_TABLE = [(0.84, .150, .095, -.005), (0.92, .165, .105, -.01), (1.00, .160, .105, 0), (1.08, .150, .102, .005),
-              (1.16, .158, .106, .005), (1.26, .182, .116, .008), (1.36, .204, .118, .004), (1.44, .212, .104, -.005),
+              (1.16, .158, .106, .005), (1.26, .186, .118, .008), (1.36, .215, .120, .004), (1.44, .226, .106, -.005),
               (1.50, .150, .075, -.01), (1.545, .070, .060, -.01)]
-FEMALE_TABLE = [(0.84, .150, .095, -.01), (0.92, .172, .112, -.015), (1.00, .160, .100, -.005), (1.08, .128, .088, 0),
-                (1.16, .132, .088, .004), (1.26, .150, .100, .01), (1.36, .160, .098, .005), (1.44, .168, .088, -.005),
+FEMALE_TABLE = [(0.84, .158, .098, -.01), (0.92, .190, .116, -.018), (1.00, .170, .102, -.006), (1.08, .118, .084, 0),
+                (1.16, .122, .085, .004), (1.26, .150, .100, .01), (1.36, .160, .098, .005), (1.44, .168, .088, -.005),
                 (1.50, .128, .066, -.01), (1.545, .062, .055, -.01)]
 
 BASE = dict(sh_add=0, chest_add=0, waist_add=0, hip_add=0, waist_d=0, pec=0.012, bust=0.0, abs=0.0, belly=0.0, glute=0.0,
@@ -156,7 +156,8 @@ def grid_tris(nv, nu, flip=False):
 def build_body(sex):
     table = MALE_TABLE if sex == "male" else FEMALE_TABLE
     T_ = MALE_TARGETS if sex == "male" else FEMALE_TARGETS
-    base = params(BASE, dict(bust=0.035, pec=0.0) if sex == "female" else {})
+    # cartoon baseline: hourglass for women (clothed, playful), hero V-taper for men
+    base = params(BASE, dict(bust=0.042, pec=0.0, glute=0.035, thigh_top=1.12) if sex == "female" else {})
     variants = [base] + [params(base, {k: (base[k] + v if not k in ("arm", "forearm", "thigh", "calf", "neck", "thigh_top") else v)
                                        for k, v in T_[name].items()}) for name in TARGETS]
     parts = []  # (grids per variant, joints, weights, region-per-triangle, tris)
@@ -534,11 +535,27 @@ def placeholder_face():
     return Image.new("RGB", (64, 64), (230, 180, 150))
 
 
+OUTLINE_W = 0.0085  # metres: ink line thickness for the cartoon look
+
+
+def hull(m, w):
+    """Inverted-hull outline: the mesh pushed out along its normals with flipped winding, so only its back
+    faces show as a dark rim around the silhouette. Keeps skin weights and morph targets, so the line follows
+    every animation and grows with the belly / curves morphs."""
+    o = m.copy()
+    o.pos = o.pos + o.nrm * w
+    o.idx = o.idx[:, ::-1].copy()
+    o.uv = None; o.col = None
+    for t in o.targets:
+        t.pop("NORMAL", None)
+    return o
+
+
 def build_character(sex, out_path, scale=None):
     sc = scale if scale is not None else (1.0 if sex == "male" else 0.95)
     b = GltfBuilder()
     face_tex = b.texture(png_bytes(placeholder_face()), repeat=False)
-    mats = {r: b.material(r, (0.8, 0.6, 0.5, 1), roughness=0.55) for r in ROLES}
+    mats = {r: b.material(r, (0.8, 0.6, 0.5, 1), roughness=0.85) for r in ROLES}  # matte, toon-like
     mats["skin"] = b.material("skin", (0.85, 0.62, 0.5, 1), roughness=0.5)
     mats["face"] = b.material("face", (1, 1, 1, 1), roughness=0.55, texture=face_tex)
     mats["hair"] = b.material("hair", (0.3, 0.2, 0.1, 1), roughness=0.45)
@@ -573,13 +590,18 @@ def build_character(sex, out_path, scale=None):
         for t in m.targets:
             t["POSITION"] = t["POSITION"] * sc
         prims.append((m, mats[role]))
+    # inked cartoon outline: inverted-hull shells after the coloured primitives (indices 0..8 stay the recolourable roles)
+    outline_mat = b.material("outline", (0.05, 0.035, 0.08, 1), unlit=True)
+    prims += [(hull(m, OUTLINE_W * sc), outline_mat) for m, _ in list(prims)]
     body_mesh = b.mesh("body", prims, target_names=TARGETS)
     b.node("body", mesh=body_mesh, skin=skin, root=True)  # skinned meshes must be scene roots
 
-    def rigid(name, joint, mesh_list, offset=(0, 0, 0)):
+    def rigid(name, joint, mesh_list, offset=(0, 0, 0), outline=True):
         ms = []
         for m, mt in mesh_list:
             m = m.copy(); m.pos = m.pos * sc; ms.append((m, mats[mt]))
+        if outline:
+            ms += [(hull(m, OUTLINE_W * 0.8 * sc), outline_mat) for m, _ in list(ms)]
         mi = b.mesh(name, ms)
         n = b.node(name, mesh=mi, t=np.array(offset) * sc)
         b.add_child(nodes[joint], n)
@@ -597,7 +619,7 @@ def build_character(sex, out_path, scale=None):
         thumb = superquad(0.012, 0.025, 0.012, 0.8, 0.8, 8, 6).apply(R("z", -25 * sg)).move(-0.02 * sg * -1, -0.025, 0.02)
         rigid("hand_" + side, "hand_" + side, [(combine([hand, thumb]), "hand")])
         band = torus(0.04, 0.015, 18, 8).move(0, 0.045, 0)
-        rigid("wristband_" + side, "hand_" + side, [(band, "accent")])
+        rigid("wristband_" + side, "hand_" + side, [(band, "accent")], outline=False)
         shoe = superquad(0.058, 0.046, 0.135, 0.35, 0.6, 20, 12).move(0, -0.035, 0.05)
         sole = superquad(0.062, 0.015, 0.14, 0.25, 0.6, 20, 6).move(0, -0.075, 0.05)
         rigid("shoe_" + side, "foot_" + side, [(shoe, "shoe"), (sole, "sole")])

@@ -238,7 +238,7 @@ class GameRenderer(private val context: Context, private val surfaceView: Surfac
         view.scene = scene
         view.camera = camera
         camera.setExposure(1.0f)
-        view.colorGrading = ColorGrading.Builder().toneMapper(ToneMapper.Filmic()).saturation(1.12f).contrast(1.04f).build(engine)
+        view.colorGrading = ColorGrading.Builder().toneMapper(ToneMapper.Filmic()).saturation(1.22f).contrast(1.06f).build(engine)
 
         materialProvider = UbershaderProvider(engine)
         assetLoader = AssetLoader(engine, materialProvider, EntityManager.get())
@@ -247,12 +247,12 @@ class GameRenderer(private val context: Context, private val surfaceView: Surfac
         // Lighting: warm sun with shadows + soft sky ambient (1-band SH) + fog for depth.
         sun = EntityManager.get().create()
         LightManager.Builder(LightManager.Type.SUN)
-            .color(1.0f, 0.95f, 0.86f).intensity(3.4f).direction(-0.45f, -1.0f, 0.35f)
+            .color(1.0f, 0.96f, 0.9f).intensity(3.0f).direction(-0.45f, -1.0f, 0.35f)
             .sunAngularRadius(1.6f).castShadows(true)
             .shadowOptions(LightManager.ShadowOptions().apply { mapSize = 2048; shadowCascades = 2; shadowFar = 70f; stable = false })
             .build(engine, sun)
         scene.addEntity(sun)
-        indirectLight = IndirectLight.Builder().irradiance(1, floatArrayOf(0.62f, 0.68f, 0.78f)).intensity(1.4f).build(engine)
+        indirectLight = IndirectLight.Builder().irradiance(1, floatArrayOf(0.66f, 0.68f, 0.76f)).intensity(1.9f).build(engine)
         scene.indirectLight = indirectLight
         skybox = Skybox.Builder().color(0.72f, 0.82f, 0.95f, 1f).build(engine)
         scene.skybox = skybox
@@ -486,8 +486,9 @@ class GameRenderer(private val context: Context, private val surfaceView: Surfac
                 follow(target, 0f, -0.45f, 0f, camStep, 3f)
             }
             SceneMode.RUNNING -> {
-                follow(eye, px * 0.55f, 4.4f + py * 0.25f, d - 7.2f, camStep, 8f)
-                follow(target, px * 0.75f, 1.3f + py * 0.2f, d + 10f, camStep, 10f)
+                // Close chase camera: the avatar fills more of the screen so outfits, physique and animation read clearly.
+                follow(eye, px * 0.6f, 3.05f + py * 0.3f, d - 5.0f, camStep, 8f)
+                follow(target, px * 0.8f, 1.35f + py * 0.25f, d + 9f, camStep, 10f)
             }
             SceneMode.FINISH -> {
                 follow(eye, px - 2.4f, 1.8f, d + 4.6f, camStep, 1.6f)
