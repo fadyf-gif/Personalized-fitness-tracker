@@ -303,7 +303,7 @@ class GameRenderer(private val context: Context, private val surfaceView: Surfac
     fun applyQuality(q: GraphicsQuality) {
         quality = q
         val high = q == GraphicsQuality.HIGH
-        view.isShadowingEnabled = high
+        view.setShadowingEnabled(high)
         view.antiAliasing = if (high) View.AntiAliasing.FXAA else View.AntiAliasing.NONE
         view.multiSampleAntiAliasingOptions = View.MultiSampleAntiAliasingOptions().apply { enabled = high; sampleCount = 4 }
         view.dynamicResolutionOptions = View.DynamicResolutionOptions().apply { enabled = !high; minScale = 0.6f; maxScale = 1.0f }
