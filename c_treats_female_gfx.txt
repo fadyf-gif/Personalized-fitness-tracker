@@ -1,0 +1,5 @@
+Applications Graphics Acceleration Info:
+Uptime: 1250047 Realtime: 1250047
+
+** Graphics info for pid 7651 [com.fady.fitness] **
+Failure while dumping the app: ProcessRecord{80abcfc 7651:com.fady.fitness/u0a192}

@@ -1,0 +1,80 @@
+12-18 01:55:02.976  1085  1085 D SearchTargetUtil: layoutType=extra_tall_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{bitmap_url=data:image/jpeg;base64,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
+12-18 01:55:05.736  5296  5296 I Filament: FEngine (64 bits) created at 0x7714107130a0 (threading is enabled)
+12-18 01:55:05.754  5296  5383 I Filament: FEngine resolved backend: Vulkan
+12-18 01:55:05.825  5296  5383 I Filament: Vulkan device driver: SwiftShader driver 
+12-18 01:55:05.825  5296  5383 I Filament: Selected physical device 'SwiftShader Device (Subzero)' from 1 physical devices. (vendor 0x1ae0, device 0xc0de, driver 0x1400000, api 1.3)
+12-18 01:55:05.960  5296  5383 D goldfish_vulkan: ensureSyncDeviceFd: created sync device for current Vulkan process: 120
+12-18 01:55:06.026  5296  5296 I Filament: Backend feature level: 3
+12-18 01:55:06.026  5296  5296 I Filament: FEngine feature level: 1
+12-18 01:55:06.063  1629  3153 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.google.android.googlequicksearchbox], userId:[0], reason:[package is updated.].
+12-18 01:55:07.222  5296  5383 I Filament: vkCreateSwapchain: 1080x2214, 37, 0, swapchain-size=3, identity-transform=true, depth=126, protected=false
+12-18 01:55:10.690  1629  2235 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.google.android.googlequicksearchbox], userId:[0], reason:[package is updated.].
+12-18 01:55:11.097  1629  3413 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.google.android.gms], userId:[0], reason:[package is updated.].
+12-18 01:55:23.459  1629  3414 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.google.android.gms], userId:[0], reason:[package is updated.].
+12-18 01:55:23.545  1629  3153 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.google.android.gms], userId:[0], reason:[package is updated.].
+12-18 01:55:23.558  1629  2235 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.google.android.gms], userId:[0], reason:[package is updated.].
+12-18 01:55:23.590  1629  3413 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.google.android.contacts], userId:[0], reason:[package is updated.].
+12-18 01:55:24.593  1629  3414 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.google.android.gms], userId:[0], reason:[package is updated.].
+12-18 01:55:25.711  1629  3153 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.google.android.contacts], userId:[0], reason:[package is updated.].
+12-18 01:55:26.074  1629  2235 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.google.android.gms], userId:[0], reason:[package is updated.].
+12-18 01:55:26.753  1629  3413 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.google.android.apps.messaging], userId:[0], reason:[package is updated.].
+12-18 01:55:30.259   517   545 I PackageWatchdog: Syncing state, reason: observing new packages
+12-18 01:55:30.274   517   545 I PackageWatchdog: Syncing state, reason: updated observers
+12-18 01:55:30.326   517  2505 I PackageWatchdog: Syncing state, reason: updated health check supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-18 01:55:35.191  1629  3414 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.google.android.settings.intelligence], userId:[0], reason:[package is updated.].
+12-18 01:55:35.320   517   545 I PackageWatchdog: Syncing state, reason: observing new packages
+12-18 01:55:35.320   517   545 I PackageWatchdog: Syncing state, reason: updated observers
+12-18 01:55:36.795   517   545 I PackageWatchdog: Syncing state, reason: observing new packages
+12-18 01:55:36.795   517   545 I PackageWatchdog: Syncing state, reason: updated observers
+12-18 01:55:37.046   517  2506 I PackageWatchdog: Syncing state, reason: updated health check supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-18 01:55:38.067   517   545 I PackageWatchdog: Syncing state, reason: observing new packages
+12-18 01:55:38.067   517   545 I PackageWatchdog: Syncing state, reason: updated observers
+12-18 01:55:38.110   517  1909 I PackageWatchdog: Syncing state, reason: updated health check supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-18 01:55:38.169   517  1909 I PackageWatchdog: Syncing state, reason: health check passed for com.google.android.networkstack
+12-18 01:55:38.816   517   545 I PackageWatchdog: Syncing state, reason: observing new packages
+12-18 01:55:38.816   517   545 I PackageWatchdog: Syncing state, reason: updated observers
+12-18 01:55:38.926   517  2506 I PackageWatchdog: Syncing state, reason: updated health check supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-18 01:55:40.170  1629  3413 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.google.android.as], userId:[0], reason:[package is updated.].
+12-18 01:55:41.861   517   545 I PackageWatchdog: Syncing state, reason: observing new packages
+12-18 01:55:41.861   517   545 I PackageWatchdog: Syncing state, reason: updated observers
+12-18 01:55:43.958   517   545 I PackageWatchdog: Syncing state, reason: observing new packages
+12-18 01:55:43.958   517   545 I PackageWatchdog: Syncing state, reason: updated observers
+12-18 01:55:44.460   517   545 I PackageWatchdog: Syncing state, reason: observing new packages
+12-18 01:55:44.461   517   545 I PackageWatchdog: Syncing state, reason: updated observers
+12-18 01:55:44.503   517  1171 I PackageWatchdog: Syncing state, reason: updated health check supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-18 01:55:45.436   517   545 I PackageWatchdog: Syncing state, reason: observing new packages
+12-18 01:55:45.444   517   545 I PackageWatchdog: Syncing state, reason: updated observers
+12-18 01:55:45.466   517  1171 I PackageWatchdog: Syncing state, reason: updated health check supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-18 01:55:48.623   517   545 I PackageWatchdog: Syncing state, reason: observing new packages
+12-18 01:55:48.623   517   545 I PackageWatchdog: Syncing state, reason: updated observers
+12-18 01:55:49.212  1530  1934 I SP      : Pausing download content_cache:8722425f4121ffdea802b1066df73991, reason: PREEMPTED
+12-18 01:55:49.213  1530  1934 I SP      : Pausing download content_cache:e9a5a2de48a4f8b9a658b411bcfb375d, reason: PREEMPTED
+12-18 01:55:49.213  1530  1934 I SP      : Pausing download dynamic_art:b1f6f47a53f7820be91b9fe247728980, reason: PREEMPTED
+12-18 01:55:49.213  1530  1934 I SP      : Pausing download content_cache:fa1da98da1212aad6fb9a8efaff48148, reason: PREEMPTED
+12-18 01:55:49.213  1530  1934 I SP      : Pausing download dynamic_art:305f81355a729e382ea9f374dd286d9f, reason: PREEMPTED
+12-18 01:55:49.213  1530  1934 I SP      : Pausing download transformer_concept:2023011913_en, reason: PREEMPTED
+12-18 01:55:51.216   517   545 I PackageWatchdog: Syncing state, reason: observing new packages
+12-18 01:55:51.216   517   545 I PackageWatchdog: Syncing state, reason: updated observers
+12-18 01:55:54.219  1629  2235 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.google.android.contacts], userId:[0], reason:[package is updated.].
+12-18 01:55:54.282   517   545 I PackageWatchdog: Syncing state, reason: observing new packages
+12-18 01:55:54.288   517   545 I PackageWatchdog: Syncing state, reason: updated observers
+12-18 01:55:54.288   517   545 I PackageWatchdog: Syncing state, reason: observing new packages
+12-18 01:55:54.288   517   545 I PackageWatchdog: Syncing state, reason: updated observers
+12-18 01:55:54.288   517   545 I PackageWatchdog: Syncing state, reason: observing new packages
+12-18 01:55:54.288   517   545 I PackageWatchdog: Syncing state, reason: updated observers
+12-18 01:55:54.294   517   545 I PackageWatchdog: Syncing state, reason: observing new packages
+12-18 01:55:54.294   517   545 I PackageWatchdog: Syncing state, reason: updated observers
+12-18 01:55:54.545   517   545 I PackageWatchdog: Syncing state, reason: observing new packages
+12-18 01:55:54.545   517   545 I PackageWatchdog: Syncing state, reason: updated observers
+12-18 01:55:55.383   517   545 I PackageWatchdog: Syncing state, reason: observing new packages
+12-18 01:55:55.383   517   545 I PackageWatchdog: Syncing state, reason: updated observers
+12-18 01:55:55.666   517   545 I PackageWatchdog: Syncing state, reason: observing new packages
+12-18 01:55:55.667   517   545 I PackageWatchdog: Syncing state, reason: updated observers
+12-18 01:55:55.754   517   545 I PackageWatchdog: Syncing state, reason: observing new packages
+12-18 01:55:55.754   517   545 I PackageWatchdog: Syncing state, reason: updated observers
+12-18 01:55:56.168   517   545 I PackageWatchdog: Syncing state, reason: observing new packages
+12-18 01:55:56.168   517   545 I PackageWatchdog: Syncing state, reason: updated observers
+12-18 01:55:57.148   517   545 I PackageWatchdog: Syncing state, reason: observing new packages
+12-18 01:55:57.148   517   545 I PackageWatchdog: Syncing state, reason: updated observers
+12-18 01:55:57.429   517   545 I PackageWatchdog: Syncing state, reason: observing new packages
+12-18 01:55:57.429   517   545 I PackageWatchdog: Syncing state, reason: updated observers
