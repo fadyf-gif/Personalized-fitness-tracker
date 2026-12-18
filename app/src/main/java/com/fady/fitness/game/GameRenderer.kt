@@ -132,6 +132,35 @@ class GameRenderer(private val context: Context, private val surfaceView: Surfac
     /** Unbounded growth with a gentle knee: linear to 1, then logarithmic so it never stops or explodes. */
     private fun grow(w: Float): Float = if (w <= 1f) max(0f, w) else 1f + 0.95f * kotlin.math.ln(w.toDouble()).toFloat()
 
+    /** Drives the body change: blend shapes when the model has them, bone scaling when it does not,
+     *  so a purchased model without blend shapes still grows muscle and curves. */
+    private fun applyShape(athletic: Float, belly: Float, hips: Float) {
+        if (!active.custom || !cfg.boneScaleGrowth) {
+            runCatching { rm.setMorphWeights(active.bodyRi, morph, 0) }
+            if (!active.custom) return
+        }
+        scaleBone("chest", 1f + 0.22f * athletic + 0.10f * belly, 1f, 1f + 0.26f * belly + 0.10f * athletic)
+        scaleBone("spine", 1f + 0.14f * athletic + 0.20f * belly, 1f, 1f + 0.34f * belly)
+        scaleBone("hips", 1f + 0.26f * hips, 1f, 1f + 0.30f * hips)
+        for (side in listOf("L", "R")) {
+            scaleBone("upperarm_$side", 1f + 0.30f * athletic, 1f, 1f + 0.30f * athletic)
+            scaleBone("thigh_$side", 1f + 0.18f * athletic + 0.22f * hips, 1f, 1f + 0.18f * athletic + 0.22f * hips)
+        }
+    }
+
+    private val sm = FloatArray(16)
+    private fun scaleBone(name: String, sx: Float, sy: Float, sz: Float) {
+        val e = active.joints[name] ?: return
+        if (e == 0) return
+        val ti = tm.getInstance(e)
+        if (ti == 0) return
+        tm.getTransform(ti, sm)
+        sm[0] *= sx; sm[1] *= sx; sm[2] *= sx
+        sm[4] *= sy; sm[5] *= sy; sm[6] *= sy
+        sm[8] *= sz; sm[9] *= sz; sm[10] *= sz
+        tm.setTransform(ti, sm)
+    }
+
     private val mat = FloatArray(16)
     private fun setTRS(entity: Int, x: Float, y: Float, z: Float, rotY: Float, s: Float, roll: Float = 0f) {
         val cy = cos(rotY); val sy = sin(rotY); val cr = cos(roll); val sr = sin(roll)
@@ -159,7 +188,8 @@ class GameRenderer(private val context: Context, private val surfaceView: Surfac
     private val sparkUnhealthy: Pool
 
     // -------------------------------------------------------------- characters
-    private inner class Character(path: String) {
+    private inner class Character(sex: String) {
+        val custom: Boolean
         val asset: FilamentAsset
         val instance: FilamentInstance
         val animator get() = instance.animator
@@ -172,19 +202,28 @@ class GameRenderer(private val context: Context, private val surfaceView: Surfac
         val allRenderables: IntArray
         var inScene = false
         init {
+            val (path, isCustom) = GameAssets.modelPath(context, sex)
+            custom = isCustom
             asset = assetLoader.createAsset(GameAssets.readBuffer(context, path)) ?: error("Could not load $path")
             resourceLoader.loadResources(asset)
             asset.releaseSourceData()
             assets += asset
             instance = asset.instance
             root = asset.root
-            body = asset.getEntitiesByName("body").first { rm.hasComponent(it) }
-            bodyRi = rm.getInstance(body)
+            // A bought model will not be called "body"; fall back to its largest renderable.
+            body = asset.getEntitiesByName("body").firstOrNull { rm.hasComponent(it) }
+                ?: asset.entities.firstOrNull { rm.hasComponent(it) } ?: 0
+            bodyRi = if (body != 0) rm.getInstance(body) else 0
             for (style in GameAssets.HAIR_STYLES) {
                 hair[style] = asset.getEntitiesByName("hair_$style").filter { rm.hasComponent(it) }.map { rm.getInstance(it) }.toIntArray()
             }
             for (i in 0 until animator.animationCount) clips[animator.getAnimationName(i)] = i
-            for (j in listOf("hips", "chest", "head", "upperarm_L", "upperarm_R", "forearm_L", "forearm_R")) joints[j] = asset.getEntitiesByName(j).firstOrNull { !rm.hasComponent(it) } ?: asset.getFirstEntityByName(j)
+            val remap = GameAssets.characterConfig(context).bones
+            for (j in listOf("hips", "spine", "chest", "head", "upperarm_L", "upperarm_R", "forearm_L", "forearm_R",
+                             "thigh_L", "thigh_R")) {
+                val n = remap[j] ?: j
+                joints[j] = asset.getEntitiesByName(n).firstOrNull { !rm.hasComponent(it) } ?: asset.getFirstEntityByName(n)
+            }
             allRenderables = asset.entities.filter { rm.hasComponent(it) }.map { rm.getInstance(it) }.toIntArray()
             allRenderables.forEach { rm.setCastShadows(it, true); rm.setReceiveShadows(it, true) }
         }
@@ -204,6 +243,7 @@ class GameRenderer(private val context: Context, private val surfaceView: Surfac
 
     private val male: Character
     private val female: Character
+    private val cfg = GameAssets.characterConfig(context)
     private var active: Character
     private var look: AvatarLook? = null
     private var faceTexture: Texture? = null
@@ -278,8 +318,8 @@ class GameRenderer(private val context: Context, private val surfaceView: Surfac
         ringsUnhealthy = Pool("game/env/ring_unhealthy.glb", 24, shadows = false)
         sparkHealthy = Pool("game/env/sparkle_healthy.glb", 30, shadows = false)
         sparkUnhealthy = Pool("game/env/sparkle_unhealthy.glb", 30, shadows = false)
-        male = Character("game/characters/male.glb")
-        female = Character("game/characters/female.glb")
+        male = Character("male")
+        female = Character("female")
         active = male
         applyQuality(quality)
 
@@ -328,6 +368,11 @@ class GameRenderer(private val context: Context, private val surfaceView: Surfac
         if (c !== active) active.show(false)
         active = c
         active.show(true)
+        if (active.custom) {                       // a purchased model ships its own textures and hair
+            morph[0] = a.build; morph[1] = 0f; morph[2] = a.hipBase
+            applyShape(morph[0], morph[1], morph[2])
+            return
+        }
         // hair style
         for ((style, ris) in active.hair) ris.forEach { rm.setLayerMask(it, 0xff, if (style == a.hair) 0x01 else 0x00) }
         // One baked atlas drives the whole character: face, skin, kit, hair and shoes are painted in
@@ -349,7 +394,7 @@ class GameRenderer(private val context: Context, private val surfaceView: Surfac
         faceTexture?.let { old -> engine.destroyTexture(old); textures.remove(old) }
         faceTexture = tex; textures += tex
         morph[0] = a.build; morph[1] = 0f; morph[2] = a.hipBase
-        rm.setMorphWeights(active.bodyRi, morph, 0)
+        applyShape(morph[0], morph[1], morph[2])
     }
 
 
@@ -457,22 +502,23 @@ class GameRenderer(private val context: Context, private val surfaceView: Surfac
             }
         }
         val female = look?.female == true
-        // Catwalk keeps a runway cadence at speed (stride carries the rest); the male jog scales freely.
-        val speedRatio = (run?.speed ?: Tuning.START_SPEED) / Tuning.START_SPEED
-        val rate = if (mode == SceneMode.RUNNING && curClip == "run") (if (female) min(speedRatio, 1.4f) else speedRatio) else 1f
+        // Playback is locked to ground speed: the planted foot then travels backwards at exactly the
+        // speed the world moves, which is what removes the skating.
+        val speedRatio = (run?.speed ?: Tuning.START_SPEED) / max(0.5f, cfg.runSpeed)
+        val rate = if (mode == SceneMode.RUNNING && (curClip == "run" || curClip == "run_athletic")) speedRatio else 1f
         runAthletic = run?.athletic ?: (look?.build ?: 0f)
         if (!paused) advanceAnimation(step, rate) else active.animator.updateBoneMatrices()
         val targetLean = if (mode == SceneMode.RUNNING && run != null) ((-run.lane * Tuning.LANE_WIDTH) - px) * 0.09f else 0f
         lean += (targetLean - lean) * min(1f, step * 10f)
         val faceY = if (mode == SceneMode.INTRO) (PI.toFloat() + 0.35f * sin(introAngle)) else 0f
-        setTRS(active.root, px, py, d, if (mode == SceneMode.INTRO) faceY else 0f, 1f, lean)
+        setTRS(active.root, px, py, d, if (mode == SceneMode.INTRO) faceY else 0f, cfg.scale, lean)
         if (run != null) {
             val f = look?.female == true
             // Growth never stops: past the first full step the shape keeps swelling, just more slowly,
             // so the mesh stays intact however many treats are collected.
             val ath = grow(run.athletic); val fat = grow(run.fat)
             morph[0] = ath; morph[1] = if (f) 0f else fat; morph[2] = (if (f) fat else 0f) + (look?.hipBase ?: 0f)
-            rm.setMorphWeights(active.bodyRi, morph, 0)
+            applyShape(morph[0], morph[1], morph[2])
         }
 
         // camera

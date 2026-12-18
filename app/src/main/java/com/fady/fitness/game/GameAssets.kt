@@ -45,7 +45,34 @@ object GameAssets {
     }
 
     /** Reads an asset into a direct, native-ordered buffer as Filament requires. */
-    fun readBuffer(context: Context, path: String): ByteBuffer {
+    /** Config for a purchased/commissioned model, if one has been dropped in. */
+  data class CharacterConfig(
+    val runSpeed: Float = 5.30f,        // ground speed the "run" clip was authored for, m/s
+    val scale: Float = 1f,              // multiplier if the model is not 1.8 m tall
+    val faceOffsetY: Float = 0f,
+    val boneScaleGrowth: Boolean = false,
+    val bones: Map<String, String> = emptyMap()   // our joint name -> the model's bone name
+  )
+
+  private var cfgCache: CharacterConfig? = null
+
+  fun characterConfig(context: Context): CharacterConfig {
+    cfgCache?.let { return it }
+    val c = runCatching {
+      context.assets.open("game/characters/custom.json").bufferedReader().use { Gson().fromJson(it, CharacterConfig::class.java) }
+    }.getOrNull() ?: CharacterConfig()
+    cfgCache = c
+    return c
+  }
+
+  /** A model dropped into assets/game/characters/<sex>_custom.glb replaces the built-in one. */
+  fun modelPath(context: Context, sex: String): Pair<String, Boolean> {
+    val custom = "game/characters/${sex}_custom.glb"
+    val exists = runCatching { context.assets.open(custom).close(); true }.getOrDefault(false)
+    return if (exists) custom to true else "game/characters/$sex.glb" to false
+  }
+
+  fun readBuffer(context: Context, path: String): ByteBuffer {
         val bytes = context.assets.open(path).use { it.readBytes() }
         return ByteBuffer.allocateDirect(bytes.size).order(ByteOrder.nativeOrder()).put(bytes).also { it.flip() }
     }

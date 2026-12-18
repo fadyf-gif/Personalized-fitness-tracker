@@ -53,3 +53,16 @@ pip install numpy pillow
 python3 tools/game_assets/build_all.py   # regenerates app/src/main/assets/game
 ```
 The script expects the face crops in `/tmp/faces`; the generated `faces/*.webp` are committed, so this is only needed when changing faces.
+
+---
+
+## Replacing the stand-in characters with real models
+
+The characters shipped here are procedurally generated stand-ins, built from each avatar's own
+full-body artwork (measured build, sampled palette, one baked cartoon atlas). They are coherent and
+animate correctly, but they are not sculpted film-quality models.
+
+To swap in purchased or commissioned models, follow **docs/CHARACTER_MODEL_SPEC.md** and check the
+file with `python3 tools/validate_character.py <file>.glb`. Dropping
+`characters/male_custom.glb` / `characters/female_custom.glb` plus `characters/custom.json` into
+`app/src/main/assets/game/` is the whole integration — no code changes.
