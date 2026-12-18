@@ -6,7 +6,9 @@
   "model": "characters/female.glb",
   "hair": "long_wavy",
   "face": "faces/female_athlete.webp",
+  "texture": "skins/female_athlete.webp",
   "build": 0.35,
+  "hipBase": 0.411,
   "ape": false,
   "colors": {
    "torso_shoulder": [
@@ -93,7 +95,9 @@
   "model": "characters/female.glb",
   "hair": "long_wavy",
   "face": "faces/female_runner.webp",
-  "build": 0.25,
+  "texture": "skins/female_runner.webp",
+  "build": 0.081,
+  "hipBase": 0.394,
   "ape": false,
   "colors": {
    "torso_shoulder": [
@@ -180,7 +184,9 @@
   "model": "characters/female.glb",
   "hair": "long_wavy",
   "face": "faces/female_strength.webp",
-  "build": 0.6,
+  "texture": "skins/female_strength.webp",
+  "build": 0.653,
+  "hipBase": 0.244,
   "ape": false,
   "colors": {
    "torso_shoulder": [
@@ -267,7 +273,9 @@
   "model": "characters/male.glb",
   "hair": "ape",
   "face": "faces/male_athlete.webp",
-  "build": 0.45,
+  "texture": "skins/male_athlete.webp",
+  "build": 0.59,
+  "hipBase": 0.0,
   "ape": true,
   "colors": {
    "torso_shoulder": [
@@ -354,7 +362,9 @@
   "model": "characters/male.glb",
   "hair": "ape",
   "face": "faces/male_runner.webp",
-  "build": 0.3,
+  "texture": "skins/male_runner.webp",
+  "build": 0.01,
+  "hipBase": 0.0,
   "ape": true,
   "colors": {
    "torso_shoulder": [
@@ -441,7 +451,9 @@
   "model": "characters/male.glb",
   "hair": "ape",
   "face": "faces/male_strength.webp",
-  "build": 0.6,
+  "texture": "skins/male_strength.webp",
+  "build": 0.826,
+  "hipBase": 0.0,
   "ape": true,
   "colors": {
    "torso_shoulder": [
@@ -528,7 +540,9 @@
   "model": "characters/female.glb",
   "hair": "long_wavy",
   "face": "faces/avatar_female_01.webp",
-  "build": 0.3,
+  "texture": "skins/avatar_female_01.webp",
+  "build": 0.632,
+  "hipBase": 0.113,
   "ape": false,
   "colors": {
    "torso_shoulder": [
@@ -615,7 +629,9 @@
   "model": "characters/female.glb",
   "hair": "ponytail",
   "face": "faces/avatar_female_02.webp",
-  "build": 0.2,
+  "texture": "skins/avatar_female_02.webp",
+  "build": 0.081,
+  "hipBase": 0.394,
   "ape": false,
   "colors": {
    "torso_shoulder": [
@@ -702,7 +718,9 @@
   "model": "characters/female.glb",
   "hair": "ponytail",
   "face": "faces/avatar_female_03.webp",
-  "build": 0.6,
+  "texture": "skins/avatar_female_03.webp",
+  "build": 0.35,
+  "hipBase": 0.411,
   "ape": false,
   "colors": {
    "torso_shoulder": [
@@ -789,7 +807,9 @@
   "model": "characters/female.glb",
   "hair": "long_straight",
   "face": "faces/avatar_female_04.webp",
-  "build": 0.25,
+  "texture": "skins/avatar_female_04.webp",
+  "build": 0.364,
+  "hipBase": 0.076,
   "ape": false,
   "colors": {
    "torso_shoulder": [
@@ -876,7 +896,9 @@
   "model": "characters/female.glb",
   "hair": "short_curly",
   "face": "faces/avatar_female_05.webp",
-  "build": 0.35,
+  "texture": "skins/avatar_female_05.webp",
+  "build": 0.568,
+  "hipBase": 0.436,
   "ape": false,
   "colors": {
    "torso_shoulder": [
@@ -963,7 +985,9 @@
   "model": "characters/female.glb",
   "hair": "curly_ponytail",
   "face": "faces/avatar_female_06.webp",
-  "build": 0.45,
+  "texture": "skins/avatar_female_06.webp",
+  "build": 0.653,
+  "hipBase": 0.244,
   "ape": false,
   "colors": {
    "torso_shoulder": [
@@ -1050,7 +1074,9 @@
   "model": "characters/female.glb",
   "hair": "long_wavy",
   "face": "faces/avatar_female_07.webp",
-  "build": 0.3,
+  "texture": "skins/avatar_female_07.webp",
+  "build": 0.464,
+  "hipBase": 0.0,
   "ape": false,
   "colors": {
    "torso_shoulder": [
@@ -1137,7 +1163,9 @@
   "model": "characters/female.glb",
   "hair": "ponytail",
   "face": "faces/avatar_female_08.webp",
-  "build": 0.4,
+  "texture": "skins/avatar_female_08.webp",
+  "build": 0.522,
+  "hipBase": 0.003,
   "ape": false,
   "colors": {
    "torso_shoulder": [
@@ -1224,7 +1252,9 @@
   "model": "characters/female.glb",
   "hair": "shoulder_wavy",
   "face": "faces/avatar_female_09.webp",
-  "build": 0.35,
+  "texture": "skins/avatar_female_09.webp",
+  "build": 0.541,
+  "hipBase": 0.0,
   "ape": false,
   "colors": {
    "torso_shoulder": [
@@ -1311,7 +1341,9 @@
   "model": "characters/female.glb",
   "hair": "long_wavy",
   "face": "faces/avatar_female_10.webp",
-  "build": 0.3,
+  "texture": "skins/avatar_female_10.webp",
+  "build": 0.692,
+  "hipBase": 0.0,
   "ape": false,
   "colors": {
    "torso_shoulder": [
@@ -1398,7 +1430,9 @@
   "model": "characters/male.glb",
   "hair": "short",
   "face": "faces/avatar_male_01.webp",
-  "build": 0.35,
+  "texture": "skins/avatar_male_01.webp",
+  "build": 0.166,
+  "hipBase": 0.0,
   "ape": false,
   "colors": {
    "torso_shoulder": [
@@ -1485,7 +1519,9 @@
   "model": "characters/male.glb",
   "hair": "short",
   "face": "faces/avatar_male_02.webp",
-  "build": 0.6,
+  "texture": "skins/avatar_male_02.webp",
+  "build": 0.59,
+  "hipBase": 0.0,
   "ape": false,
   "colors": {
    "torso_shoulder": [
@@ -1572,7 +1608,9 @@
   "model": "characters/male.glb",
   "hair": "short",
   "face": "faces/avatar_male_03.webp",
-  "build": 0.35,
+  "texture": "skins/avatar_male_03.webp",
+  "build": 0.043,
+  "hipBase": 0.0,
   "ape": false,
   "colors": {
    "torso_shoulder": [
@@ -1659,7 +1697,9 @@
   "model": "characters/male.glb",
   "hair": "short_spiky",
   "face": "faces/avatar_male_04.webp",
-  "build": 0.4,
+  "texture": "skins/avatar_male_04.webp",
+  "build": 0.709,
+  "hipBase": 0.0,
   "ape": false,
   "colors": {
    "torso_shoulder": [
@@ -1746,7 +1786,9 @@
   "model": "characters/male.glb",
   "hair": "short",
   "face": "faces/avatar_male_05.webp",
-  "build": 0.45,
+  "texture": "skins/avatar_male_05.webp",
+  "build": 0.477,
+  "hipBase": 0.0,
   "ape": false,
   "colors": {
    "torso_shoulder": [
@@ -1833,7 +1875,9 @@
   "model": "characters/male.glb",
   "hair": "short",
   "face": "faces/avatar_male_06.webp",
-  "build": 0.25,
+  "texture": "skins/avatar_male_06.webp",
+  "build": 0.01,
+  "hipBase": 0.0,
   "ape": false,
   "colors": {
    "torso_shoulder": [
@@ -1920,7 +1964,9 @@
   "model": "characters/male.glb",
   "hair": "short",
   "face": "faces/avatar_male_07.webp",
-  "build": 0.6,
+  "texture": "skins/avatar_male_07.webp",
+  "build": 0.648,
+  "hipBase": 0.0,
   "ape": false,
   "colors": {
    "torso_shoulder": [
@@ -2007,7 +2053,9 @@
   "model": "characters/male.glb",
   "hair": "short",
   "face": "faces/avatar_male_08.webp",
-  "build": 0.2,
+  "texture": "skins/avatar_male_08.webp",
+  "build": 0.033,
+  "hipBase": 0.0,
   "ape": false,
   "colors": {
    "torso_shoulder": [
@@ -2094,7 +2142,9 @@
   "model": "characters/male.glb",
   "hair": "bald",
   "face": "faces/avatar_male_09.webp",
-  "build": 0.6,
+  "texture": "skins/avatar_male_09.webp",
+  "build": 0.826,
+  "hipBase": 0.0,
   "ape": false,
   "colors": {
    "torso_shoulder": [
@@ -2181,7 +2231,9 @@
   "model": "characters/male.glb",
   "hair": "ape",
   "face": "faces/avatar_male_10.webp",
-  "build": 0.45,
+  "texture": "skins/avatar_male_10.webp",
+  "build": 0.829,
+  "hipBase": 0.0,
   "ape": true,
   "colors": {
    "torso_shoulder": [

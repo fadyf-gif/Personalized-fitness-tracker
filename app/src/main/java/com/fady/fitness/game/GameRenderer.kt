@@ -129,6 +129,9 @@ class GameRenderer(private val context: Context, private val surfaceView: Surfac
         fun setShadows(v: Boolean) = renderables.forEach { r -> r.forEach { rm.setCastShadows(it, v) } }
     }
 
+    /** Unbounded growth with a gentle knee: linear to 1, then logarithmic so it never stops or explodes. */
+    private fun grow(w: Float): Float = if (w <= 1f) max(0f, w) else 1f + 0.95f * kotlin.math.ln(w.toDouble()).toFloat()
+
     private val mat = FloatArray(16)
     private fun setTRS(entity: Int, x: Float, y: Float, z: Float, rotY: Float, s: Float, roll: Float = 0f) {
         val cy = cos(rotY); val sy = sin(rotY); val cr = cos(roll); val sr = sin(roll)
@@ -322,42 +325,34 @@ class GameRenderer(private val context: Context, private val surfaceView: Surfac
         if (look?.key == a.key) return
         look = a
         val c = if (a.female) female else male
-        if (c !== active) { active.show(false) }
+        if (c !== active) active.show(false)
         active = c
         active.show(true)
         // hair style
         for ((style, ris) in active.hair) ris.forEach { rm.setLayerMask(it, 0xff, if (style == a.hair) 0x01 else 0x00) }
-        // clothing / skin colours
-        GameAssets.BODY_ROLES.forEachIndexed { i, role -> color(active.primitiveMaterial(active.body, i), a.colors[role]) }
-        val head = active.mesh("head")
-        color(active.primitiveMaterial(head, 1), a.colors["skin"])
-        for (side in listOf("L", "R")) {
-            color(active.primitiveMaterial(active.mesh("hand_$side"), 0), a.colors["hand"])
-            color(active.primitiveMaterial(active.mesh("wristband_$side"), 0), a.colors["accent"])
-            val shoe = active.mesh("shoe_$side")
-            color(active.primitiveMaterial(shoe, 0), a.colors["shoe"])
-            color(active.primitiveMaterial(shoe, 1), a.colors["sole"])
-        }
-        active.hair[a.hair]?.let { ris -> ris.forEach { ri -> color(rm.getMaterialInstanceAt(ri, 0), a.colors["hair"]) } }
-        // face texture
-        val bmp = context.assets.open("game/${a.face}").use { BitmapFactory.decodeStream(it) }
+        // One baked atlas drives the whole character: face, skin, kit, hair and shoes are painted in
+        // that avatar's own colours, so nothing is lit or shaded differently from anything else.
+        val path = a.texture.ifBlank { "skins/${a.key}.webp" }
+        val bmp = runCatching { context.assets.open("game/$path").use { BitmapFactory.decodeStream(it) } }.getOrNull()
+            ?: context.assets.open("game/${a.face}").use { BitmapFactory.decodeStream(it) }
         val tex = Texture.Builder().width(bmp.width).height(bmp.height).levels(0xff).sampler(Texture.Sampler.SAMPLER_2D)
             .usage(Texture.Usage.DEFAULT or Texture.Usage.GEN_MIPMAPPABLE)
             .format(Texture.InternalFormat.SRGB8_A8).build(engine)
         TextureHelper.setBitmap(engine, tex, 0, bmp)
         tex.generateMipmaps(engine)
-        active.primitiveMaterial(head, 0)?.setParameter("baseColorMap", tex, sampler)
+        active.allRenderables.forEach { ri ->
+            for (i in 0 until rm.getPrimitiveCount(ri)) {
+                val mi = rm.getMaterialInstanceAt(ri, i)
+                if (mi.name != "outline") runCatching { mi.setParameter("baseColorMap", tex, sampler) }
+            }
+        }
         faceTexture?.let { old -> engine.destroyTexture(old); textures.remove(old) }
         faceTexture = tex; textures += tex
-        morph[0] = a.build; morph[1] = 0f; morph[2] = 0f
+        morph[0] = a.build; morph[1] = 0f; morph[2] = a.hipBase
         rm.setMorphWeights(active.bodyRi, morph, 0)
     }
 
-    private fun color(mi: com.google.android.filament.MaterialInstance?, rgb: List<Float>?) {
-        if (mi == null) return
-        if (rgb == null || rgb.size < 3) return
-        mi.setParameter("baseColorFactor", Colors.RgbaType.SRGB, rgb[0], rgb[1], rgb[2], 1f)
-    }
+
 
     // ------------------------------------------------------------- animation
     private fun play(clip: String, fade: Float) {
@@ -473,7 +468,10 @@ class GameRenderer(private val context: Context, private val surfaceView: Surfac
         setTRS(active.root, px, py, d, if (mode == SceneMode.INTRO) faceY else 0f, 1f, lean)
         if (run != null) {
             val f = look?.female == true
-            morph[0] = run.athletic; morph[1] = if (f) 0f else run.fat; morph[2] = if (f) run.fat else 0f
+            // Growth never stops: past the first full step the shape keeps swelling, just more slowly,
+            // so the mesh stays intact however many treats are collected.
+            val ath = grow(run.athletic); val fat = grow(run.fat)
+            morph[0] = ath; morph[1] = if (f) 0f else fat; morph[2] = (if (f) fat else 0f) + (look?.hipBase ?: 0f)
             rm.setMorphWeights(active.bodyRi, morph, 0)
         }
 

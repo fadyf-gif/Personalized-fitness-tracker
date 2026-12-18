@@ -1,7 +1,7 @@
 {
  "characters": {
   "male": {
-   "bytes": 1404964,
+   "bytes": 2331880,
    "body_tris": {
     "torso_shoulder": 504,
     "torso_upper": 1008,
@@ -15,7 +15,7 @@
    }
   },
   "female": {
-   "bytes": 1397776,
+   "bytes": 2333256,
    "body_tris": {
     "torso_shoulder": 504,
     "torso_upper": 576,

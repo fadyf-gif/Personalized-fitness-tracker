@@ -120,17 +120,30 @@ class RunPlayTest {
         assertFalse(s.isTaken(high.id))
     }
 
-    @Test fun collectingChangesPhysiqueGraduallyThroughFiveStages() {
+    @Test fun treatsAndHealthyFoodKeepGrowingWithoutACeiling() {
         val s = runBot(7, wantHealthy = false)
-        assertTrue(s.unhealthy > 10)
-        assertEquals(1f, s.fat, 1e-4f)
-        assertEquals(5, stageOf(s.fat))
+        assertTrue(s.unhealthy > 8)
+        assertTrue("seat should pass the first full stage", s.fat > 1.2f)
+        assertTrue("every extra treat still adds", stageOf(s.fat) > 5)
         val r = s.result("avatar_male_01")
         assertEquals(Celebration.FUNNY_MALE.name, r.celebration)
         val fit = runBot(7, wantHealthy = true)
+        assertTrue("muscle should pass the first full stage", fit.athletic > 1.2f)
         assertEquals(0f, fit.fat, 1e-4f)
-        assertTrue(fit.athletic > 0.9f)
-        assertEquals(Celebration.FIT_MALE.name, fit.result("x").celebration)
+        assertTrue(stageOf(fit.athletic) > 5)
+        // the growth curve used for rendering keeps rising for ever but stays bounded in practice
+        var prev = 0f
+        for (w in listOf(0.5f, 1f, 2f, 5f, 20f, 100f)) {
+            val g = if (w <= 1f) w else 1f + 0.95f * kotlin.math.ln(w)
+            assertTrue("growth must keep increasing at $w", g > prev); prev = g
+        }
+        assertTrue(prev < 6f)
+    }
+
+    @Test fun aFortyFiveSecondTrack() {
+        var t = 0f; var d = 0f
+        while (d < Tuning.TRACK_LENGTH) { d += speedAt(d) * (1f / 60f); t += 1f / 60f }
+        assertTrue("run should last about 45 s, was $t", t in 40f..50f)
     }
 
     @Test fun morphingIsSmoothNotInstant() {

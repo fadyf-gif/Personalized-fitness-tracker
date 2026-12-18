@@ -118,7 +118,7 @@ class MainActivity:ComponentActivity(){
      Row(Modifier.fillMaxWidth().padding(horizontal=14.dp,vertical=10.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)){
       IconButton(onClick={selectedId=null;tab=0}){Text("‹",fontSize=30.sp,color=AccentCyan)}
       Column(Modifier.weight(1f)){Text(listOf("ATHLETE PROFILE","TRAINING LOG","FOOD LOG","WEIGHT MANAGEMENT","PERFORMANCE ANALYTICS")[tab],color=AccentCyan,fontSize=10.sp,fontWeight=FontWeight.Bold);Text(profile.name, color=InkWhite,fontSize=21.sp,fontWeight=FontWeight.Bold)}
-      Text("▶ PLAY",color=Color(0xFF031026),fontSize=11.sp,fontWeight=FontWeight.Black,modifier=Modifier.clip(RoundedCornerShape(12.dp)).background(Brush.horizontalGradient(listOf(Color(0xFF4CE38A),AccentCyan))).clickable{launchJourney(context,profile.avatarId)}.padding(horizontal=12.dp,vertical=8.dp))
+      Text("FITNESS",color=MutedText,fontSize=10.sp,fontWeight=FontWeight.Bold)
      }
      Box(Modifier.weight(1f).fillMaxWidth().padding(horizontal=10.dp)){
       AnimatedContent(targetState=tab,label="screens"){t->when(t){
@@ -135,7 +135,10 @@ class MainActivity:ComponentActivity(){
        else->ProgressScreen(profile,logs,foods,customInfos,ui!!,ui.progressScroll,compactLayout)
       }}
      }
-     Row(Modifier.fillMaxWidth().background(Color(0xEE050C20)).padding(horizontal=8.dp,vertical=5.dp),horizontalArrangement=Arrangement.spacedBy(7.dp)){listOf("Profile","Train","Food","Goals","Progress").forEachIndexed{i,s->TabButton(s,tab==i,Modifier.weight(1f)){tab=i}}}
+     Row(Modifier.fillMaxWidth().background(Color(0xEE050C20)).padding(horizontal=6.dp,vertical=5.dp),horizontalArrangement=Arrangement.spacedBy(5.dp),verticalAlignment=Alignment.CenterVertically){
+      listOf("Profile","Train","Food","Goals","Progress").forEachIndexed{i,s->TabButton(s,tab==i,Modifier.weight(1f)){tab=i}}
+      GameTabButton(Modifier.weight(1.25f)){launchJourney(context,profile.avatarId)}
+     }
     }
    }
    pendingRestore?.let{b->RestoreDialog(b,onMerge={restore(b,false)},onReplace={restore(b,true)},onCancel={pendingRestore=null})}
@@ -171,7 +174,7 @@ class MainActivity:ComponentActivity(){
     }
     Spacer(Modifier.height(12.dp))
     val ctx=LocalContext.current
-    Text("PLAY\nGAME",color=Color(0xFF031026),fontSize=10.sp,fontWeight=FontWeight.Black,lineHeight=12.sp,modifier=Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Brush.horizontalGradient(listOf(Color(0xFF4CE38A),AccentCyan))).clickable{launchJourney(ctx,null)}.padding(vertical=10.dp),textAlign=androidx.compose.ui.text.style.TextAlign.Center)
+    Text("JOURNEY\nTO FITNESS",color=Color(0xFF031026),fontSize=10.sp,fontWeight=FontWeight.Black,lineHeight=12.sp,modifier=Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Brush.horizontalGradient(listOf(Color(0xFF4CE38A),AccentCyan))).clickable{launchJourney(ctx,null)}.padding(vertical=10.dp),textAlign=androidx.compose.ui.text.style.TextAlign.Center)
     Spacer(Modifier.height(8.dp))
     listOf("BACKUP" to onBackup,"RESTORE" to onRestore).forEach{(label,action)->
      Text(label,color=AccentCyan,fontSize=10.sp,fontWeight=FontWeight.Bold,modifier=Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Color(0x1A38D5FF)).clickable(onClick=action).padding(vertical=10.dp),textAlign=androidx.compose.ui.text.style.TextAlign.Center)
@@ -245,6 +248,14 @@ class MainActivity:ComponentActivity(){
  val shape=RoundedCornerShape(12.dp)
  Box(modifier.clip(shape).background(if(selected)androidx.compose.ui.graphics.Brush.horizontalGradient(listOf(AccentBlue,AccentCyan.copy(alpha=.85f)))else androidx.compose.ui.graphics.Brush.horizontalGradient(listOf(Color(0x332B6BFF),Color(0x1A38D5FF)))).clickable(onClick=onClick).padding(vertical=11.dp),contentAlignment=Alignment.Center){
   Text(label,color=if(selected)Color(0xFF031026)else InkWhite,fontWeight=FontWeight.Bold,fontSize=12.sp,maxLines=1)
+ }
+}
+
+/** Bottom-bar entry to the mini-game, styled apart from the data tabs. */
+@Composable private fun GameTabButton(modifier:Modifier=Modifier,onClick:()->Unit){
+ val shape=RoundedCornerShape(12.dp)
+ Box(modifier.clip(shape).background(Brush.horizontalGradient(listOf(Color(0xFF4CE38A),AccentCyan))).clickable(onClick=onClick).padding(vertical=5.dp,horizontal=4.dp),contentAlignment=Alignment.Center){
+  Text("Journey\nto Fitness",color=Color(0xFF031026),fontWeight=FontWeight.Black,fontSize=10.sp,lineHeight=11.sp,maxLines=2,textAlign=androidx.compose.ui.text.style.TextAlign.Center)
  }
 }
 

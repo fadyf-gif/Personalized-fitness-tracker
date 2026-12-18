@@ -57,6 +57,17 @@ AVATARS = [
 ]
 
 
+# Each avatar is derived from its own full-body artwork rather than a shared mannequin.
+ART_FOR = {"female_athlete": "female_03", "female_runner": "female_02", "female_strength": "female_06",
+           "male_athlete": "male_02", "male_runner": "male_06", "male_strength": "male_09"}
+for _i in range(1, 11):
+    ART_FOR[f"avatar_female_{_i:02d}"] = f"female_{_i:02d}"
+    ART_FOR[f"avatar_male_{_i:02d}"] = f"male_{_i:02d}"
+ART_FOR["female_athlete"] = "female_03"
+
+BULK_LO, BULK_HI = 0.195, 0.325   # observed range across the artwork
+
+
 def avatar_descriptor(a):
     key, label, sex, hair, hair_c, skin, top, top_style, bott, bott_style, shoe, accent, build, ape = a
     sleeve = top if top_style == "tee" else skin
@@ -70,7 +81,7 @@ def avatar_descriptor(a):
         "skin": skin, "hand": skin, "hair": hair_c, "shoe": shoe, "sole": (0.97, 0.97, 0.97), "accent": accent,
     }
     return {"key": key, "label": label, "sex": sex, "model": f"characters/{sex}.glb", "hair": hair,
-            "face": f"faces/{key}.webp", "build": build, "ape": ape,
+            "face": f"faces/{key}.webp", "texture": f"skins/{key}.webp", "build": build, "hipBase": 0.0, "ape": ape,
             "colors": {k: [round(float(c), 3) for c in v] for k, v in roles.items()}}
 
 
@@ -176,6 +187,7 @@ def build_sounds(d):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--faces", default="/tmp/faces")
+    ap.add_argument("--art", default="/home/claude/art/cut")
     ap.add_argument("--skip-sounds", action="store_true")
     args = ap.parse_args()
     manifest = {"characters": {}, "foods": {}, "environment": {}}
@@ -199,14 +211,29 @@ def main():
     manifest["environment"] = environment.build_environment(f"{OUT}/env")
 
     from PIL import Image
+    import avatar_art, skin_tex
+    shapes = json.load(open(os.path.join(os.path.dirname(__file__), "avatar_shape.json")))
+    os.makedirs(f"{OUT}/skins", exist_ok=True)
     avatars = []
     for a in AVATARS:
-        src = f"{args.faces}/{a[0]}_face.png"
-        if os.path.exists(src):
-            Image.open(src).convert("RGB").resize((256, 256), Image.LANCZOS).save(f"{OUT}/faces/{a[0]}.webp", "WEBP", quality=88)
-        elif not os.path.exists(f"{OUT}/faces/{a[0]}.webp"):
-            raise SystemExit(f"missing face texture for {a[0]}")
-        avatars.append(avatar_descriptor(a))
+        key = a[0]
+        d = avatar_descriptor(a)
+        art = ART_FOR.get(key)
+        src = os.path.join(args.art, f"{art}.png") if art else None
+        if src and os.path.exists(src) and art in shapes:
+            rgb, mask = avatar_art.load(src)
+            face = avatar_art.face_patch(rgb, mask, 256)
+            pal = {k: tuple(v) for k, v in shapes[art]["palette"].items()}
+            skin_tex.paint(pal, d["sex"], face).save(f"{OUT}/skins/{key}.webp", "WEBP", quality=86, method=5)
+            face.convert("RGB").save(f"{OUT}/faces/{key}.webp", "WEBP", quality=88)
+            me = shapes[art]["measure"]
+            bulk = (me["bulk"] - BULK_LO) / (BULK_HI - BULK_LO)
+            d["build"] = round(float(np.clip(bulk, 0, 1)) * 0.85, 3)
+            if d["sex"] == "female":
+                d["hipBase"] = round(float(np.clip((me["hourglass"] - 0.6) / 1.2, 0, 1)) * 0.45, 3)
+        elif not os.path.exists(f"{OUT}/skins/{key}.webp"):
+            raise SystemExit(f"no artwork for {key}")
+        avatars.append(d)
     json.dump(avatars, open(f"{OUT}/avatars.json", "w"), indent=1)
 
     if not args.skip_sounds:

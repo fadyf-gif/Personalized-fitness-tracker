@@ -15,7 +15,9 @@ data class AvatarLook(
     val hair: String,
     val face: String,
     val build: Float,
-    val ape: Boolean,
+    val hipBase: Float = 0f,
+    val texture: String = "",
+    val ape: Boolean = false,
     val colors: Map<String, List<Float>>
 ) {
     val female: Boolean get() = sex == "female"

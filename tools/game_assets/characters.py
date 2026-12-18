@@ -13,6 +13,8 @@ import math
 import numpy as np
 
 from gltf import GltfBuilder, png_bytes
+import gait
+import skin_tex
 from meshlib import Mesh, combine, compute_normals, displace, lathe, sphere, superquad, sweep, torus, R, T
 
 JOINTS = ["hips", "spine", "chest", "neck", "head",
@@ -282,7 +284,7 @@ def build_body(sex):
 
 
 # ------------------------------------------------------------ rigid parts
-HEAD_R = {"male": (0.122, 0.15, 0.134), "female": (0.114, 0.143, 0.127)}
+HEAD_R = {"male": (0.142, 0.172, 0.155), "female": (0.134, 0.164, 0.148)}  # cartoon proportions (~6 heads tall)
 
 
 def trim(m, keep_fn):
@@ -520,19 +522,63 @@ def blend_in(pose_fn, dur, fade=0.35):
     return f
 
 
-CLIPS_MALE = [("idle", 2.0, pose_idle, True), ("run", 0.66, lambda t: pose_jog(t / 0.66), True), ("jump", 0.7, lambda t: pose_jump(t / 0.7), False),
-              ("slide", 0.8, lambda t: pose_slide(t / 0.8), False), ("collect", 0.4, lambda t: pose_collect(t / 0.4), False),
-              ("dance_fit", 4.0, blend_in(pose_victory, 4.0), True), ("dance_funny", 4.0, blend_in(lambda t: pose_twerk(t, True), 4.0), True)]
-CLIPS_FEMALE = [("idle", 2.0, pose_idle, True), ("run", 0.8, lambda t: pose_catwalk(t / 0.8), True),
-                ("run_athletic", 0.8, lambda t: pose_catwalk(t / 0.8, 1.0), True), ("jump", 0.7, lambda t: pose_jump(t / 0.7), False),
-                ("slide", 0.8, lambda t: pose_slide(t / 0.8), False), ("collect", 0.4, lambda t: pose_collect(t / 0.4), False),
-                ("dance_fit", 4.0, blend_in(pose_style, 4.0), True), ("dance_funny", 4.0, blend_in(lambda t: pose_twerk(t, False), 4.0), True)]
+gait.configure(REST)
+
+CLIPS_MALE = [
+    ("idle", 2.4, lambda t: gait.idle(t / 2.4), True),
+    ("run", gait.JOG.T, lambda t: gait.locomotion(gait.JOG, t / gait.JOG.T, "jog"), True),
+    ("jump", 0.7, lambda t: gait.jump(t / 0.7), False),
+    ("slide", 0.8, lambda t: gait.slide(t / 0.8), False),
+    ("collect", 0.4, lambda t: pose_collect(t / 0.4), False),
+    ("dance_fit", 2.0, blend_in(lambda t: gait.victory(t / 2.0), 2.0), True),
+    ("dance_funny", 2.0, blend_in(lambda t: gait.twerk(t / 2.0, True), 2.0), True),
+]
+CLIPS_FEMALE = [
+    ("idle", 2.4, lambda t: gait.idle(t / 2.4), True),
+    ("run", gait.CATWALK.T, lambda t: gait.locomotion(gait.CATWALK, t / gait.CATWALK.T, "catwalk"), True),
+    ("run_athletic", gait.CATWALK_POWER.T, lambda t: gait.locomotion(gait.CATWALK_POWER, t / gait.CATWALK_POWER.T, "catwalk", 1.0), True),
+    ("jump", 0.7, lambda t: gait.jump(t / 0.7), False),
+    ("slide", 0.8, lambda t: gait.slide(t / 0.8), False),
+    ("collect", 0.4, lambda t: pose_collect(t / 0.4), False),
+    ("dance_fit", 2.4, blend_in(lambda t: gait.style_dance(t / 2.4), 2.4), True),
+    ("dance_funny", 2.0, blend_in(lambda t: gait.twerk(t / 2.0, False), 2.0), True),
+]
 
 
 # ------------------------------------------------------------------ build
 def placeholder_face():
     from PIL import Image
     return Image.new("RGB", (64, 64), (230, 180, 150))
+
+
+def placeholder_atlas():
+    """A neutral atlas is embedded so the GLB stands alone; the game swaps in the avatar's own one."""
+    return skin_tex.paint(dict(skin=(0.93, 0.66, 0.46), hair=(0.22, 0.14, 0.10), top=(0.12, 0.12, 0.15),
+                               bottoms=(0.14, 0.14, 0.17), shoe=(0.10, 0.10, 0.12)), "male", None).resize((256, 256))
+
+
+ROLE_REGION = {"torso_shoulder": "torso", "torso_upper": "torso", "torso_mid": "torso", "torso_lower": "torso",
+               "neck": "torso", "sleeve": "arm", "arm": "arm", "thigh": "leg", "legwear": "leg"}
+AXIS_X = {"torso": 0.0, "arm": 0.235, "leg": 0.10, "head": 0.0}
+
+
+def atlas_uv(m, region):
+    """Cylindrical projection into the atlas rect: u goes around the part (front = centre of the
+    rect), v runs top to bottom. Baked shading and the face line up with the geometry this way."""
+    x0, y0, x1, y1 = skin_tex.ATLAS[region]
+    ax = AXIS_X.get(region, 0.0)
+    p = m.pos
+    cx = ax * np.sign(p[:, 0]) if ax else 0.0
+    ang = np.arctan2(p[:, 0] - cx, np.maximum(np.abs(p[:, 2]), 1e-6) * np.sign(p[:, 2] + 1e-9))
+    u = 0.5 + ang / (2 * math.pi)
+    if region in skin_tex.SPAN:
+        top, bot = skin_tex.SPAN[region]
+    else:
+        top, bot = p[:, 1].max() + 1e-6, p[:, 1].min() - 1e-6
+    v = (top - p[:, 1]) / (top - bot)
+    pad = 0.004
+    m.uv = np.c_[x0 + pad + np.clip(u, 0, 1) * (x1 - x0 - 2 * pad), y0 + pad + np.clip(v, 0, 1) * (y1 - y0 - 2 * pad)]
+    return m
 
 
 OUTLINE_W = 0.0125  # metres: ink line thickness for the cartoon look
@@ -564,15 +610,13 @@ def hull(m, w):
 def build_character(sex, out_path, scale=None):
     sc = scale if scale is not None else (1.0 if sex == "male" else 0.95)
     b = GltfBuilder()
-    face_tex = b.texture(png_bytes(placeholder_face()), repeat=False)
-    mats = {r: b.material(r, (0.8, 0.6, 0.5, 1), roughness=0.85) for r in ROLES}  # matte, toon-like
-    mats["skin"] = b.material("skin", (0.85, 0.62, 0.5, 1), roughness=0.5)
-    mats["face"] = b.material("face", (1, 1, 1, 1), roughness=0.55, texture=face_tex)
-    mats["hair"] = b.material("hair", (0.3, 0.2, 0.1, 1), roughness=0.45)
-    mats["hand"] = b.material("hand", (0.85, 0.62, 0.5, 1), roughness=0.5)
-    mats["shoe"] = b.material("shoe", (0.1, 0.1, 0.12, 1), roughness=0.4)
-    mats["sole"] = b.material("sole", (0.97, 0.97, 0.97, 1), roughness=0.6)
-    mats["accent"] = b.material("accent", (0.1, 0.1, 0.1, 1), roughness=0.5)
+    # One unlit, textured material for the whole character: the face and the body are then drawn
+    # in exactly the same way, which is what stops the head reading as a pasted-on portrait.
+    atlas = b.texture(png_bytes(placeholder_atlas()), repeat=False)
+    skin_mat = b.material("character", (1, 1, 1, 1), roughness=0.9, texture=atlas, unlit=True)
+    mats = {r: skin_mat for r in ROLES}
+    for extra in ("skin", "face", "hair", "hand", "shoe", "sole", "accent"):
+        mats[extra] = skin_mat
 
     # skeleton nodes (scaled)
     rest = {k: np.array(v) * sc for k, v in REST.items()}
@@ -596,6 +640,7 @@ def build_character(sex, out_path, scale=None):
     prims = []
     for role in order:
         m = body[role]
+        atlas_uv(m, ROLE_REGION[role])
         m.pos *= sc
         for t in m.targets:
             t["POSITION"] = t["POSITION"] * sc
@@ -609,7 +654,10 @@ def build_character(sex, out_path, scale=None):
     def rigid(name, joint, mesh_list, offset=(0, 0, 0), outline=True):
         ms = []
         for m, mt in mesh_list:
-            m = m.copy(); m.pos = m.pos * sc; ms.append((m, mats[mt]))
+            m = m.copy()
+            atlas_uv(m, {"face": "head", "skin": "head", "hair": "hair", "hand": "hand",
+                         "shoe": "shoe", "sole": "sole", "accent": "band"}[mt])
+            m.pos = m.pos * sc; ms.append((m, mats[mt]))
         if outline:
             ms += [(hull(m, OUTLINE_W * 0.8 * sc), outline_mat) for m, _ in list(ms)]
         mi = b.mesh(name, ms)
