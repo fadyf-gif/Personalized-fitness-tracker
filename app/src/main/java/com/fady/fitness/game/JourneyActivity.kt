@@ -467,7 +467,7 @@ class JourneyActivity : ComponentActivity(), Choreographer.FrameCallback {
 
     @Composable private fun Meter(label: String, v: Float, color: Color, modifier: Modifier) {
         Column(modifier.clip(RoundedCornerShape(10.dp)).background(Panel).padding(horizontal = 8.dp, vertical = 5.dp)) {
-            Row { Text(label, color = color, fontSize = 10.sp, fontWeight = FontWeight.Bold); Spacer(Modifier.weight(1f)); Text("Lv ${stageOf(v)}/5", color = InkWhite, fontSize = 10.sp) }
+            Row { Text(label, color = color, fontSize = 10.sp, fontWeight = FontWeight.Bold); Spacer(Modifier.weight(1f)); Text(if (stageOf(v) <= 5) "Lv ${stageOf(v)}/5" else "Lv ${stageOf(v)} \u2605", color = if (stageOf(v) > 5) Gold else InkWhite, fontSize = 10.sp) }
             Box(Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)).background(Color(0x33FFFFFF))) {
                 Box(Modifier.fillMaxWidth(v.coerceIn(0f, 1f)).height(6.dp).background(color))
             }
@@ -526,7 +526,7 @@ class JourneyActivity : ComponentActivity(), Choreographer.FrameCallback {
                     Spacer(Modifier.width(10.dp))
                     Column(Modifier.weight(1f)) {
                         Text(r.physique, color = InkWhite, fontWeight = FontWeight.Black, fontSize = 17.sp)
-                        Text("Athletic level ${r.athleticStage}/5 · ${if (look.female) "Curves" else "Belly"} level ${r.fatStage}/5", color = MutedText, fontSize = 11.sp)
+                        Text("Athletic level ${r.athleticStage} · ${if (look.female) "Curves" else "Belly"} level ${r.fatStage}", color = MutedText, fontSize = 11.sp)
                     }
                     Column(horizontalAlignment = Alignment.End) {
                         Text("${r.score}", color = Gold, fontSize = 26.sp, fontWeight = FontWeight.Black)
