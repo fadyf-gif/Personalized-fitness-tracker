@@ -21,7 +21,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -135,10 +134,7 @@ class MainActivity:ComponentActivity(){
        else->ProgressScreen(profile,logs,foods,customInfos,ui!!,ui.progressScroll,compactLayout)
       }}
      }
-     Row(Modifier.fillMaxWidth().background(Color(0xEE050C20)).padding(horizontal=6.dp,vertical=5.dp),horizontalArrangement=Arrangement.spacedBy(5.dp),verticalAlignment=Alignment.CenterVertically){
-      listOf("Profile","Train","Food","Goals","Progress").forEachIndexed{i,s->TabButton(s,tab==i,Modifier.weight(1f)){tab=i}}
-      GameTabButton(Modifier.weight(1.25f)){launchJourney(context,profile.avatarId)}
-     }
+     Row(Modifier.fillMaxWidth().background(Color(0xEE050C20)).padding(horizontal=8.dp,vertical=5.dp),horizontalArrangement=Arrangement.spacedBy(7.dp)){listOf("Profile","Train","Food","Goals","Progress").forEachIndexed{i,s->TabButton(s,tab==i,Modifier.weight(1f)){tab=i}}}
     }
    }
    pendingRestore?.let{b->RestoreDialog(b,onMerge={restore(b,false)},onReplace={restore(b,true)},onCancel={pendingRestore=null})}
@@ -173,9 +169,6 @@ class MainActivity:ComponentActivity(){
      }
     }
     Spacer(Modifier.height(12.dp))
-    val ctx=LocalContext.current
-    Text("JOURNEY\nTO FITNESS",color=Color(0xFF031026),fontSize=10.sp,fontWeight=FontWeight.Black,lineHeight=12.sp,modifier=Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Brush.horizontalGradient(listOf(Color(0xFF4CE38A),AccentCyan))).clickable{launchJourney(ctx,null)}.padding(vertical=10.dp),textAlign=androidx.compose.ui.text.style.TextAlign.Center)
-    Spacer(Modifier.height(8.dp))
     listOf("BACKUP" to onBackup,"RESTORE" to onRestore).forEach{(label,action)->
      Text(label,color=AccentCyan,fontSize=10.sp,fontWeight=FontWeight.Bold,modifier=Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Color(0x1A38D5FF)).clickable(onClick=action).padding(vertical=10.dp),textAlign=androidx.compose.ui.text.style.TextAlign.Center)
      Spacer(Modifier.height(8.dp))
@@ -249,17 +242,4 @@ class MainActivity:ComponentActivity(){
  Box(modifier.clip(shape).background(if(selected)androidx.compose.ui.graphics.Brush.horizontalGradient(listOf(AccentBlue,AccentCyan.copy(alpha=.85f)))else androidx.compose.ui.graphics.Brush.horizontalGradient(listOf(Color(0x332B6BFF),Color(0x1A38D5FF)))).clickable(onClick=onClick).padding(vertical=11.dp),contentAlignment=Alignment.Center){
   Text(label,color=if(selected)Color(0xFF031026)else InkWhite,fontWeight=FontWeight.Bold,fontSize=12.sp,maxLines=1)
  }
-}
-
-/** Bottom-bar entry to the mini-game, styled apart from the data tabs. */
-@Composable private fun GameTabButton(modifier:Modifier=Modifier,onClick:()->Unit){
- val shape=RoundedCornerShape(12.dp)
- Box(modifier.clip(shape).background(Brush.horizontalGradient(listOf(Color(0xFF4CE38A),AccentCyan))).clickable(onClick=onClick).padding(vertical=5.dp,horizontal=4.dp),contentAlignment=Alignment.Center){
-  Text("Journey\nto Fitness",color=Color(0xFF031026),fontWeight=FontWeight.Black,fontSize=10.sp,lineHeight=11.sp,maxLines=2,textAlign=androidx.compose.ui.text.style.TextAlign.Center)
- }
-}
-
-/** Opens the Journey to Fitness mini-game. The game never reads or writes fitness records. */
-internal fun launchJourney(context:android.content.Context,avatar:String?){
- context.startActivity(android.content.Intent(context,com.fady.fitness.game.JourneyActivity::class.java).apply{if(avatar!=null)putExtra("avatar",avatar)})
 }

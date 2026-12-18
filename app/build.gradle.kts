@@ -20,7 +20,6 @@ android {
     }
     kotlinOptions { jvmTarget = "17" }
     testOptions { unitTests.isReturnDefaultValues = true }
-    androidResources { noCompress += listOf("glb", "ogg") }
 }
 dependencies {
     implementation(platform("androidx.compose:compose-bom:2024.12.01"))
@@ -32,9 +31,6 @@ dependencies {
     implementation("androidx.compose.material:material-icons-extended")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.7")
     implementation("com.google.code.gson:gson:2.11.0")
-    // 3D mini-game (Journey to Fitness): Google Filament, Apache-2.0, fully offline
-    implementation("com.google.android.filament:filament-android:1.75.0")
-    implementation("com.google.android.filament:gltfio-android:1.75.0")
     debugImplementation("androidx.compose.ui:ui-tooling")
     testImplementation("junit:junit:4.13.2")
 }
